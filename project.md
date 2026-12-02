@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you: let Xcode automatic signing create the tvOS profile for com.dadmadeanapp.couchfin (Couchfin tvOS target, Signing & Capabilities)
-Next action: Re-run tvOS Release archive once the tvOS profile exists, then commit Phase 0 and start Phase 1 (offline downloads)
+Waiting on: you (at home): pair Apple TV with Xcode and build Couchfin tvOS to it once so the tvOS profile gets created (steps in project.md)
+Next action: After Apple TV pairing: re-run tvOS Release archive; meanwhile can start Phase 1 (offline downloads, iOS) plan
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -24,10 +24,10 @@ Done = v1 phases 0 to 4 built, tested on family devices via TestFlight internal.
 Upstream status: partly Duo-ready (upstream ships a Duo screenshot script). Known: iPhone-idiom portrait lock in `RootView.swift:44`, `UIScreen.main` in `NotchReader.swift:98`. Migration of upstream code offered as a separate task.
 
 ## In progress
-- Phase 0 rebrand on branch `phase-0-rebrand` (uncommitted, nothing pushed). Paused 2026-12-01 for shutdown.
+- Phase 0 rebrand committed on branch `phase-0-rebrand` (23010e88, 2026-12-02, not pushed). Only the tvOS archive is left.
 
 ### Resume here (Phase 0)
-Done (uncommitted on `phase-0-rebrand`):
+Done (committed 23010e88 on `phase-0-rebrand`):
 - Bundle ID, product/target/scheme names, versions 1.0 (1), single iOS icon, Info.plists, URL scheme, CouchfinIdentity, DeviceType, DeepLink, Spotlight, About links, all-locale strings (see `Documentation/couchfin-rebrand-inventory.md`)
 - 2026-12-02: ran `Tools/Couchfin/render_branding.py` (iOS `.icon`, `couchfin-logo` imageset + Contents.json, tvOS brandassets PNGs); logo swaps to `.couchfinLogo`; About shows "Couchfin" + "Based on Swiftfin" row; App Icon picker hidden; `Strings.swift` regenerated; Fastfile bundle/scheme/target names; CI schemes renamed; `testflight.yml` gated to `jellyfin/Swiftfin`; `NOTICE.md`, README fork section, `Resources/CouchfinBranding/README.md`, `Documentation/couchfin-testflight.md`, `Documentation/couchfin-rebrand-inventory.md`
 
@@ -37,8 +37,8 @@ Blocked:
 - tvOS Release archive: "No profiles for 'com.dadmadeanapp.couchfin' were found ... tvOS App Development provisioning profiles". Needs a profile created via Xcode signing (account action, David only).
 
 Remaining, in order:
-1. David: create the tvOS profile (Xcode → `Couchfin tvOS` target → Signing & Capabilities, or Product → Archive with the `Couchfin tvOS` scheme). Retried 2026-12-02: still "No profiles for 'com.dadmadeanapp.couchfin'"; only the iOS Team Provisioning Profile exists. Then Claude re-runs the tvOS archive
-2. David commits Phase 0 (`/verify`: repo declares no checks; builds + build-phase SwiftFormat/SwiftLint clean)
+1. David (at home): pair the Apple TV so Xcode can register it. Cause: no Apple TV registered to team 27SFL85FT2, and a development profile needs a registered device. Steps: Apple TV Settings → Remotes and Devices → Remote App and Devices; Device Hub → select Apple TV → Pair, enter code; Xcode: `Couchfin tvOS` scheme + Apple TV destination → ⌘B (automatic signing registers it and makes the tvOS profile). Apple TV needs tvOS 26.1+. Then Claude checks the profile exists and re-runs the tvOS archive
+2. Push `phase-0-rebrand` / merge to main when David says
 3. David checks server dashboard shows "Couchfin" after signing in from the sim or a device
 
 ## Next up
