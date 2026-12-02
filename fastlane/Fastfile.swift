@@ -88,7 +88,7 @@ class Fastfile: LaneFile {
         let device: String
     }
 
-    private let bundleIdentifier = "org.jellyfin.swiftfin"
+    private let bundleIdentifier = "com.dadmadeanapp.couchfin"
     private let xcodeProject = "Swiftfin.xcodeproj"
     private let sourcePackagesPath = "build/SourcePackages"
 
@@ -367,8 +367,8 @@ class Fastfile: LaneFile {
         for (runtime, profile, device) in destinations {
             let captureDirectory = root.appendingPathComponent("build/Screenshots/Capture/\(profile)")
             let outputDirectory = tools.appendingPathComponent("Output/\(profile)")
-            let scheme = runtime.platform == "tvOS" ? "Swiftfin tvOS" : "Swiftfin"
-            let testTarget = "Swiftfin \(runtime.platform) Screenshots"
+            let scheme = runtime.platform == "tvOS" ? "Couchfin tvOS" : "Couchfin"
+            let testTarget = "Couchfin \(runtime.platform) Screenshots"
             let isDuo = profile == "iPhoneDuo"
             let duo = Process()
 

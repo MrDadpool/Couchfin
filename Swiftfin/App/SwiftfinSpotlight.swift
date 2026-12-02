@@ -17,7 +17,7 @@ enum SwiftfinSpotlight {
         attributeSet.title = L10n.jellyfin
 
         let searchableItem = CSSearchableItem(
-            uniqueIdentifier: "org.jellyfin.swiftfin",
+            uniqueIdentifier: "com.dadmadeanapp.couchfin",
             domainIdentifier: nil,
             attributeSet: attributeSet
         )

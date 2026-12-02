@@ -32,8 +32,8 @@ jobs:
       fail-fast: false
       matrix:
         scheme:
-          - "Swiftfin"
-          - "Swiftfin tvOS"
+          - "Couchfin"
+          - "Couchfin tvOS"
 
     runs-on: xcode-27
 

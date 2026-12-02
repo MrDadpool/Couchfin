@@ -37,6 +37,8 @@ permissions:
 jobs:
   resolve_platform:
     name: Resolve platform
+    # Couchfin: upstream TestFlight needs upstream secrets. Every later job depends on this one, so the fork skips them all.
+    if: github.repository == 'jellyfin/Swiftfin'
     runs-on: ubuntu-latest
     env:
       IOS_SCHEME: "Swiftfin"

@@ -15,8 +15,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "5358705F2669D21600D05A09"
-               BuildableName = "Swiftfin.app"
-               BlueprintName = "Swiftfin tvOS"
+               BuildableName = "Couchfin.app"
+               BlueprintName = "Couchfin tvOS"
                ReferencedContainer = "container:Swiftfin.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -33,8 +33,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "0558DEDC63B5442F9F6D7D72"
-               BuildableName = "Swiftfin tvOS Screenshots.xctest"
-               BlueprintName = "Swiftfin tvOS Screenshots"
+               BuildableName = "Couchfin tvOS Screenshots.xctest"
+               BlueprintName = "Couchfin tvOS Screenshots"
                ReferencedContainer = "container:Swiftfin.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -55,8 +55,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "5358705F2669D21600D05A09"
-            BuildableName = "Swiftfin.app"
-            BlueprintName = "Swiftfin tvOS"
+            BuildableName = "Couchfin.app"
+            BlueprintName = "Couchfin tvOS"
             ReferencedContainer = "container:Swiftfin.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -72,8 +72,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "5358705F2669D21600D05A09"
-            BuildableName = "Swiftfin.app"
-            BlueprintName = "Swiftfin tvOS"
+            BuildableName = "Couchfin.app"
+            BlueprintName = "Couchfin tvOS"
             ReferencedContainer = "container:Swiftfin.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

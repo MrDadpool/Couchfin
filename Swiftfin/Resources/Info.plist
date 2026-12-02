@@ -25,7 +25,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>swiftfin</string>
+				<string>couchfin</string>
 				<string>jellyfin</string>
 			</array>
 		</dict>
@@ -70,7 +70,7 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIImageName</key>
-		<string>jellyfin-blob-blue</string>
+		<string>couchfin-logo</string>
 		<key>UIImageRespectsSafeAreaInsets</key>
 		<true/>
 	</dict>

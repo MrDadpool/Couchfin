@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PLACEHOLDER Couchfin background. Replace with final artwork. Rendered to fill each target size. -->
+<svg width="1600" height="960" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <title>Couchfin background (placeholder)</title>
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#1B2A4A"/>
+            <stop offset="1" stop-color="#2E6E7E"/>
+        </linearGradient>
+    </defs>
+    <rect width="1600" height="960" fill="url(#bg)"/>
+</svg>

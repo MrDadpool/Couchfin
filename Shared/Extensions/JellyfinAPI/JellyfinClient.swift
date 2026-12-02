@@ -17,15 +17,15 @@ extension JellyfinClient.Configuration {
         url: URL,
         accessToken: String? = nil
     ) -> Self {
-        let client = "Swiftfin \(UIDevice.platform)"
+        let client = CouchfinIdentity.clientName
         let deviceName = UIDevice.current
             .name
             .folding(options: .diacriticInsensitive, locale: .current)
             .unicodeScalars
             .filter { CharacterSet.urlQueryAllowed.contains($0) }
             .description
-        let deviceID = "\(UIDevice.platform)_\(UIDevice.vendorUUIDString)"
-        let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.0.1"
+        let deviceID = CouchfinIdentity.deviceID
+        let version = CouchfinIdentity.version
 
         return .init(
             url: url,

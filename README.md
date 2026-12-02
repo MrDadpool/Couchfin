@@ -21,6 +21,14 @@
   <b>Swiftfin</b> is a modern video client for the <a href="https://github.com/jellyfin/jellyfin">Jellyfin</a> media server.
 </p>
 
+## 🛋️ About this fork
+
+**Couchfin** is a personal fork of Swiftfin by Jellyfin & Jellyfin Contributors (https://github.com/jellyfin/Swiftfin), licensed under MPL-2.0. Works with Jellyfin. See [NOTICE.md](NOTICE.md).
+
+Planned additions: offline downloads, auto-download of next episodes, system playback controls and a tvOS Top Shelf. It is built for family devices and shared through TestFlight, not the App Store. See [Documentation/couchfin-testflight.md](Documentation/couchfin-testflight.md).
+
+The rest of this README is the upstream Swiftfin README, kept for credit.
+
 ## ⚡️ Download
 
 <a href="https://apps.apple.com/us/app/swiftfin/id1604098728">

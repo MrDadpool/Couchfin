@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PLACEHOLDER Couchfin glyph. Replace with final artwork (transparent background, 1024x1024). -->
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+    <title>Couchfin glyph (placeholder)</title>
+    <rect x="262" y="300" width="500" height="250" rx="70" fill="#F4B860"/>
+    <rect x="222" y="500" width="580" height="170" rx="50" fill="#F7C77E"/>
+    <rect x="162" y="430" width="140" height="270" rx="60" fill="#E09A3E"/>
+    <rect x="722" y="430" width="140" height="270" rx="60" fill="#E09A3E"/>
+    <rect x="232" y="690" width="44" height="60" rx="12" fill="#B8762A"/>
+    <rect x="748" y="690" width="44" height="60" rx="12" fill="#B8762A"/>
+</svg>

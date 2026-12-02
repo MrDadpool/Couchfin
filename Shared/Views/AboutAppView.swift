@@ -19,16 +19,16 @@ struct AboutAppView: View {
 
     @ContentBuilder
     var body: some View {
-        Form(image: .jellyfinBlobBlue) {
+        Form(image: .couchfinLogo) {
             if !viewLayout.isLarge {
                 Section {
                     VStack(alignment: .center, spacing: 10) {
-                        Image(.jellyfinBlobBlue)
+                        Image(.couchfinLogo)
                             .resizable()
                             .aspectRatio(1, contentMode: .fit)
                             .frame(height: 150)
 
-                        Text(verbatim: "Swiftfin")
+                        Text(verbatim: "Couchfin")
                             .fontWeight(.semibold)
                             .font(.title2)
                     }
@@ -97,6 +97,16 @@ struct AboutAppView: View {
                     UIApplication.shared.open(.swiftfinGithubIssues)
                 }
                 .symbolRenderingMode(.monochrome)
+
+                ChevronButton(
+                    L10n.basedOnSwiftfin,
+                    image: .logoGithub,
+                    external: true
+                ) {
+                    UIApplication.shared.open(.swiftfinUpstreamGithub)
+                }
+                #else
+                Text(L10n.basedOnSwiftfin)
                 #endif
             }
         }

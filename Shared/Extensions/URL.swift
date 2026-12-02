@@ -16,11 +16,13 @@ extension URL {
         self.init(string: string)
     }
 
-    static let swiftfinGithub: URL = URL(string: "https://github.com/jellyfin/Swiftfin")!
+    static let swiftfinGithub: URL = URL(string: "https://github.com/MrDadpool/Couchfin")!
 
-    static let swiftfinGithubLicense: URL = URL(string: "https://github.com/jellyfin/Swiftfin/blob/main/LICENSE.md")!
+    static let swiftfinGithubLicense: URL = URL(string: "https://github.com/MrDadpool/Couchfin/blob/main/LICENSE.md")!
 
-    static let swiftfinGithubIssues: URL = URL(string: "https://github.com/jellyfin/Swiftfin/issues")!
+    static let swiftfinGithubIssues: URL = URL(string: "https://github.com/MrDadpool/Couchfin/issues")!
+
+    static let swiftfinUpstreamGithub: URL = URL(string: "https://github.com/jellyfin/Swiftfin")!
 
     static let jellyfinDocsBackup: URL = URL(string: "https://jellyfin.org/docs/general/administration/backup-and-restore/")!
 

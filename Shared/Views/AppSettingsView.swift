@@ -59,7 +59,7 @@ struct AppSettingsView: View {
 
     @ContentBuilder
     var body: some View {
-        Form(image: .jellyfinBlobBlue) {
+        Form(image: .couchfinLogo) {
             Section(L10n.swiftfin) {
                 ChevronButton(L10n.aboutApp) {
                     router.route(to: .aboutApp)
@@ -67,12 +67,9 @@ struct AppSettingsView: View {
             }
 
             #if os(iOS)
-            Section(L10n.customize) {
-                ChevronButton(L10n.appIcon) {
-                    router.route(to: .appIconSelector)
-                }
-
-                if !selectUserUseSplashscreen {
+            // Couchfin ships a single app icon, so the upstream App Icon picker is hidden.
+            if !selectUserUseSplashscreen {
+                Section(L10n.customize) {
                     Picker(
                         L10n.appearance,
                         selection: $appearance
