@@ -511,6 +511,10 @@ extension VideoPlayer {
 
         private var playerCompactBottomAnchor: NSLayoutConstraint?
         private var playerRegularBottomAnchor: NSLayoutConstraint?
+
+        // Couchfin: tabletop reflection (iPhone Duo half folded).
+        private let reflectionView = TabletopReflectionView()
+        private let reflectionFadeView = TabletopReflectionFadeView()
         private var playbackControlsTopAnchor: NSLayoutConstraint?
         #if os(tvOS)
         private var supplementHeightAnchor: NSLayoutConstraint?
@@ -846,10 +850,19 @@ extension VideoPlayer {
         /// prevent player playing before the view is done presenting
         private func setupPlayerView() {
             addChild(playerViewController)
-            view.addSubview(playerView)
-            view.sendSubviewToBack(playerView)
+            // Couchfin: the player lives inside the reflection container, which fills the view.
+            // The player's own constraints below still pin it to `view`.
+            reflectionView.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(reflectionView)
+            view.sendSubviewToBack(reflectionView)
+            reflectionView.addSubview(playerView)
+            reflectionView.mirroredView = playerView
             playerViewController.didMove(toParent: self)
             playerView.backgroundColor = .black
+
+            reflectionFadeView.translatesAutoresizingMaskIntoConstraints = false
+            reflectionFadeView.isHidden = true
+            view.insertSubview(reflectionFadeView, aboveSubview: reflectionView)
 
             #if os(tvOS)
             let compactBottomAnchor = supplementContainerView.topAnchor
@@ -868,6 +881,14 @@ extension VideoPlayer {
                 playerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 playerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
                 playerView.topAnchor.constraint(equalTo: view.topAnchor),
+                reflectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                reflectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                reflectionView.topAnchor.constraint(equalTo: view.topAnchor),
+                reflectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                reflectionFadeView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                reflectionFadeView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                reflectionFadeView.topAnchor.constraint(equalTo: playerView.bottomAnchor),
+                reflectionFadeView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             ])
 
             adjustConstraints(isCompact: viewLayout.usesCompactPlayer)
@@ -1025,6 +1046,12 @@ extension VideoPlayer {
             playbackControlsTopAnchor?.constant = playbackControlsTopInset
             playerView.clipsToBounds = tabletop != nil
             playbackControlsView.clipsToBounds = tabletop != nil
+
+            #if os(iOS)
+            reflectionView.isReflecting = tabletop != nil
+            reflectionFadeView.isHidden = tabletop == nil
+            reflectionView.setNeedsLayout()
+            #endif
 
             supplementOffset = viewState
                 .isPresentingSupplement ? -presentedOffset : -dismissedSupplementContainerOffset
