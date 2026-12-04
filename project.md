@@ -3,7 +3,7 @@
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
 Waiting on: you (at home): pair Apple TV with Xcode and build Couchfin tvOS once so the tvOS profile is created
-Next action: Start Phase 1 Jellyfin downloads (run /plan-eng-review on the PLAN.md Phase 1 section first)
+Next action: Build Mac M0 skeleton: Mac target, 2 platform shims, macOS NavigationInjectionView branch, test target (PLAN.md §3b T1, T2, T6)
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -71,6 +71,7 @@ Remaining, in order:
 - 2026-12-04: Settings reachable everywhere via a Settings tab
 - 2026-12-04: iOS deployment target raised to iOS 27
 - 2026-12-04: Support Emby, Plex, network shares and DLNA/UPnP besides Jellyfin; after Phase 1 downloads; tested at David's home, not at work
+- 2026-12-04: Native macOS SwiftUI app (PLAN.md §3b), built before Phase 1 downloads; Mac App Store channel (sandboxed), shared bundle ID com.dadmadeanapp.couchfin (universal purchase), macOS 27 minimum; eng review before M0
 
 ## Cinema design pass (2026-12-04)
 - Replaced placeholder couch branding with an amber cinema-seat/play mark; regenerated iOS, in-app, tvOS and Top Shelf assets from the existing SVG pipeline.

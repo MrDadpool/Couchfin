@@ -132,6 +132,62 @@ I'll produce the full file:line list as `Documentation/couchfin-rebrand-inventor
 
 ---
 
+## 3b. Phase 0.5: native macOS app (before Phase 1)
+
+Decided 2026-12-04: a **native macOS SwiftUI app** (not Catalyst, not "Designed for iPad"), built **before** Phase 1 downloads so downloads ship for iPhone, Apple TV and Mac together. Eng-reviewed 2026-12-04 (decisions D2–D10 below and in the review report at the end of this file).
+
+### Facts (mapped and verified 2026-12-04)
+- `Shared/`: 724 Swift files, **95 use UIKit** (42 `import UIKit`). The heaviest are `Views/VideoPlayer` (9), `Objects/MediaPlayerManager` (7), `Views/SettingsView` (6), `Extensions/JellyfinAPI` (5) and `Components/PreferencesView` (5). Ten more are `UI*` extensions (UIImage, UIColor, UIDevice, UIApplication…).
+- There is no `#if os(macOS)` anywhere in app code. The **Engine** package already provides public `PlatformView`/`PlatformViewRepresentable`/`PlatformViewControllerRepresentable` aliases with an AppKit branch (`Engine/PlatformTypealias.swift`). Seven files already use them but implement `makeUIView` with UIKit types (Shared: `BlurView`, `FadeContentTransitionView`, `FastSVGView`, `EmptyHitTestView`, `HourMinutePicker`; iOS/tvOS: `GestureView`, `UnmaskSecureField`), so each needs an AppKit body or a Mac exclusion.
+- Navigation (`Shared/Coordinators/`) is SwiftUI, **but** `NavigationInjectionView.swift:105` presents full-screen routes (the player) with Transmission `.presentation`, and Transmission is `#if os(iOS)`. Mac needs its own branch.
+- Leaks: UIApplication lifecycle notifications (`Notifications.swift:165-184`), `openSettingsURLString`, `UIApplication.shared.open`, UIImage in image upload, `AppTheme` dynamic `UIColor`, and UIImage in 4 `MediaPlayerManager` files (`PlaybackTemporaryFiles`, `PreviewImageProvider`, `NowPlayableMetadata`, `NowPlayableObserver`).
+- English-first audio and track defaults live in Shared (`MediaPlaybackPreferences`, used by `MediaPlayerItemPreferences`), so the Mac player gets them by reusing `MediaPlayerManager`.
+- The player container (`Shared/Views/VideoPlayer/Container/`, 2,851 lines) is a `UIViewController` with UIKit views, gestures and animation. **It does not port.**
+- Packages: everything supports macOS **except** google-cast (Chromecast), LNPopupUI/Controller (iPhone mini-player bar), Mantis (photo crop), TVOSPicker (tvOS), and Transmission's presentation APIs (iOS only despite listing macOS).
+- mpv: `Libmpv.xcframework` ships `macos-arm64_x86_64`. MPVUI's Mac Picture in Picture **dlopens the private `PIP.framework`** (`_MPVUIPictureInPicture/MPVMacPiP.m:39`) and is linked into every macOS build (`Vendor/MPVUI/Package.swift:60`): not allowed on the Mac App Store (Guideline 2.5.1). Public sample-buffer PiP exists on macOS 12+ (`AVPictureInPictureController_AVSampleBufferDisplayLayerSupport.h:108-119`); MPVUI only uses it on iOS.
+- `LocalMediaLibrary` is `@MainActor` and scans synchronously; bookmarks are created without `.withSecurityScope`.
+
+### Design
+- **Target:** new `Couchfin macOS` app target syncing `Shared/` + `Couchfin macOS/` + `Translations/`. Files that cannot run on Mac are left out with synchronized-group **membership exceptions** (listed in the target, reviewed in one place) rather than `#if` around whole files.
+- **Platform shims (2 files in `Shared/Couchfin/Platform/`):** `Platform.swift` (`PlatformImage`, `PlatformColor`) and `PlatformApp.swift` (`openURL` helper, app-lifecycle notification names mapped to `NSApplication`). View representables use **Engine's existing aliases** (D2); the seven existing users get AppKit bodies or exclusions. Small `#if canImport(UIKit)` edits in leaking Shared files switch them to these names.
+- **Navigation:** a macOS branch in `NavigationInjectionView` (like the tvOS one). Player routes open a player **`WindowGroup`** via `openWindow` instead of a full-screen cover.
+- **Shell:** `NavigationSplitView`: sidebar (Home, libraries, On This Device, Search) → content → detail. Reuses Shared item views, library grids and view models where they compile. The **main window** restores on relaunch; the **player scene has restoration disabled** (D10).
+- **Player (`Couchfin macOS/Player/`, SwiftUI, D2):** `MacPlayerView`, `MacPlayerControls`, `MacPlayerCommands` on the existing `MediaSession`/`MediaPlayerManager`.
+  - Video: MPVUI macOS view (`.sampleBuffer` output); AVPlayer through `AVPlayerView`.
+  - Controls: hover-revealed controls; keyboard via `.onKeyPress`/`.commands` (space, ←/→ 10 s back, `[`/`]` speed, F full screen, M mute, ⌘↑/↓ volume); menu bar Playback commands; native full screen.
+  - Picture in Picture (D3, D9): AVPlayer via `AVPlayerView`. mpv via a **vendored MPVUI patch**: drop `_MPVUIPictureInPicture` from macOS builds and enable public sample-buffer PiP on macOS. Tracked as its own M2 item; if it is not ready, M2 closes and it lands by M4. Public APIs only.
+  - Next-episode autoplay from the existing `MediaPlayerQueue`, including `LocalEpisodeQueue`. Same English-first audio and resume-to-the-second rules as iOS.
+- **On This Device (Mac):** move the platform-neutral parts of `Swiftfin/Couchfin/LocalFiles/` (library, probe, episode queue, folders) to `Shared/Couchfin/LocalFiles/` (excluded from tvOS).
+  - Folders are added with an open panel or drag and drop, kept as **security-scoped bookmarks (`.withSecurityScope`)**, with access held per folder (start once, stop on remove). iOS bookmarks are not reused or synced to Mac.
+  - `LocalFolderID` is generalized to one tree case for any root (Couchfin Documents or a bookmarked folder), so Mac folders show their real nesting and iPhone keeps its current grouping.
+  - Scanning runs **off the main thread** (D7) on both platforms; lists fill in as scans finish.
+  - Unreachable folder (D5): stays listed, dimmed "unavailable", with **Locate…** and **Remove**; it returns by itself when the drive comes back; watch progress is kept; stale bookmarks are refreshed when they still resolve.
+  - Finder **"Open With → Couchfin"** (D8) plays the file at once and offers "Allow access to this folder for next episode and subtitles" (open panel preset to the parent). Once allowed, the folder is bookmarked and autoplay/sidecar subtitles work.
+- **Not on Mac v1:** Chromecast, the mini-player bar, photo crop/upload, iPhone Duo/tabletop, haptics, admin dashboard (revisit later).
+- **Sandbox:** App Sandbox + outgoing network + user-selected read-only files + app-scoped bookmarks. Hardened runtime. Server discovery (UDP broadcast) must be checked under the sandbox in M0.
+
+### Milestones (each ends with iOS, tvOS and macOS builds clean and a commit; Mac is built at milestone gates only, D4)
+1. **M0 skeleton:** Mac target and exclusions, 2 shim files, Engine-alias files fixed or excluded, `MediaPlayerManager` UIImage → `PlatformImage`, macOS `NavigationInjectionView` branch, test target (D6). The Mac app launches to server connect / sign in; discovery works sandboxed.
+2. **M1 browse:** Home, libraries, item detail, search, settings.
+3. **M2 player:** player `WindowGroup` + `openWindow` routing; mpv + AVPlayer; controls, keyboard, menu commands, full screen; AVPlayer PiP; resume reporting; autoplay. **M2b:** mpv public PiP patch (may slip to M4, D9).
+4. **M3 device files:** shared LocalFiles move, generalized folder tree, background scan, security-scoped folder bookmarks, unavailable state, Finder Open With + folder-access offer, resume and autoplay.
+5. **M4 polish:** main-window restoration, App Store assets and review checklist, mpv PiP if it slipped.
+
+### Xcode / portal (Phase 0.5, David)
+- Create the macOS platform on the existing App Store Connect record (shared bundle ID; once two platforms are approved, universal purchase can't be undone). Check the "iPhone and iPad Apps on Apple Silicon Macs" availability setting. Archive only from Xcode; David uploads via Organizer.
+
+### Tests
+- **Mac test target (Swift Testing, hosted by the Mac app, D6):** `LocalFolders` `contents(of:)` (root→Documents nesting and root→picked files: iPhone regression, CRITICAL; bookmarked-folder nesting; unwatched counts), `LocalEpisodeName` parsing (S01E02, 1x02, Episode 2, `[Grp] Show - 02 [1080p]`, no match), bookmark resolve ok / stale→refreshed / failure→unavailable using temporary folders. Moves into `CouchfinKit` when Phase 1 lands.
+- Manual Mac QA per milestone: discovery + sign in sandboxed, browse, play mpv + AVPlayer, keyboard, full screen, PiP (check for cropping), device folders incl. unplugged drive, Open With, autoplay, relaunch. iPhone and Apple TV smoke test that nothing regressed (shared-file edits). Test plan: `~/.gstack/projects/Couchfin/davidmartinez-main-eng-review-test-plan-20261204-162237.md`.
+
+### Decisions (David, 2026-12-04)
+- Distribution: **Mac App Store** (App Sandbox required).
+- Bundle ID: **shared `com.dadmadeanapp.couchfin`** (universal purchase with iPhone, iPad and Apple TV).
+- Minimum: **macOS 27**.
+- Eng review: D2 smaller arrangement · D3 public-API PiP only · D4 Mac builds at milestones only (accepted shortcut) · D5 unavailable-folder state · D6 Mac test target now · D7 background scan · D8 Open With folder-access offer · D9 mpv PiP may slip to M4 · D10 restore main window only.
+
+---
+
 ## 4. Phase 1: offline downloads (iOS/iPadOS)
 
 ### Design
@@ -294,3 +350,123 @@ Server pickers, share browsers and sign-in screens follow the same Duo rules as 
 5. Downloads placement: new **Downloads tab** (recommended; offline mode lands there) vs a Settings entry. - approved. 2026-12-04: renamed **On This Device** tab with Downloads + Files sections.
 7. (2026-12-04) Device files: play signed out too (one shared watched list per device). English audio + resume to the second required for downloads and device files.
 6. Transcoded presets: 8 / 4 / 1.5 Mbps OK? - sure?
+
+---
+
+## Eng review of §3b (2026-12-04, /plan-eng-review)
+
+Scope Challenge: scope accepted as-is (D2 chose a smaller file arrangement, same features). Reality rows 7/7 (`PLAN_REALITY: phase=eng rows=7/7 missing=none verdict=complete`), 0 unverified premises. Premise P2 ("aliases only in MPVUI") was false; P5/P6 found the private-API PiP.
+
+### Findings and dispositions
+| ID | Sev | Finding | Disposition |
+|---|---|---|---|
+| F1 | P1 | MPVUI Mac PiP dlopens private `PIP.framework` (2.5.1) | D3: public sample-buffer PiP; D9: may slip to M4 |
+| F2 | P3 | Plan claimed Platform aliases only in MPVUI; Engine has public ones | D2 (use Engine aliases) |
+| A1 | P2 | Mac exclusion list hand-synced; repo declares no checks | D4: Mac built at milestones only (shortcut, decision `24aa05c3`; upgrade when a Mac break is found late twice or CI is added) |
+| A2 | P2 | UDP server discovery under sandbox unverified | Accepted: M0 test |
+| A3 | P3 | No behavior for stale/unreachable bookmarks | D5: unavailable state + Locate…/Remove |
+| Q1 | P2 | Bookmarks lack `.withSecurityScope` | Accepted (routine, M3) |
+| Q2 | P2 | `LocalFolderID` can't nest outside Documents | Accepted: one generalized tree case (M3) |
+| Q3 | P3 | LocalFiles moved to Shared would enter tvOS | Accepted: tvOS exclusion |
+| T* | — | 19 test gaps (7 unit, 12 manual E2E), 0 tests exist | D6: Mac Swift Testing target now |
+| P1 | P2 | `LocalMediaLibrary` scans on the main actor | D7: background scan |
+| P2 | P3 | Security-scoped access held per file | Accepted: per folder (M3) |
+| O1 | High | Nav root uses iOS-only Transmission `.presentation` | Accepted: macOS branch + `openWindow` (M0/M2) |
+| O2 | High | 7 Engine-alias files implement UIKit bodies | Accepted: AppKit bodies or exclusions (M0) |
+| O3 | High | Open With can't autoplay under sandbox | D8: folder-access offer |
+| O4 | Med | Plan body contradicted D2–D7 | Accepted: §3b rewritten |
+| O5 | Med | mpv public PiP larger than presented | D9: own M2b item, may slip to M4 |
+| O6 | Med | Player window restoration reopens dead session | D10: restore main window only |
+| O7 | Low | Shared bundle ID vs "Designed for iPad" availability | Accepted: ASC check in portal step (binary already `SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO`) |
+| O8 | Low | 4 MediaPlayerManager files use UIImage | Accepted: `PlatformImage` (M0) |
+
+### Architecture
+Design-twice: **(A)** Mac target compiles `Shared/` with membership exceptions + 2 shims (picked) vs **(B)** extract a CouchfinKit package for models/services/player core first. B hides more behind a boundary and would make UIKit leaks fail the package build, but it moves hundreds of upstream files and makes upstream merges painful; Phase 1 already brings CouchfinKit for new code. Red flags: #8 hand-synced list (A1, D4 shortcut); #6 two ways to nest folders (Q2, fixed by one tree case); none else.
+
+```
+Mac launch ─► ConnectToServer (sandbox UDP discovery) ─► SignIn (Keychain) ─► NavigationSplitView
+                                                                             │ sidebar: Home / libraries / On This Device / Search
+item ─► NavigationInjectionView(macOS branch) ─► openWindow(player) ─► MediaSession/MediaPlayerManager
+                                                                         ├─ mpv (.sampleBuffer) ─► public PiP (M2b)
+                                                                         └─ AVPlayer ─► AVPlayerView (PiP built in)
+Bookmark state: resolve ─► ok ─► scan (background) ─► listed
+                        ├─► stale ─► refresh bookmark ─► ok
+                        └─► fails ─► unavailable (Locate… / Remove) ─► volume returns ─► ok
+```
+
+### Failure modes
+| Path | Realistic failure | Handling | User sees |
+|---|---|---|---|
+| Discovery | sandbox blocks broadcast replies | M0 manual test; manual URL entry still works | "no servers found", can type URL |
+| Player window | relaunch reopens with no session | D10 restoration disabled | nothing reopens |
+| mpv PiP | macOS crops/blanks sample-buffer PiP | M2b QA; may slip (D9) | PiP button hidden if unsupported |
+| Bookmarks | drive unplugged / folder moved | D5 + unit tests | dimmed "unavailable" + Locate… |
+| Scan | huge/slow drive | D7 background scan | progress, window responsive |
+| Open With | no sibling access | D8 offer | prompt to allow folder |
+Critical gaps: 0.
+
+### NOT in scope
+- Chromecast, mini-player bar, photo crop/upload, iPhone Duo/tabletop, haptics, admin dashboard on Mac: iOS-only packages or features; revisit after v1.
+- Per-commit 3-platform build check: declined in D4 (milestone builds only).
+- CouchfinKit extraction: Phase 1.
+
+### What already exists
+- Engine `PlatformViewRepresentable` aliases (reused, D2). `MediaPlayerManager` + `MediaPlaybackPreferences` (English-first audio, resume) reused as-is. MPVUI AppKit video surface reused. `LocalMediaLibrary`/`LocalEpisodeQueue`/`LocalFolders` moved and reused. iOS `MPVSampleBufferPictureInPictureController` is the pattern for Mac mpv PiP.
+
+### Worktree parallelization
+| Step | Modules touched | Depends on |
+|---|---|---|
+| M0 skeleton | pbxproj, Shared/Couchfin/Platform, Shared/Components, Shared/Coordinators, Couchfin macOS/ | — |
+| M1 browse | Couchfin macOS/Shell, Shared/Views | M0 |
+| M2 player | Couchfin macOS/Player, Shared/Coordinators | M1 |
+| M2b mpv PiP | Vendor/MPVUI | M0 |
+| M3 device files | Shared/Couchfin/LocalFiles, Swiftfin/Couchfin/LocalFiles, Couchfin macOS/LocalFiles | M1 |
+Lanes after M1: A: M2 (Player) · B: M3 (LocalFiles) · C: M2b (Vendor/MPVUI, can start after M0). Conflict flags: pbxproj exception lists (A, B), `LocalEpisodeQueue` autoplay (A, B): merge B before A's autoplay work. 3 lanes, 3 parallel / 2 sequential (M0, M1).
+
+## Implementation Tasks
+- [ ] **T1 (P1, human: ~1d / CC: ~30min)** — Navigation — macOS branch in `NavigationInjectionView`; player routes → `openWindow`
+  - Surfaced by: Outside voice O1 · Files: `Shared/Coordinators/Navigation/NavigationInjectionView.swift`, `NavigationRoute+Media.swift` · Verify: Mac build; opening an item opens a player window
+- [ ] **T2 (P1, human: ~1d / CC: ~30min)** — Platform — `Platform.swift` + `PlatformApp.swift`; AppKit bodies/exclusions for 7 Engine-alias files; UIImage → `PlatformImage` in 4 MediaPlayerManager files
+  - Surfaced by: F2/O2/O8 · Verify: iOS, tvOS, macOS builds clean
+- [ ] **T3 (P1, human: ~3d / CC: ~2h)** — MPVUI — drop `_MPVUIPictureInPicture` from macOS; public sample-buffer PiP on macOS; record in `COUCHFIN-PATCHES.md`
+  - Surfaced by: F1 (D3, D9) · Verify: `nm`/strings on Mac binary show no `PIP.framework`; PiP manual QA
+- [ ] **T4 (P2, human: ~2h / CC: ~10min)** — Sandbox — verify UDP discovery under App Sandbox
+  - Surfaced by: A2 · Verify: Mac M0 QA finds LAN server
+- [ ] **T5 (P2, human: ~2d / CC: ~1h)** — LocalFiles — move to Shared (tvOS excluded), generalized `LocalFolderID` tree, `.withSecurityScope` bookmarks with per-folder access, background scan, unavailable state
+  - Surfaced by: Q1/Q2/Q3/P1/P2/A3 (D5, D7) · Verify: unit tests (T6) + iPhone On This Device smoke
+- [ ] **T6 (P2, human: ~1d / CC: ~30min)** — Tests — Mac Swift Testing target: folder tree (iPhone regression), `LocalEpisodeName`, bookmark states
+  - Surfaced by: Test review (D6) · Verify: `xcodebuild test` on Mac scheme green
+- [ ] **T7 (P2, human: ~1d / CC: ~30min)** — Open With — play file, offer folder access via preset open panel, bookmark on allow
+  - Surfaced by: O3 (D8) · Verify: Open With → allow → next episode autoplays
+- [ ] **T8 (P3, human: ~1h / CC: ~5min)** — Scenes — player `WindowGroup` restoration disabled; main window restores
+  - Surfaced by: O6 (D10) · Verify: quit mid-video, relaunch: only browse window
+_No new tasks from Performance beyond T5._
+
+### Completion summary
+- Step 0: Scope Challenge — scope accepted as-is
+- Reality rows: 7/7 applicable rows emitted (`PLAN_REALITY` complete), 0 unverified premises
+- Architecture Review: 3 issues found
+- Code Quality Review: 3 issues found
+- Test Review: diagram produced, 19 gaps identified
+- Performance Review: 2 issues found
+- NOT in scope: written
+- What already exists: written
+- TODOS.md updates: 0 items proposed to user (D4 upgrade trigger lives in the decision log)
+- Failure modes: 0 critical gaps flagged
+- Unresolved decisions: 0 in this review
+- Outside voice: codex unavailable (workspace out of credits); native Claude Plan fallback completed, 8 findings
+- Parallelization: 3 lanes, 3 parallel / 2 sequential
+- Lake Score: 5/9
+
+## GSTACK REVIEW REPORT
+| Review | Trigger | Why | Runs | Status | Findings |
+|--------|---------|-----|------|--------|----------|
+| CEO Review | `/plan-ceo-review` | Scope & strategy | 0 | — | — |
+| Outside Review | codex (unavailable: out of credits) → native Claude Plan fallback | Independent 2nd opinion | 1 | unavailable (native completed) | 8 findings, all resolved |
+| Eng Review | `/plan-eng-review` | Architecture & tests (required) | 1 | ISSUES OPEN | 27 issues, 0 critical gaps (all dispositioned; mapped to T1–T8) |
+| Design Review | `/plan-design-review` | UI/UX gaps | 0 | — | — |
+| DX Review | `/plan-devex-review` | Developer experience gaps | 0 | — | — |
+
+**OUTSIDE COVERAGE:** codex, plan-review phase: unavailable (workspace out of credits). Native Claude Plan subagent completed within the 5-minute window: 8 findings (3 High, 3 Med, 2 Low), all resolved via D8–D10 or accepted as routine.
+**VERDICT:** No review CLEAR; findings are mapped work, not blockers. Eng review complete with issues open (T1–T8). eng review required
+NO UNRESOLVED DECISIONS
