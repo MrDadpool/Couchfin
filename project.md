@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you: build to your Duo and check the half-folded reflection, then OK the commit; also (at home) pair Apple TV with Xcode and build Couchfin tvOS once so the tvOS profile is created
-Next action: Commit the batch (vendored MPVUI, tabletop reflection, Settings tab, iOS 27 target + audio session fixes, device-file autoplay) after David's phone test; then start Phase 1 Jellyfin downloads.
+Waiting on: you (at home): pair Apple TV with Xcode and build Couchfin tvOS once so the tvOS profile is created
+Next action: Start Phase 1 Jellyfin downloads (run /plan-eng-review on the PLAN.md Phase 1 section first)
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
