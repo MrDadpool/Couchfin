@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you (at home): pair Apple TV with Xcode and build Couchfin tvOS to it once so the tvOS profile gets created (steps in project.md)
-Next action: David tests On This Device on his phone (Add Files, Open in Couchfin, English audio, resume); then Claude starts Phase 1 Jellyfin downloads. Apple TV pairing still pending for tvOS archive.
+Waiting on: you: build to your Duo and check the half-folded reflection, then OK the commit; also (at home) pair Apple TV with Xcode and build Couchfin tvOS once so the tvOS profile is created
+Next action: Commit the batch (vendored MPVUI, tabletop reflection, Settings tab, iOS 27 target + audio session fixes, device-file autoplay) after David's phone test; then start Phase 1 Jellyfin downloads.
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -48,11 +48,16 @@ Remaining, in order:
 - Phase 2: auto-download next episodes (iOS)
 - Phase 3: Now Playing audit and gaps (iOS + tvOS)
 - Phase 4: Top Shelf extension (tvOS)
+- Phase 5 (after Phase 1): other sources: network shares, Emby, DLNA/UPnP, Plex (PLAN.md §7b). Test at David's home
 
 ## Completed
 - 2026-12-01: Mapped upstream Swiftfin architecture, wrote PLAN.md
 - 2026-12-04: Phase 1b device files built (`Swiftfin/Couchfin/LocalFiles/`): On This Device tab + signed-out button, Add Files picker, Documents folder scan, "Open in Couchfin", MKV/MP4 track reader, English-first audio, resume every 5 s + pause/seek/background, watched rule (90% or last 2 min of 10+ min), player runs without a server session. Sim-tested signed out on iPhone Duo (closed): English picked over Japanese default (MKV + MP4), commentary skipped, resume, switch file while playing, watched marking, list UI. Not committed
 - 2026-12-04: Streaming audio prefers Jellyfin Preferred Language → device languages (English) over file default; ISO 639-2/B codes mapped; position reported immediately on pause/seek/backgrounding. iOS + tvOS sim build pass, not device-tested, not committed
+- 2026-12-04: Tabletop (half-folded Duo) reflection: image-based (stills ~4/s), never touches the live video layer (the first replicator version blanked video on device and was reverted). Needs vendored MPVUI (`Vendor/MPVUI`, patch notes in `COUCHFIN-PATCHES.md`). "Tabletop reflection" on/off setting (Video Player + Advanced). Sim-tested; not device-tested; not committed
+- 2026-12-04: Settings tab on iOS (5th tab); SettingsView hides its close button as a tab; signed-out On This Device has a Settings button (app settings)
+- 2026-12-04: iOS deployment target 27.0. Async audio session activate/deactivate (fixes Xcode "AVAudioSession Hang Risk"), interruption handling moved to iOS 27 notifications (tvOS keeps old), all new iOS 27 deprecation warnings in project code fixed. iOS + tvOS build clean
+- 2026-12-04: Device-file next-episode autoplay: `LocalEpisodeQueue` matches episodes by file name (S01E02, 1x02, Ep 2, "Show - 02"); own "Auto play device files" setting (default on); in-player autoplay/next/previous buttons work. Sim-tested E01 → E02. Not committed
 
 ## Decisions (log choices only David can make, with date)
 - 2026-12-01: Distribution = personal/family only, Xcode installs + TestFlight internal
@@ -62,3 +67,24 @@ Remaining, in order:
 - 2026-12-01: Single Couchfin app icon, no alternate icon picker (Claude's call, David deferred)
 - 2026-12-04: Audio default = Jellyfin Preferred Language, then device languages, then server default
 - 2026-12-04: Local files = both Couchfin downloads and any device file; "On This Device" tab (Downloads + Files); device files play signed out
+- 2026-12-04: Tabletop reflection must be clearly visible; vendor MPVUI (not fork) to get video frames; on/off setting to save battery
+- 2026-12-04: Settings reachable everywhere via a Settings tab
+- 2026-12-04: iOS deployment target raised to iOS 27
+- 2026-12-04: Support Emby, Plex, network shares and DLNA/UPnP besides Jellyfin; after Phase 1 downloads; tested at David's home, not at work
+
+## Cinema design pass (2026-12-04)
+- Replaced placeholder couch branding with an amber cinema-seat/play mark; regenerated iOS, in-app, tvOS and Top Shelf assets from the existing SVG pipeline.
+- Default appearance is dark with an adaptive amber accent. Saved user appearance/accent preferences still win.
+- Replaced the signed-out connection prompt with a compact library chooser. Removed duplicate branding/local-file entry points and restored the Settings menu when no server exists at regular width.
+- Added an artwork spotlight to the existing recently-added home group, with shared paging, context menus and existing detail routing. Stronger shelf headings and spacing; local rows use clearer titles and charcoal surfaces.
+- Server-connected Home/search/detail runtime verification is deferred at David's direction because no test server is reachable. No upstream PR or commit created.
+- Duo remains partly ready: launch screen visually checked on inner display; existing portrait lock and unverified closed/half-folded/rotation/multitasking states remain. This pass is not a full Duo migration.
+
+Verification limits for this pass:
+- Launch screenshots checked on Duo inner display and iPhone Air, plus Accessibility XXXL launch rendering. Default text size restored by relaunching without the temporary launch argument.
+- UI automation returned successful taps without navigation or opening the existing Settings menu on both simulators. Local browsing, import, Settings and playback interaction checks are not claimed as passed.
+- tvOS simulator builds (generic and arm64) failed in existing external macro implementation loading with malformed plugin responses and consequent generated-member errors. Shared color availability was checked against the tvOS SDK and guarded appropriately.
+- Final iOS build and run passed after all code edits (XcodeBuildMCP, 58.8 s). Verification ledger: 3 met, 2 unmet; no abandoned gates. Unmet gates cover runtime local navigation/playback and the complete visual matrix.
+
+### Launch revision after visual feedback (2026-12-04)
+Replaced the sparse library chooser with original cinematic montage artwork, a viewport-height composition, bottom-aligned invitation and clear server/local playback actions. Artwork is decorative and does not claim titles exist in the user's library. Existing navigation routes are reused. iOS build/run passed (50.1 seconds). This supersedes the earlier launch screenshot and chooser design.

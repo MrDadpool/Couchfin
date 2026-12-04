@@ -186,6 +186,8 @@ extension VideoPlayer.UIContainerViewController {
         case .gestureLock:
             if viewState.isGestureLocked {
                 viewState.isGestureLocked = false
+                // Couchfin: bring the controls back, or unlocking looks like nothing happened.
+                viewState.showControls()
 
                 viewState.toastProxy.present(
                     L10n.gesturesUnlocked,
@@ -220,6 +222,8 @@ extension VideoPlayer.UIContainerViewController {
             guard state == .began else { return }
 
             viewState.isGestureLocked = false
+            // Couchfin: bring the controls back, or unlocking looks like nothing happened.
+            viewState.showControls()
 
             viewState.toastProxy.present(
                 L10n.gesturesUnlocked,

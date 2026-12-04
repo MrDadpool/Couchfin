@@ -37,6 +37,8 @@ struct MainTabView: View {
             TabItem.search
             TabItem.media
             TabItem.onThisDevice
+            // Couchfin: Settings one tap away from every screen with the tab bar.
+            TabItem.settings
         }
         #else
         TabCoordinator {

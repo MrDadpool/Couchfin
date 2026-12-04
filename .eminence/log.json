@@ -1,0 +1,19 @@
+[
+  {
+    "scope": "app",
+    "theme": "Couchfin cinema",
+    "date": "2026-12-04",
+    "archetype": "Immersive cinema welcome",
+    "change": "Replaced empty chooser with original full-screen film montage and bottom-aligned actions.",
+    "critique": "P4 H4 E4 S4 R4 V4 N4",
+    "verification": "iOS build/run passed; compact and Accessibility XXXL render inspected. Full gesture/pose coverage remains outstanding."
+  },
+  {
+    "scope": "app",
+    "theme": "Couchfin cinema",
+    "date": "2026-12-04",
+    "archetype": "Library chooser and artwork shelves",
+    "critique": "P4 H4 E3 S4 R4 V4 N4",
+    "verification": "No claim of all 61 gates passing: runtime accessibility and full Duo pose coverage outstanding."
+  }
+]

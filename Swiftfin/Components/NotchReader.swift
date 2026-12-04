@@ -95,7 +95,8 @@ enum NotchDeviceReader {
 
         fallback.displayCornerRadius = privateCornerRadius(screen)
 
-        guard screen === UIScreen.main,
+        // The device's own display, not an external one (UIScreen.main is deprecated).
+        guard window.windowScene?.session.role == .windowApplication,
               let orientation = window.windowScene?.effectiveGeometry.interfaceOrientation,
               orientation != .unknown,
               let portrait = privateRect(screen)

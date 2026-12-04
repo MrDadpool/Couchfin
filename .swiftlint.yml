@@ -1,5 +1,6 @@
 excluded:
   - build
+  - Vendor
   - "**/.build"
 
 only_rules:

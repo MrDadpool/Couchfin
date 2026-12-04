@@ -508,13 +508,22 @@ final class MediaSession {
         }
     }
 
+    /// Couchfin: device files have their own switch, because they also play signed out.
+    var isAutoPlayEnabled: Bool {
+        if item.isCouchfinLocalFile {
+            return Defaults[.VideoPlayer.localAutoPlay]
+        }
+
+        return userSession?.userData.configuration?.enableNextEpisodeAutoPlay == true
+    }
+
     func ended(from player: any MediaPlayer) {
         guard self.player === player,
               playbackItem != nil,
               state == .preparing || state == .playback,
               !isSeeking,
               !item.isLiveStream else { return }
-        guard let queue, userSession?.userData.configuration?.enableNextEpisodeAutoPlay == true else {
+        guard let queue, isAutoPlayEnabled else {
             stop()
             return
         }
@@ -533,7 +542,7 @@ final class MediaSession {
                 let next = try await queue.next()
                 guard !Task.isCancelled, let self, resolutionID == id, state != .stopped else { return }
 
-                if let next, userSession?.userData.configuration?.enableNextEpisodeAutoPlay == true {
+                if let next, isAutoPlayEnabled {
                     playNewItem(intent: next)
                 } else {
                     stop()

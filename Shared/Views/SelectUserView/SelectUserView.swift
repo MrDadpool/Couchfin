@@ -335,23 +335,25 @@ struct SelectUserView: View {
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Image(.couchfinLogo)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: viewLayout.value(standard: 30, large: 100))
+                if viewModel.servers.isNotEmpty {
+                    Image(.couchfinLogo)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: viewLayout.value(standard: 30, large: 100))
+                }
             }
 
             #if os(iOS)
             // Couchfin: local videos play without signing in.
             ToolbarItem(placement: .topBarLeading) {
-                if !isEditing {
+                if !isEditing, viewModel.servers.isNotEmpty {
                     Button(L10n.onThisDevice, systemImage: "internaldrive") {
                         router.route(to: .onThisDevice)
                     }
                 }
             }
 
-            if viewLayout.isCompact {
+            if viewLayout.isCompact || viewModel.servers.isEmpty {
                 ToolbarItem(placement: .topBarLeading) {
                     if isEditing {
                         Button(
@@ -417,6 +419,7 @@ struct SelectUserView: View {
             }
             #endif
         }
+        .background(AppTheme.cinemaBackground)
         .background {
             splashScreenBackground
         }

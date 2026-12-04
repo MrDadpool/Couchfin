@@ -16,7 +16,7 @@ struct ContentGroupVStack: View {
     let groups: [any ContentGroup]
 
     private var spacing: CGFloat {
-        viewLayout.value(standard: 20, large: 60)
+        viewLayout.value(standard: AppTheme.cinemaSectionSpacing, large: 60)
     }
 
     @ContentBuilder

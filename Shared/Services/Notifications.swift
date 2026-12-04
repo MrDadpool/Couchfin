@@ -192,6 +192,7 @@ extension Notifications.Key {
         Key(UIScene.willEnterForegroundNotification)
     }
 
+    #if os(tvOS)
     static var avAudioSessionInterruption: Key<(AVAudioSession.InterruptionType, AVAudioSession.InterruptionOptions)> {
         Key(AVAudioSession.interruptionNotification) { userInfo in
             guard let rawValue = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
@@ -206,6 +207,22 @@ extension Notifications.Key {
             return (type, options)
         }
     }
+    #else
+    /// Couchfin: iOS 27 replaces the interruption notification. Sent when the audio session stops being active;
+    /// `.system` means another app or the system took it (an interruption), `.app` means we deactivated it.
+    static var avAudioSessionDidBecomeInactive: Key<AVAudioSession.DeactivationSource> {
+        Key(AVAudioSession.didBecomeInactiveNotification) { userInfo in
+            (userInfo[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext)?.source
+        }
+    }
+
+    /// Couchfin: iOS 27. Sent when an interruption ends, with whether the system recommends resuming.
+    static var avAudioSessionResumptionRecommendation: Key<AVAudioSession.ResumptionRecommendation> {
+        Key(AVAudioSession.resumptionRecommendationNotification) { userInfo in
+            (userInfo[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext)?.recommendation
+        }
+    }
+    #endif
 
     static var avAudioSessionRouteChange: Key<AVAudioSession.RouteChangeReason> {
         Key(AVAudioSession.routeChangeNotification) { userInfo in

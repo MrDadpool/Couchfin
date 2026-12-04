@@ -51,6 +51,13 @@ extension VideoPlayerSupplementType {
         case .queue:
             guard let queue else { return nil }
 
+            #if os(iOS)
+            // Couchfin: the device-file queue only knows next and previous, so it has no list to show.
+            if queue is LocalEpisodeQueue {
+                return nil
+            }
+            #endif
+
             return MediaQueueView(queue: queue)
 
         case .people:

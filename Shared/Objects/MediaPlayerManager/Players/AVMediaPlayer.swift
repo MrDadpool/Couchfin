@@ -341,7 +341,7 @@ extension AVMediaPlayer {
             .store(in: &playbackObservations)
 
         NotificationCenter.default
-            .publisher(for: .AVPlayerItemDidPlayToEndTime, object: playerItem)
+            .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: playerItem)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 MainActor.assumeIsolated {

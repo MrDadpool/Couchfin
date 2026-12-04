@@ -1,0 +1,9 @@
+{
+  "scope": "app",
+  "existing_theme": "Shared/Objects/AppTheme.swift",
+  "navigation": "Existing TabView and NavigationCoordinator preserved",
+  "deployment": "iOS 27.0, SDK 27.2",
+  "direction": "Dark cinema with warm amber, selected by user",
+  "brand": "Couchfin cinema seat with negative-space play",
+  "verification": "Build and launch screenshots; server unavailable"
+}

@@ -19,30 +19,19 @@ enum LocalFilePlayback {
     /// Starts a local file in the shared player. Works signed in or signed out.
     /// A local file already playing is replaced in the open player rather than stacking a second one.
     static func play(_ file: LocalMediaFile, present: @escaping @MainActor (NavigationRoute) -> Void) throws {
-        let library = LocalMediaLibrary.shared
-        _ = try library.beginAccess(file)
-        let progress = library.progress[file.id]
-
-        var item = BaseItemDto()
-        item.id = file.itemID
-        item.name = file.displayName
-        item.type = .video
-        item.mediaType = .video
-
-        var userData = UserItemDataDto(key: file.itemID)
-        userData.isPlayed = progress?.isWatched
-        if let position = progress?.positionSeconds, position >= 1 {
-            userData.playbackPositionTicks = Duration.seconds(position).ticks
-        }
-        item.userData = userData
+        // Fail early, on the list, if the file can no longer be opened.
+        _ = try LocalMediaLibrary.shared.beginAccess(file)
 
         let manager = Container.shared.mediaPlayerManager()
-        let intent = PlaybackIntent(item: item)
+        var intent = intent(for: file)
 
         if let current = manager.currentSession, current.hasActivePlayback, current.item.isCouchfinLocalFile {
             current.playNewItem(intent: intent)
             return
         }
+
+        // Next and previous episode from file names; kept by the session across items.
+        intent.queue = LocalEpisodeQueue()
 
         // Another (server) player is open: it closes when stopped, so present after it has gone.
         let wasPlaying = manager.hasActivePlayback
@@ -64,6 +53,29 @@ enum LocalFilePlayback {
         } else {
             present(.videoPlayer(session: session))
         }
+    }
+}
+
+extension LocalFilePlayback {
+
+    /// What to play for a device file, starting from its saved position. File access begins when it resolves.
+    static func intent(for file: LocalMediaFile) -> PlaybackIntent {
+        let progress = LocalMediaLibrary.shared.progress[file.id]
+
+        var item = BaseItemDto()
+        item.id = file.itemID
+        item.name = file.displayName
+        item.type = .video
+        item.mediaType = .video
+
+        var userData = UserItemDataDto(key: file.itemID)
+        userData.isPlayed = progress?.isWatched
+        if let position = progress?.positionSeconds, position >= 1 {
+            userData.playbackPositionTicks = Duration.seconds(position).ticks
+        }
+        item.userData = userData
+
+        return PlaybackIntent(item: item)
     }
 }
 

@@ -31,7 +31,7 @@ LOGO_SET = ROOT / "Shared/Couchfin/CouchfinBranding.xcassets/couchfin-logo.image
 TV = ROOT / "Swiftfin tvOS/Resources/Assets.xcassets/App Icon & Top Shelf Image.brandassets"
 
 # Icon Composer background gradient for the iOS icon (top, bottom), display-p3 RGBA
-IOS_ICON_GRADIENT = ["display-p3:0.10588,0.16471,0.29020,1.00000", "display-p3:0.18039,0.43137,0.49412,1.00000"]
+IOS_ICON_GRADIENT = ["display-p3:0.115,0.120,0.130,1.00000", "display-p3:0.055,0.058,0.065,1.00000"]
 
 
 def inner_svg(path: Path, x: float, y: float, w: float, h: float, mode: str) -> str:

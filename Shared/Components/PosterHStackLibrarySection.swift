@@ -75,9 +75,8 @@ where Library.Element: LibraryElement, Library.Element: Poster {
     @ContentBuilder
     private var headerTitle: some View {
         Text(group.displayTitle)
-            .font(.title2)
-            .fontWeight(.semibold)
-            .lineLimit(1)
+            .font(AppTheme.cinemaSectionTitle)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ContentBuilder

@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import AVFoundation
 import Defaults
 import Logging
 import MediaPlayer
@@ -511,10 +512,11 @@ extension VideoPlayer {
 
         private var playerCompactBottomAnchor: NSLayoutConstraint?
         private var playerRegularBottomAnchor: NSLayoutConstraint?
-
+        #if os(iOS)
         // Couchfin: tabletop reflection (iPhone Duo half folded).
         private let reflectionView = TabletopReflectionView()
-        private let reflectionFadeView = TabletopReflectionFadeView()
+        private var reflectionTask: Task<Void, Never>?
+        #endif
         private var playbackControlsTopAnchor: NSLayoutConstraint?
         #if os(tvOS)
         private var supplementHeightAnchor: NSLayoutConstraint?
@@ -850,19 +852,16 @@ extension VideoPlayer {
         /// prevent player playing before the view is done presenting
         private func setupPlayerView() {
             addChild(playerViewController)
-            // Couchfin: the player lives inside the reflection container, which fills the view.
-            // The player's own constraints below still pin it to `view`.
-            reflectionView.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(reflectionView)
-            view.sendSubviewToBack(reflectionView)
-            reflectionView.addSubview(playerView)
-            reflectionView.mirroredView = playerView
+            view.addSubview(playerView)
+            view.sendSubviewToBack(playerView)
             playerViewController.didMove(toParent: self)
             playerView.backgroundColor = .black
 
-            reflectionFadeView.translatesAutoresizingMaskIntoConstraints = false
-            reflectionFadeView.isHidden = true
-            view.insertSubview(reflectionFadeView, aboveSubview: reflectionView)
+            #if os(iOS)
+            // Couchfin: a sibling above the player and below the controls, laid out by frame.
+            reflectionView.isHidden = true
+            view.insertSubview(reflectionView, aboveSubview: playerView)
+            #endif
 
             #if os(tvOS)
             let compactBottomAnchor = supplementContainerView.topAnchor
@@ -881,14 +880,6 @@ extension VideoPlayer {
                 playerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 playerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
                 playerView.topAnchor.constraint(equalTo: view.topAnchor),
-                reflectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-                reflectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                reflectionView.topAnchor.constraint(equalTo: view.topAnchor),
-                reflectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                reflectionFadeView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-                reflectionFadeView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                reflectionFadeView.topAnchor.constraint(equalTo: playerView.bottomAnchor),
-                reflectionFadeView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             ])
 
             adjustConstraints(isCompact: viewLayout.usesCompactPlayer)
@@ -976,6 +967,9 @@ extension VideoPlayer {
             super.viewDidLayoutSubviews()
 
             updateSystemSafeArea()
+            #if os(iOS)
+            layoutTabletopReflection()
+            #endif
             let layout = viewLayout
             let safeAreaInsets = playbackControlsSafeAreaInsets
             let tabletop = tabletopRegion
@@ -1048,9 +1042,7 @@ extension VideoPlayer {
             playbackControlsView.clipsToBounds = tabletop != nil
 
             #if os(iOS)
-            reflectionView.isReflecting = tabletop != nil
-            reflectionFadeView.isHidden = tabletop == nil
-            reflectionView.setNeedsLayout()
+            setTabletopReflectionActive(tabletop != nil)
             #endif
 
             supplementOffset = viewState
@@ -1113,6 +1105,10 @@ extension VideoPlayer {
         }
 
         func detachSurface() {
+            #if os(iOS)
+            setTabletopReflectionActive(false)
+            #endif
+
             guard viewState.containerView === self else { return }
 
             viewState.containerView = nil
@@ -1120,6 +1116,60 @@ extension VideoPlayer {
         }
 
         #if os(iOS)
+
+        // MARK: - Tabletop reflection (Couchfin)
+
+        private func setTabletopReflectionActive(_ isTabletop: Bool) {
+            // Off in settings: no second video layer at all.
+            let isActive = isTabletop && Defaults[.VideoPlayer.tabletopReflection]
+            reflectionView.isHidden = !isActive
+
+            guard isActive else {
+                reflectionTask?.cancel()
+                reflectionTask = nil
+                reflectionView.mirror(nil)
+                return
+            }
+            guard reflectionTask == nil else { return }
+
+            // Follow the session's player: it changes when the next episode starts.
+            let mediaSession = mediaSession
+            reflectionTask = Task { [weak self] in
+                let players = Observations {
+                    mediaSession.player.map { ObjectIdentifier($0 as AnyObject) }
+                }
+
+                for await _ in players {
+                    guard let self, !Task.isCancelled else { return }
+
+                    reflectionView.mirror(mediaSession.player)
+                    layoutTabletopReflection()
+                }
+            }
+        }
+
+        private func layoutTabletopReflection() {
+            guard !reflectionView.isHidden, playerView.superview === view else { return }
+
+            let playerFrame = playerView.frame
+            reflectionView.frame = CGRect(
+                x: view.bounds.minX,
+                y: playerFrame.maxY,
+                width: view.bounds.width,
+                height: max(0, view.bounds.maxY - playerFrame.maxY)
+            )
+
+            let size = videoSize()
+            let videoFrame = size.width > 0 && size.height > 0
+                ? AVMakeRect(aspectRatio: size, insideRect: playerFrame)
+                : playerFrame
+
+            reflectionView.layout(
+                videoRect: view.convert(videoFrame, to: reflectionView),
+                mirrorLine: 0
+            )
+        }
+
         private func setAccessibilityViewIsModal(_ isModal: Bool) {
             var controller: UIViewController = self
 

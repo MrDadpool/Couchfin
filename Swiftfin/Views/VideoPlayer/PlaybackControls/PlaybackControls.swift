@@ -80,18 +80,34 @@ extension VideoPlayer {
             } supplements: {
                 supplementContent
             } toast: {
-                if viewState.toastProxy.isPresenting {
-                    OverlayToastContent()
-                        .environmentObject(viewState.toastProxy)
-                        .transition(.offset(y: -20).combined(with: .opacity))
-                }
+                // Couchfin: `ToastProxy` is an ObservableObject, which this view does not observe;
+                // the slot does, so toasts show and hide on their own.
+                ToastSlot(proxy: viewState.toastProxy)
             }
             .modifier(VideoPlayer.KeyCommandsModifier())
             .environmentObject(viewState.toastProxy)
             .animation(.linear(duration: 0.1), value: isScrubbing)
             .animation(.bouncy(duration: 0.25), value: viewState.presentation)
-            .animation(.easeInOut(duration: 0.2), value: viewState.toastProxy.isPresenting)
             .disabled(mediaSession.state == .error)
+        }
+    }
+
+    /// Couchfin: shows the player's toast, observing the proxy directly.
+    private struct ToastSlot: View {
+
+        @ObservedObject
+        var proxy: ToastProxy
+
+        @ContentBuilder
+        var body: some View {
+            ZStack {
+                if proxy.isPresenting {
+                    OverlayToastContent()
+                        .environmentObject(proxy)
+                        .transition(.offset(y: -20).combined(with: .opacity))
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: proxy.isPresenting)
         }
     }
 }

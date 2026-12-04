@@ -1,6 +1,6 @@
 # Couchfin branding
 
-These three SVGs are the masters for every Couchfin icon and logo. They are placeholders until final artwork is ready.
+These three SVGs are the masters for every Couchfin icon and logo. The mark combines a cinema seat with a negative-space play symbol. Amber is the brand accent; charcoal keeps the silhouette legible at small sizes.
 
 | File | Used for |
 | --- | --- |
@@ -23,4 +23,10 @@ The script writes:
 - `Shared/Couchfin/CouchfinBranding.xcassets/couchfin-logo.imageset/couchfin-logo.svg`
 - tvOS `App Icon & Top Shelf Image.brandassets` PNGs at their existing sizes
 
-Open `AppIcon-couchfin.icon` in Icon Composer to tune Liquid Glass layers after replacing the glyph.
+Open `AppIcon-couchfin.icon` in Icon Composer to tune Liquid Glass layers when tuning platform rendering.
+
+## Launch artwork
+
+`Shared/Couchfin/CouchfinBranding.xcassets/couchfin-cinema.imageset/cinema.png` is original decorative artwork generated with the built-in image generation tool on 2026-12-04. It is not a catalog of playable titles. No text is baked into the image; live SwiftUI labels and controls stay accessible.
+
+Prompt: Create a polished cinematic editorial montage used as the full-bleed welcome artwork for Couchfin, a personal movie library app. Portrait 1024x1536 composition. Three adjacent overlapping cinema frames with slight angles: burnt-orange desert canyon and solitary traveler; dominant lone astronaut looking toward an eclipsed planet above dark mountains; rain-soaked midnight city with warm amber marquee reflections and a distant silhouette. Photographic film stills, tactile grain, charcoal shadows, warm gold highlights, restrained cool slate. Images fill the top 80 percent and fall into nearly black shadow at bottom for live title overlay. Subjects visible in center crop. No text, logos, titles, UI, watermarks, or rounded outside corners.

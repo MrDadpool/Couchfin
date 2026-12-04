@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import FactoryKit
 import SwiftUI
 
 extension NavigationRoute {
@@ -13,6 +14,12 @@ extension NavigationRoute {
     static var onThisDevice: NavigationRoute {
         NavigationRoute(id: "onThisDevice") {
             OnThisDeviceView()
+        }
+    }
+
+    static func localFolder(_ folder: LocalFolderID) -> NavigationRoute {
+        NavigationRoute(id: "localFolder-\(folder)") {
+            OnThisDeviceView(folder: folder)
         }
     }
 }
@@ -33,8 +40,15 @@ extension TabItem {
 }
 
 /// Videos stored on this device: picked from Files/iCloud, opened from other apps, or copied into
-/// Couchfin's folder. Plays signed in or signed out.
+/// Couchfin's folder. Plays signed in or signed out. Browsed folder by folder so a big library stays short.
 struct OnThisDeviceView: View {
+
+    /// The folder shown; the top level by default.
+    var folder: LocalFolderID = .root
+
+    private var isRoot: Bool {
+        folder == .root
+    }
 
     @Router
     private var router
@@ -48,14 +62,31 @@ struct OnThisDeviceView: View {
     @State
     private var errorMessage: String?
 
+    @Injected(\.currentUserSession)
+    private var userSession
+
+    private var isSignedIn: Bool {
+        userSession != nil
+    }
+
     @ContentBuilder
     var body: some View {
         content
-            .navigationTitle(L10n.onThisDevice)
+            .navigationTitle(folder.name)
+            .background(AppTheme.cinemaBackground)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button(L10n.addFiles, systemImage: "plus") {
                         isImporting = true
+                    }
+                }
+
+                // Signed in, Settings is a tab. Signed out there is no tab bar, so offer the app settings here.
+                if !isSignedIn, isRoot {
+                    ToolbarItem(placement: .secondaryAction) {
+                        Button(L10n.settings, systemImage: "gearshape") {
+                            router.route(to: .appSettings)
+                        }
                     }
                 }
             }
@@ -69,15 +100,23 @@ struct OnThisDeviceView: View {
                 }
             }
             .onAppear {
-                library.isScreenVisible = true
                 library.scanDocuments()
+
+                // "Open in Couchfin" is handled by the top level only.
+                guard isRoot else { return }
+
+                library.isScreenVisible = true
                 playPendingFile()
             }
             .onDisappear {
-                library.isScreenVisible = false
+                if isRoot {
+                    library.isScreenVisible = false
+                }
             }
             .onChange(of: library.pendingPlaybackFileID) {
-                playPendingFile()
+                if isRoot {
+                    playPendingFile()
+                }
             }
             .confirmationDialog(
                 removalTitle,
@@ -113,7 +152,9 @@ struct OnThisDeviceView: View {
 
     @ContentBuilder
     private var content: some View {
-        if library.files.isEmpty {
+        let contents = library.contents(of: folder)
+
+        if contents.folders.isEmpty, contents.files.isEmpty {
             ContentUnavailableView {
                 Label(L10n.noVideosYet, systemImage: "internaldrive")
             } description: {
@@ -131,7 +172,7 @@ struct OnThisDeviceView: View {
             }
         } else {
             List {
-                let continueWatching = library.continueWatching
+                let continueWatching = isRoot ? library.continueWatching : []
 
                 if continueWatching.isNotEmpty {
                     Section(L10n.continueWatching) {
@@ -141,12 +182,29 @@ struct OnThisDeviceView: View {
                     }
                 }
 
-                Section(L10n.files) {
-                    ForEach(library.allFiles) { file in
-                        row(for: file)
+                if contents.folders.isNotEmpty {
+                    Section(L10n.folders) {
+                        ForEach(contents.folders) { summary in
+                            Button {
+                                router.route(to: .localFolder(summary.id))
+                            } label: {
+                                LocalFolderRow(summary: summary)
+                            }
+                            .foregroundStyle(.primary)
+                        }
+                    }
+                }
+
+                if contents.files.isNotEmpty {
+                    Section(L10n.files) {
+                        ForEach(contents.files) { file in
+                            row(for: file)
+                        }
                     }
                 }
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .refreshable {
                 library.scanDocuments()
             }
@@ -171,6 +229,7 @@ struct OnThisDeviceView: View {
             LocalFileRow(file: file, progress: progress)
         }
         .foregroundStyle(.primary)
+        .listRowBackground(AppTheme.cinemaBackground)
         .swipeActions(edge: .leading) {
             Button(isWatched ? L10n.unwatched : L10n.watched, systemImage: isWatched ? "eye.slash" : "checkmark.circle") {
                 library.setWatched(!isWatched, fileID: file.id)
@@ -212,6 +271,59 @@ struct OnThisDeviceView: View {
     }
 }
 
+private struct LocalFolderRow: View {
+
+    let summary: LocalFolderSummary
+
+    private var systemImage: String {
+        summary.location == .iCloudDrive ? "icloud" : "folder"
+    }
+
+    private var locationTitle: String? {
+        switch summary.location {
+        case .couchfin: nil
+        case .iCloudDrive: L10n.iCloudDrive
+        case .otherLocation: L10n.otherLocation
+        }
+    }
+
+    @ContentBuilder
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.title2)
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(summary.name)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if let locationTitle {
+                    Text(locationTitle)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            Text(summary.videoCount, format: .number)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 private struct LocalFileRow: View {
 
     let file: LocalMediaFile
@@ -227,8 +339,8 @@ private struct LocalFileRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(file.displayName)
-                    .font(.body)
-                    .lineLimit(2)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text(detail)
                     .font(.footnote)
@@ -241,7 +353,7 @@ private struct LocalFileRow: View {
                 }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
     }
 

@@ -63,6 +63,10 @@ struct VideoPlayerSettingsView: View {
     #if os(iOS)
     @Default(.VideoPlayer.Transition.automaticPictureInPicture)
     private var automaticPictureInPicture
+    @Default(.VideoPlayer.tabletopReflection)
+    private var tabletopReflection
+    @Default(.VideoPlayer.localAutoPlay)
+    private var localAutoPlay
     #endif
 
     // MARK: - Timestamp Defaults
@@ -133,7 +137,7 @@ struct VideoPlayerSettingsView: View {
 
     @ContentBuilder
     private var playbackSettings: some View {
-        Section(L10n.playback) {
+        Section {
             PlatformPicker(L10n.player, selection: $mediaPlayerType)
 
             ChevronButton(L10n.playbackQuality) {
@@ -142,6 +146,14 @@ struct VideoPlayerSettingsView: View {
 
             #if os(iOS)
             Toggle(L10n.automaticPictureInPicture, isOn: $automaticPictureInPicture)
+
+            Toggle(L10n.tabletopReflection, isOn: $tabletopReflection)
+            #endif
+        } header: {
+            Text(L10n.playback)
+        } footer: {
+            #if os(iOS)
+            Text(L10n.tabletopReflectionDescription)
             #endif
         }
     }
@@ -236,6 +248,10 @@ struct VideoPlayerSettingsView: View {
                     updateConfiguration { $0.enableNextEpisodeAutoPlay = newValue }
                 }
             ))
+
+            #if os(iOS)
+            Toggle(L10n.localAutoPlay, isOn: $localAutoPlay)
+            #endif
         } header: {
             Text(L10n.resume)
         } footer: {

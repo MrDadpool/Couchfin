@@ -248,6 +248,31 @@ Most of this already exists upstream (see §1), so Phase 3 is audit and gap-fill
 
 ---
 
+## 7b. Phase 5: other media sources (iOS + tvOS), after Phase 1 downloads
+
+Decided 2026-12-04: support Emby, Plex, network shares (SMB/WebDAV) and DLNA/UPnP alongside Jellyfin.
+Every source keeps the Couchfin rules: English-first audio, resume to the second, watched state,
+next-episode autoplay, tabletop reflection, iPhone Duo layouts. Testing happens on David's home
+network (no servers reachable from work), so each source ships behind a build he can try at home.
+
+Order (cheapest and closest first):
+1. **Network shares (SMB/WebDAV):** browse a NAS/PC folder; play through the device-file path
+   (`LocalFileResolver`, probe, `LocalEpisodeQueue`). Saved shares + credentials in the Keychain.
+2. **Emby:** reuse the Jellyfin client. Detect the server product from public system info; stop the
+   Jellyfin 10.x version check from flagging Emby 4.x; hide Jellyfin-only features (trickplay, media
+   segments, Quick Connect); fix endpoint differences found in testing.
+3. **DLNA/UPnP:** discover servers on the Wi-Fi (SSDP), browse ContentDirectory, play like shares.
+4. **Plex:** new backend. plex.tv PIN sign-in, server discovery, library + playback API translated
+   into the app's item types (same seam as device files: `MediaSession.ItemResolver`), progress and
+   watched sync back to Plex.
+
+Architecture to settle in a plan review before coding: a `MediaSource` layer so the tabs, item
+views and player stop assuming a Jellyfin `UserSession`.
+
+### iPhone Duo (required)
+Server pickers, share browsers and sign-in screens follow the same Duo rules as the rest of the app
+(system containers, vertical bars on the outer display, every pose tested).
+
 ## 8. Jellyfin endpoint behaviour to check on your server's `/api-docs/swagger`
 
 1. `GET /Items/{id}/Download`: needs the user's "Allow media downloading" policy (else 403). Does it send `Content-Length` and honour `Range` (needed for pause/resume)?

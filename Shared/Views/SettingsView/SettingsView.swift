@@ -30,6 +30,12 @@ struct SettingsView: View {
     @Router
     private var router
 
+    #if os(iOS)
+    /// Couchfin: Settings is also a tab; a tab has nothing to close.
+    @ViewContextContains(.isTabRoot)
+    private var isTabRoot
+    #endif
+
     init() {
         let userID = Container.shared.userSessionManager().currentSession?.user.id ?? "default"
         #if os(iOS)
@@ -49,8 +55,10 @@ struct SettingsView: View {
         }
         #if os(iOS)
         .navigationTitle(L10n.settings)
-            .navigationBarCloseButton {
-                router.dismiss()
+            .if(!isTabRoot) { view in
+                view.navigationBarCloseButton {
+                    router.dismiss()
+                }
             }
         #endif
     }

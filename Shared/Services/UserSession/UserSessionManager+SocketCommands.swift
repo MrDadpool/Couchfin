@@ -251,11 +251,12 @@ extension UserSessionManager {
 
                 await UIApplication.shared.open(externalURL.deepLink)
                 #else
-                guard let url = URL(string: urlString),
-                      UIApplication.shared.canOpenURL(url)
-                else { return }
+                // Open and handle failure rather than asking first (canOpenURL is deprecated in iOS 27).
+                guard let url = URL(string: urlString) else { return }
 
-                await UIApplication.shared.open(url)
+                if await !UIApplication.shared.open(url) {
+                    logger.warning("Unable to open remote trailer URL")
+                }
                 #endif
             } catch {
                 logger.error(

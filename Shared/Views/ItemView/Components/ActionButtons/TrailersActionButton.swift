@@ -72,7 +72,8 @@ extension ItemActionButtons {
                 }
             }
             #else
-            guard let url = URL(string: trailer.url), UIApplication.shared.canOpenURL(url) else {
+            // Open and handle failure rather than asking first (canOpenURL is deprecated in iOS 27).
+            guard let url = URL(string: trailer.url) else {
                 error = ErrorMessage(L10n.unableToOpenTrailer)
                 return
             }

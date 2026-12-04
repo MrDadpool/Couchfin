@@ -1,18 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- PLACEHOLDER Couchfin in-app logo and launch image (glyph on a rounded tile). Replace with final artwork. -->
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-    <title>Couchfin logo (placeholder)</title>
-    <defs>
-        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#1B2A4A"/>
-            <stop offset="1" stop-color="#2E6E7E"/>
-        </linearGradient>
-    </defs>
-    <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#bg)"/>
-    <rect x="262" y="300" width="500" height="250" rx="70" fill="#F4B860"/>
-    <rect x="222" y="500" width="580" height="170" rx="50" fill="#F7C77E"/>
-    <rect x="162" y="430" width="140" height="270" rx="60" fill="#E09A3E"/>
-    <rect x="722" y="430" width="140" height="270" rx="60" fill="#E09A3E"/>
-    <rect x="232" y="690" width="44" height="60" rx="12" fill="#B8762A"/>
-    <rect x="748" y="690" width="44" height="60" rx="12" fill="#B8762A"/>
+    <title>Couchfin</title>
+    <rect x="32" y="32" width="960" height="960" rx="216" fill="#161719"/>
+    <path fill="#FFC36A" fill-rule="evenodd" d="M336 252h352c62 0 112 50 112 112v160H224V364c0-62 50-112 112-112Zm130 80c-10-6-22 1-22 13v131c0 12 12 19 22 13l110-65c10-6 10-21 0-27Z"/>
+    <path fill="#F1A43C" d="M184 432c31 0 56 25 56 56v88h544v-88a56 56 0 0 1 112 0v144c0 53-43 96-96 96H224c-53 0-96-43-96-96V488c0-31 25-56 56-56Z"/>
+    <path fill="#FFC36A" d="M272 752h480v24a24 24 0 0 1-24 24H296a24 24 0 0 1-24-24Z"/>
 </svg>

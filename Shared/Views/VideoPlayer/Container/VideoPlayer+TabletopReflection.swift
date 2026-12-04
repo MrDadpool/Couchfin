@@ -6,99 +6,139 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+#if os(iOS)
+import AVFoundation
+import MPVUI
 import UIKit
 
 extension VideoPlayer {
 
-    /// Couchfin: in tabletop (iPhone Duo half folded), draws a faint mirrored copy of the video under it,
-    /// across the fold and behind the controls. Layout still comes from the reserved division region;
-    /// this only adds a visual effect.
+    /// Couchfin: in tabletop (iPhone Duo half folded), shows a mirrored, fading copy of the picture below
+    /// the fold, behind the controls.
     ///
-    /// A replicator layer duplicates the player's rendered layer tree in the render server, so the
-    /// reflection is live for both mpv and AVPlayer without a second decode.
+    /// The copy is live and frame-locked: it is a second video layer fed the same frames as the player's
+    /// own (mpv: through the vendored MPVUI mirror hook; AVPlayer: a second `AVPlayerLayer`). The real
+    /// video layer is never copied or sampled: on device it is composited on a hardware path, and copying
+    /// it (replicator layers) blanks the original, while sampled stills lag behind the picture.
     final class TabletopReflectionView: UIView {
 
-        override class var layerClass: AnyClass {
-            CAReplicatorLayer.self
-        }
+        /// Strength of the reflection right at the fold.
+        private static let peakAlpha: Float = 0.6
 
-        private var replicator: CAReplicatorLayer {
-            // swiftlint:disable:next force_cast
-            layer as! CAReplicatorLayer
-        }
+        /// Flipped vertically; holds the mirror layer.
+        private let mirrorHost = UIView()
+        private let fadeMask = CAGradientLayer()
 
-        /// The view whose bottom edge is the mirror line.
-        weak var mirroredView: UIView?
+        private var mirrorLayer: CALayer?
+        private weak var mirroredMPVPlayer: MPVPlayer?
+        private weak var mirroredAVPlayer: AVPlayer?
 
-        var isReflecting = false {
-            didSet {
-                guard isReflecting != oldValue else { return }
-
-                setNeedsLayout()
-            }
-        }
-
-        override init(frame: CGRect) {
-            super.init(frame: frame)
-            backgroundColor = .clear
-            clipsToBounds = false
-        }
-
-        @available(*, unavailable)
-        required init?(coder: NSCoder) {
-            fatalError("init(coder:) has not been implemented")
-        }
-
-        override func layoutSubviews() {
-            super.layoutSubviews()
-
-            guard isReflecting, let mirroredView, mirroredView.bounds.height > 0 else {
-                replicator.instanceCount = 1
-                replicator.instanceTransform = CATransform3DIdentity
-                return
-            }
-
-            // Reflect about the video's bottom edge. The instance transform is applied around this
-            // layer's center, so: flip vertically, then shift by twice the edge's distance from center.
-            let mirrorLine = mirroredView.frame.maxY
-            let shift = 2 * (mirrorLine - bounds.midY)
-
-            replicator.instanceCount = 2
-            replicator.instanceTransform = CATransform3DScale(CATransform3DMakeTranslation(0, shift, 0), 1, -1, 1)
-            // Dim the copy; the fade view above it finishes the falloff.
-            replicator.instanceAlphaOffset = -0.75
-            replicator.instanceRedOffset = -0.4
-            replicator.instanceGreenOffset = -0.4
-            replicator.instanceBlueOffset = -0.4
-        }
-    }
-
-    /// Couchfin: fades the tabletop reflection to black so it stays a hint and the controls stay readable.
-    final class TabletopReflectionFadeView: UIView {
-
-        override class var layerClass: AnyClass {
-            CAGradientLayer.self
-        }
+        /// The mirrored video rectangle, in this view's coordinates.
+        private var mirroredRect: CGRect = .zero
 
         override init(frame: CGRect) {
             super.init(frame: frame)
 
             isUserInteractionEnabled = false
+            clipsToBounds = true
             backgroundColor = .clear
+            accessibilityElementsHidden = true
 
-            // swiftlint:disable:next force_cast
-            let gradient = layer as! CAGradientLayer
-            gradient.colors = [
-                UIColor.black.withAlphaComponent(0.25).cgColor,
-                UIColor.black.withAlphaComponent(0.75).cgColor,
-                UIColor.black.cgColor,
+            mirrorHost.isUserInteractionEnabled = false
+            mirrorHost.layer.opacity = Self.peakAlpha
+            // Flip vertically about its own center: a mirror image.
+            mirrorHost.transform = CGAffineTransform(scaleX: 1, y: -1)
+            addSubview(mirrorHost)
+
+            fadeMask.colors = [
+                UIColor.white.cgColor,
+                UIColor.white.withAlphaComponent(0.45).cgColor,
+                UIColor.white.withAlphaComponent(0).cgColor,
             ]
-            gradient.locations = [0, 0.35, 0.7]
+            fadeMask.locations = [0, 0.4, 0.85]
+            layer.mask = fadeMask
         }
 
         @available(*, unavailable)
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
         }
+
+        /// Mirrors `player`, or stops mirroring with nil. Calling again with the same player does nothing.
+        func mirror(_ player: any MediaPlayer?) {
+            switch player {
+            case let player as MPVMediaPlayer where player.player.videoOutput == .sampleBuffer:
+                guard mirroredMPVPlayer !== player.player else { return }
+
+                detach()
+
+                let layer = AVSampleBufferDisplayLayer()
+                layer.videoGravity = .resize
+                install(layer)
+                player.player.setVideoMirror(layer)
+                mirroredMPVPlayer = player.player
+
+            case let player as AVMediaPlayer:
+                guard mirroredAVPlayer !== player.player else { return }
+
+                detach()
+
+                let layer = AVPlayerLayer(player: player.player)
+                layer.videoGravity = .resize
+                install(layer)
+                mirroredAVPlayer = player.player
+
+            default:
+                // Metal output (mpv) or no player: nothing to mirror from.
+                detach()
+            }
+        }
+
+        private func install(_ layer: CALayer) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer.frame = mirrorHost.bounds
+            mirrorHost.layer.addSublayer(layer)
+            CATransaction.commit()
+
+            mirrorLayer = layer
+        }
+
+        private func detach() {
+            mirroredMPVPlayer?.setVideoMirror(nil)
+            mirroredMPVPlayer = nil
+
+            (mirrorLayer as? AVPlayerLayer)?.player = nil
+            mirroredAVPlayer = nil
+
+            mirrorLayer?.removeFromSuperlayer()
+            mirrorLayer = nil
+        }
+
+        /// - Parameters:
+        ///   - videoRect: where the picture sits, in this view's coordinates.
+        ///   - mirrorLine: the y (in this view's coordinates) to mirror about, the fold.
+        func layout(videoRect: CGRect, mirrorLine: CGFloat) {
+            let mirrored = CGRect(
+                x: videoRect.minX,
+                y: 2 * mirrorLine - videoRect.maxY,
+                width: videoRect.width,
+                height: videoRect.height
+            )
+
+            guard mirrored != mirroredRect || fadeMask.frame != bounds else { return }
+
+            mirroredRect = mirrored
+            // `frame` is undefined with a transform; position by bounds and center.
+            mirrorHost.bounds = CGRect(origin: .zero, size: mirrored.size)
+            mirrorHost.center = CGPoint(x: mirrored.midX, y: mirrored.midY)
+
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            mirrorLayer?.frame = mirrorHost.bounds
+            fadeMask.frame = bounds
+            CATransaction.commit()
+        }
     }
 }
+#endif

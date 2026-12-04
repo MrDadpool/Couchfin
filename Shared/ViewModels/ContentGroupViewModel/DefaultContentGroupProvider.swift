@@ -61,6 +61,7 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
         #else
         PosterGroup(
             library: ResumeItemsLibrary(mediaTypes: [.video]),
+            displayTitle: L10n.continueWatching,
             posterDisplayType: .landscape,
             posterSize: .medium,
             _viewContext: .isInResume
@@ -77,16 +78,7 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
                 viewModel: cinematicSelectionContentGroup.viewModel
             )
             #else
-            PosterGroup(
-                library: ItemLibrary(
-                    parent: BaseItemDto(name: L10n.recentlyAdded.localizedCapitalized),
-                    filters: .init(
-                        itemTypes: [.movie, .series],
-                        sortBy: [.dateCreated],
-                        sortOrder: [.descending]
-                    )
-                )
-            )
+            CouchfinSpotlightGroup()
             #endif
         }
 

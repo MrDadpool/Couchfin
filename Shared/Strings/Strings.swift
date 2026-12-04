@@ -436,6 +436,14 @@ internal enum L10n {
   internal static let controlOtherUsers = L10n.tr("Localizable", "controlOtherUsers", fallback: "Control other users")
   /// Control shared devices
   internal static let controlSharedDevices = L10n.tr("Localizable", "controlSharedDevices", fallback: "Control shared devices")
+  /// Connect Your Library
+  internal static let couchfinConnectLibrary = L10n.tr("Localizable", "couchfinConnectLibrary", fallback: "Connect Your Library")
+  /// Play videos from Files, iCloud Drive, or AirDrop. No server needed.
+  internal static let couchfinLocalDescription = L10n.tr("Localizable", "couchfinLocalDescription", fallback: "Play videos from Files, iCloud Drive, or AirDrop. No server needed.")
+  /// Your movies, your shows, your favorite seat. Connect Jellyfin or bring a video of your own.
+  internal static let couchfinWelcomeDescription = L10n.tr("Localizable", "couchfinWelcomeDescription", fallback: "Your movies, your shows, your favorite seat. Connect Jellyfin or bring a video of your own.")
+  /// Settle in. Press play. - Couchfin welcome
+  internal static let couchfinWelcomeHeadline = L10n.tr("Localizable", "couchfinWelcomeHeadline", fallback: "Settle in. Press play.")
   /// Count
   internal static let count = L10n.tr("Localizable", "count", fallback: "Count")
   /// Country
@@ -864,6 +872,8 @@ internal enum L10n {
   internal static let horizontalSwipe = L10n.tr("Localizable", "horizontalSwipe", fallback: "Horizontal swipe")
   /// Hours
   internal static let hours = L10n.tr("Localizable", "hours", fallback: "Hours")
+  /// iCloud Drive - Couchfin: where a folder of picked videos lives
+  internal static let iCloudDrive = L10n.tr("Localizable", "iCloudDrive", fallback: "iCloud Drive")
   /// ID
   internal static let id = L10n.tr("Localizable", "id", fallback: "ID")
   /// Identify
@@ -1028,6 +1038,10 @@ internal enum L10n {
   internal static let liveTVRecordingManagement = L10n.tr("Localizable", "liveTVRecordingManagement", fallback: "Live TV recording management")
   /// Local
   internal static let local = L10n.tr("Localizable", "local", fallback: "Local")
+  /// Auto play device files - Couchfin: toggle for playing the next episode of videos stored on the device
+  internal static let localAutoPlay = L10n.tr("Localizable", "localAutoPlay", fallback: "Auto play device files")
+  /// When a video on this device ends, play the next episode. Episodes are matched by file name, like “Show S01E02” or “Show - 02”. - Couchfin: footer for the device files auto play toggle
+  internal static let localAutoPlayDescription = L10n.tr("Localizable", "localAutoPlayDescription", fallback: "When a video on this device ends, play the next episode. Episodes are matched by file name, like “Show S01E02” or “Show - 02”.")
   /// %@ could not be opened. It may have been moved or deleted. Remove it and add it again. - Couchfin open error; placeholder is the video name
   internal static func localFileOpenError(_ p1: Any) -> String {
     return L10n.tr("Localizable", "localFileOpenError", String(describing: p1), fallback: "%@ could not be opened. It may have been moved or deleted. Remove it and add it again.")
@@ -1282,6 +1296,8 @@ internal enum L10n {
   internal static let originalTitle = L10n.tr("Localizable", "originalTitle", fallback: "Original title")
   /// Other
   internal static let other = L10n.tr("Localizable", "other", fallback: "Other")
+  /// Other location - Couchfin: a folder of picked videos outside iCloud Drive and Couchfin (another app or storage provider)
+  internal static let otherLocation = L10n.tr("Localizable", "otherLocation", fallback: "Other location")
   /// Outro
   internal static let outro = L10n.tr("Localizable", "outro", fallback: "Outro")
   /// Overview
@@ -1946,6 +1962,10 @@ internal enum L10n {
   internal static let system = L10n.tr("Localizable", "system", fallback: "System")
   /// Tab bar
   internal static let tabBar = L10n.tr("Localizable", "tabBar", fallback: "Tab bar")
+  /// Tabletop reflection - Couchfin: iPhone Duo half-folded video reflection toggle
+  internal static let tabletopReflection = L10n.tr("Localizable", "tabletopReflection", fallback: "Tabletop reflection")
+  /// When your iPhone is half folded, shows a mirrored reflection of the video below the fold. Turn off to save battery. - Couchfin: footer for the tabletop reflection toggle
+  internal static let tabletopReflectionDescription = L10n.tr("Localizable", "tabletopReflectionDescription", fallback: "When your iPhone is half folded, shows a mirrored reflection of the video below the fold. Turn off to save battery.")
   /// Tagline
   internal static let tagline = L10n.tr("Localizable", "tagline", fallback: "Tagline")
   /// Taglines

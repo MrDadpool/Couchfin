@@ -183,6 +183,7 @@ final class NowPlayableObserver: MediaSessionObserver {
             .sink { [weak self] _ in self?.updateRemoteCommands() }
             .store(in: &cancellables)
 
+        #if os(tvOS)
         Notifications[.avAudioSessionInterruption]
             .publisher
             .receive(on: DispatchQueue.main)
@@ -190,6 +191,26 @@ final class NowPlayableObserver: MediaSessionObserver {
                 self?.handleInterruption(type: interruption.0, options: interruption.1)
             }
             .store(in: &cancellables)
+        #else
+        Notifications[.avAudioSessionDidBecomeInactive]
+            .publisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] source in
+                // Our own deactivation is not an interruption.
+                guard source == .system else { return }
+
+                self?.interruptionBegan()
+            }
+            .store(in: &cancellables)
+
+        Notifications[.avAudioSessionResumptionRecommendation]
+            .publisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] recommendation in
+                self?.interruptionEnded(shouldResume: recommendation == .shouldResume)
+            }
+            .store(in: &cancellables)
+        #endif
 
         Notifications[.avAudioSessionRouteChange]
             .publisher
@@ -474,39 +495,45 @@ final class NowPlayableObserver: MediaSessionObserver {
         playbackRequestStateBeforeInterruption = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
 
-        do {
-            if ownsAudioSession {
-                try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-                ownsAudioSession = false
-            }
-        } catch {
-            logger.warning("Unable to stop audio session: \(error.localizedDescription)")
+        if ownsAudioSession {
+            ownsAudioSession = false
+            deactivateAudioSession()
         }
     }
 
+    #if os(tvOS)
     private func handleInterruption(type: AVAudioSession.InterruptionType, options: AVAudioSession.InterruptionOptions) {
-        guard ownsAudioSession else { return }
-
         switch type {
         case .began:
-            playbackRequestStateBeforeInterruption = mediaSession?.playbackRequestStatus ?? .paused
-            mediaSession?.setPlaybackRequestStatus(status: .paused)
-
+            interruptionBegan()
         case .ended:
-            let previous = playbackRequestStateBeforeInterruption
-            playbackRequestStateBeforeInterruption = nil
-
-            guard previous == .playing, options.contains(.shouldResume) else { return }
-
-            do {
-                try startSession()
-                mediaSession?.setPlaybackRequestStatus(status: .playing)
-            } catch {
-                logger.error("Unable to reactivate audio session: \(error.localizedDescription)")
-            }
-
+            interruptionEnded(shouldResume: options.contains(.shouldResume))
         @unknown default:
             break
+        }
+    }
+    #endif
+
+    private func interruptionBegan() {
+        guard ownsAudioSession else { return }
+
+        playbackRequestStateBeforeInterruption = mediaSession?.playbackRequestStatus ?? .paused
+        mediaSession?.setPlaybackRequestStatus(status: .paused)
+    }
+
+    private func interruptionEnded(shouldResume: Bool) {
+        guard ownsAudioSession else { return }
+
+        let previous = playbackRequestStateBeforeInterruption
+        playbackRequestStateBeforeInterruption = nil
+
+        guard previous == .playing, shouldResume else { return }
+
+        do {
+            try startSession()
+            mediaSession?.setPlaybackRequestStatus(status: .playing)
+        } catch {
+            logger.error("Unable to reactivate audio session: \(error.localizedDescription)")
         }
     }
 
@@ -526,8 +553,61 @@ final class NowPlayableObserver: MediaSessionObserver {
 
         try session.setCategory(.playback, mode: isAudio ? .default : .moviePlayback)
         try session.setSupportsMultichannelContent(true)
-        try session.setActive(true)
+
+        if #available(tvOS 27.0, *) {
+            activateAudioSession()
+        } else {
+            try session.setActive(true)
+        }
 
         ownsAudioSession = true
+    }
+
+    // MARK: - Audio session activation (Couchfin)
+
+    /// Activation and deactivation can block for a long time. On the main thread that is Xcode's
+    /// "AVAudioSession Hang Risk" and can freeze the UI, so they use the async API, chained so a
+    /// deactivation never lands after the next activation.
+    private var audioSessionChange: Task<Void, Never>?
+
+    private func enqueueAudioSessionChange(_ change: @escaping @MainActor () async -> Void) {
+        let previous = audioSessionChange
+        audioSessionChange = Task { @MainActor in
+            await previous?.value
+            await change()
+        }
+    }
+
+    @available(tvOS 27.0, *)
+    private func activateAudioSession() {
+        let logger = logger
+        enqueueAudioSessionChange {
+            do {
+                _ = try await AVAudioSession.sharedInstance().activate(options: [])
+            } catch {
+                logger.warning("Unable to activate audio session: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func deactivateAudioSession() {
+        let logger = logger
+
+        guard #available(tvOS 27.0, *) else {
+            do {
+                try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            } catch {
+                logger.warning("Unable to stop audio session: \(error.localizedDescription)")
+            }
+            return
+        }
+
+        enqueueAudioSessionChange {
+            do {
+                _ = try await AVAudioSession.sharedInstance().deactivate(options: .notifyOthersOnDeactivation)
+            } catch {
+                logger.warning("Unable to stop audio session: \(error.localizedDescription)")
+            }
+        }
     }
 }

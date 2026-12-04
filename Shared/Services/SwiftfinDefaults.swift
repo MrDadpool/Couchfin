@@ -70,7 +70,7 @@ private extension Defaults.Keys {
 extension Defaults.Keys {
 
     /// The appearance default for non-user contexts.
-    static let appAppearance: Key<AppAppearance> = AppKey("appAppearance", default: .system)
+    static let appAppearance: Key<AppAppearance> = AppKey("appAppearance", default: .dark)
 
     static let backgroundSignOutInterval: Key<TimeInterval> = AppKey("backgroundSignOutInterval", default: 3600)
     static let backgroundTimeStamp: Key<Date> = AppKey("backgroundTimeStamp", default: Date.now)
@@ -93,12 +93,12 @@ extension Defaults.Keys {
 
     /// The saved accent color for a specific user.
     static func userAccentColor(userID: String) -> Key<Color> {
-        userKeys.key("userAccentColor", default: .jellyfinPurple, suiteName: userID)
+        userKeys.key("userAccentColor", default: AppTheme.cinemaAccent, suiteName: userID)
     }
 
     /// The saved appearance for a specific user.
     static func userAppearance(userID: String) -> Key<AppAppearance> {
-        userKeys.key("userAppearance", default: .system, suiteName: userID)
+        userKeys.key("userAppearance", default: .dark, suiteName: userID)
     }
 
     enum Customization {
@@ -292,6 +292,18 @@ extension Defaults.Keys {
 
         static var mediaPlayerType: Key<MediaPlayerType> {
             UserKey("videoPlayerType", default: .mpv)
+        }
+
+        /// Couchfin: mirror the video below the fold when an iPhone Duo is half folded. App-wide, so it
+        /// also applies to device files played signed out.
+        static var tabletopReflection: Key<Bool> {
+            AppKey("couchfinTabletopReflection", default: true)
+        }
+
+        /// Couchfin: play the next episode when a device file ends. Device files play signed out, so this
+        /// cannot use the Jellyfin user's "next episode auto play" setting.
+        static var localAutoPlay: Key<Bool> {
+            AppKey("couchfinLocalAutoPlay", default: true)
         }
 
         enum Gesture {

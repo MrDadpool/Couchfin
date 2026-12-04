@@ -1,5 +1,5 @@
 {
-  "originHash" : "3c9234adc45a9153cd6788f1e84f15c05006703ed34b49ef4822cd3bdf5ab3f3",
+  "originHash" : "676ab1b5531c3cefecb7b0502ac24378972c3cea23fdaaab598e0c7f8190c88e",
   "pins" : [
     {
       "identity" : "blurhashkit",
@@ -170,15 +170,6 @@
       "state" : {
         "revision" : "afb0f472fa98b5abf5861bed243c5cda7909b927",
         "version" : "0.4.0"
-      }
-    },
-    {
-      "identity" : "mpvui",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/LePips/MPVUI",
-      "state" : {
-        "revision" : "07a68c789fc33c33f1a1d8e8d090467594b7e859",
-        "version" : "0.11.0"
       }
     },
     {

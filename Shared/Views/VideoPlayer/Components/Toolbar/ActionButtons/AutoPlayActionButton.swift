@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import Defaults
 import FactoryKit
 import JellyfinAPI
 import SwiftUI
@@ -31,8 +32,24 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
         @Toaster
         private var toaster
 
+        /// Couchfin: device files use their own setting.
+        @Default(.VideoPlayer.localAutoPlay)
+        private var localAutoPlay
+
+        private var isLocalFile: Bool {
+            mediaSession.item.isCouchfinLocalFile
+        }
+
         private var isAutoPlayEnabled: Bool {
-            mediaSession.userSession?.userData.configuration?.enableNextEpisodeAutoPlay == true
+            mediaSession.isAutoPlayEnabled
+        }
+
+        private func presentToast() {
+            if isAutoPlayEnabled {
+                toaster.present("Auto Play on", systemName: "play.circle.fill")
+            } else {
+                toaster.present("Auto Play off", systemName: "stop.circle")
+            }
         }
 
         private var systemImage: String {
@@ -53,6 +70,12 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
         var body: some View {
             Button {
                 let newValue = !isAutoPlayEnabled
+
+                if isLocalFile {
+                    localAutoPlay = newValue
+                    presentToast()
+                    return
+                }
 
                 var userConfiguration = viewModel.user.configuration ?? UserConfiguration()
                 userConfiguration.enableNextEpisodeAutoPlay = newValue
@@ -75,11 +98,7 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
             .disabled(mediaSession.queue == nil || viewModel.background.is(.updating))
             .errorMessage($viewModel.error)
             .onReceive(viewModel.events) { _ in
-                if isAutoPlayEnabled {
-                    toaster.present("Auto Play on", systemName: "play.circle.fill")
-                } else {
-                    toaster.present("Auto Play off", systemName: "stop.circle")
-                }
+                presentToast()
             }
         }
     }

@@ -12,58 +12,137 @@ extension SelectUserView {
 
     struct ConnectToJellyfinView: View {
 
-        @AdaptiveLayout
-        private var viewLayout
-
-        @AppTheme
-        private var theme
-
         @Router
         private var router
 
         @ContentBuilder
         var body: some View {
-            #if os(iOS)
-            ScrollView {
-                content
-                    .edgePadding(.vertical)
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: AppTheme.cinemaSpacing) {
+                        brand
+
+                        Spacer(minLength: geometry.size.height * 0.25)
+
+                        invitation
+                        actions
+                    }
+                    .padding(AppTheme.cinemaSpacing)
+                    .frame(maxWidth: AppTheme.cinemaReadableWidth, alignment: .leading)
+                    .frame(minHeight: geometry.size.height, alignment: .bottomLeading)
                     .frame(maxWidth: .infinity)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .background(alignment: .top) {
+                    artwork(size: geometry.size)
+                }
             }
-            .defaultScrollAnchor(.center, for: .alignment)
-            .scrollBounceBehavior(.basedOnSize)
-            .edgePadding(.horizontal)
-            #else
-            content
-            #endif
+            .foregroundStyle(.white)
+            .background(AppTheme.cinemaArtworkBackground)
         }
 
         @ContentBuilder
-        private var content: some View {
-            VStack {
-                Text(L10n.connectToJellyfinServerStart)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+        private var brand: some View {
+            HStack(spacing: 12) {
+                Image(.couchfinLogo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 40, height: 40)
+                    .accessibilityHidden(true)
 
+                Text(verbatim: "Couchfin")
+                    .font(.title2.weight(.heavy))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+
+        @ContentBuilder
+        private var invitation: some View {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(L10n.couchfinWelcomeHeadline)
+                    .font(AppTheme.cinemaTitle)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+
+                Text(L10n.couchfinWelcomeDescription)
+                    .font(.body)
+                    .foregroundStyle(AppTheme.cinemaArtworkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+
+        @ContentBuilder
+        private var actions: some View {
+            VStack(spacing: 12) {
                 Button {
                     router.route(to: .connectToServer)
                 } label: {
-                    Text(L10n.connect)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
+                    Label(L10n.couchfinConnectLibrary, systemImage: "play.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .fontWeight(.semibold)
-                .backport
-                .buttonStyle(.glassProminent.shadow(false))
-                .tint(theme.accentColor)
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.roundedRectangle(radius: AppTheme.cinemaRadius))
+                .tint(AppTheme.cinemaArtworkAccent)
+                .foregroundStyle(.black)
+
                 #if os(iOS)
-                .controlSize(.large)
-                .frame(minHeight: viewLayout.controlHeight)
-                #else
-                .frame(height: viewLayout.controlHeight)
+                Button {
+                    router.route(to: .onThisDevice)
+                } label: {
+                    HStack {
+                        Label(L10n.onThisDevice, systemImage: "play.rectangle.on.rectangle")
+                            .font(.headline)
+                        Spacer(minLength: 8)
+                        Image(systemName: "arrow.right")
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.vertical, 12)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(L10n.couchfinLocalDescription)
                 #endif
             }
-            .frame(maxWidth: viewLayout.value(standard: viewLayout.isAccessibilitySize ? 400 : 250, large: 400))
+        }
+
+        @ContentBuilder
+        private func artwork(size: CGSize) -> some View {
+            Image(.couchfinCinema)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size.width, height: size.height)
+                .clipped()
+                .overlay {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black.opacity(0.3), location: 0),
+                            .init(color: .clear, location: 0.2),
+                            .init(color: .black.opacity(0.15), location: 0.4),
+                            .init(color: .black.opacity(0.9), location: 0.65),
+                            .init(color: .black, location: 0.85),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
+                .ignoresSafeArea(.container)
+                .accessibilityHidden(true)
         }
     }
+}
+
+#Preview("Welcome") {
+    SelectUserView.ConnectToJellyfinView()
+}
+
+#Preview("Welcome dark") {
+    SelectUserView.ConnectToJellyfinView()
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Welcome accessibility") {
+    SelectUserView.ConnectToJellyfinView()
+        .dynamicTypeSize(.accessibility3)
 }

@@ -150,6 +150,7 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
         }
         .animation(.linear(duration: 0.2), value: viewModel.state)
         .animation(.linear(duration: 0.2), value: viewModel.background.states)
+        .background(AppTheme.cinemaBackground)
         .navigationTitle(viewModel.provider.displayTitle)
         #if os(iOS)
         .toolbarTitleDisplayMode(router.isRootOfPath ? .inlineLarge : .inline)

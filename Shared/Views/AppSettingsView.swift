@@ -28,6 +28,10 @@ struct AppSettingsView: View {
     #if os(iOS)
     @Default(.appAppearance)
     private var appearance
+    @Default(.VideoPlayer.tabletopReflection)
+    private var tabletopReflection
+    @Default(.VideoPlayer.localAutoPlay)
+    private var localAutoPlay
     #endif
 
     @Router
@@ -82,6 +86,21 @@ struct AppSettingsView: View {
             //         router.route(to: .appIconSelector)
             //     }
             // }
+            #endif
+
+            #if os(iOS)
+            // Couchfin: also here, because device files play signed out.
+            Section {
+                Toggle(L10n.tabletopReflection, isOn: $tabletopReflection)
+            } footer: {
+                Text(L10n.tabletopReflectionDescription)
+            }
+
+            Section {
+                Toggle(L10n.localAutoPlay, isOn: $localAutoPlay)
+            } footer: {
+                Text(L10n.localAutoPlayDescription)
+            }
             #endif
 
             Section {
