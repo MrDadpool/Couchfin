@@ -41,7 +41,7 @@ enum LocalMediaProbe {
         var result = Result()
 
         if let duration = try? await asset.load(.duration), duration.isNumeric {
-            result.durationSeconds = duration.seconds
+            result.durationSeconds = sanitizedDuration(duration.seconds)
         }
 
         guard let tracks = try? await asset.load(.tracks) else { return result }
@@ -109,6 +109,11 @@ enum LocalMediaProbe {
         case "c608": return "eia_608"
         default: return code?.lowercased()
         }
+    }
+
+    /// Untrusted metadata: only finite, positive durations under ~115 days are used (`Duration.seconds` traps on NaN/inf).
+    static func sanitizedDuration(_ seconds: Double) -> Double? {
+        seconds.isFinite && seconds > 0 && seconds < 10_000_000 ? seconds : nil
     }
 
     // MARK: - Display
@@ -187,6 +192,8 @@ enum MatroskaProbe {
         }
 
         func read(_ count: Int, at offset: UInt64) throws -> Data {
+            guard count >= 0, offset <= length, UInt64(count) <= length - offset else { throw ProbeError() }
+
             try handle.seek(toOffset: offset)
             guard let data = try handle.read(upToCount: count), data.count == count else { throw ProbeError() }
 
@@ -195,6 +202,8 @@ enum MatroskaProbe {
 
         /// Returns the element ID, its data size (nil when unknown), and the header length.
         func header(at offset: UInt64) throws -> (id: UInt32, size: UInt64?, headerLength: UInt64) {
+            guard offset < length else { throw ProbeError() }
+
             let head = try read(Int(min(12, length - offset)), at: offset)
             var cursor = 0
             guard let id = MatroskaProbe.readID(head, &cursor) else { throw ProbeError() }
@@ -202,6 +211,28 @@ enum MatroskaProbe {
             let size = try MatroskaProbe.readSize(head, &cursor)
             return (id, size, UInt64(cursor))
         }
+    }
+
+    /// Files can come from anywhere (AirDrop, shared folders), so every size and offset is untrusted.
+    /// Metadata elements larger than this are rejected rather than read into memory.
+    private static let maximumElementSize: UInt64 = 8 * 1024 * 1024
+    /// Upper bound on top-level elements visited before giving up.
+    private static let maximumElements = 4096
+
+    private static func add(_ lhs: UInt64, _ rhs: UInt64) throws -> UInt64 {
+        let (value, overflow) = lhs.addingReportingOverflow(rhs)
+        guard !overflow else { throw ProbeError() }
+
+        return value
+    }
+
+    /// Reads a metadata element's payload after checking it fits the file and the size cap.
+    private static func payload(of size: UInt64?, at dataStart: UInt64, in reader: Reader) throws -> Data {
+        guard let size, size <= maximumElementSize, dataStart <= reader.length, size <= reader.length - dataStart else {
+            throw ProbeError()
+        }
+
+        return try reader.read(Int(size), at: dataStart)
     }
 
     static func probe(_ url: URL) throws -> LocalMediaProbe.Result {
@@ -212,13 +243,16 @@ enum MatroskaProbe {
         let ebml = try reader.header(at: offset)
         guard ebml.id == ID.ebml, let ebmlSize = ebml.size else { throw ProbeError() }
 
-        offset += ebml.headerLength + ebmlSize
+        offset = try add(add(offset, ebml.headerLength), ebmlSize)
 
         let segment = try reader.header(at: offset)
         guard segment.id == ID.segment else { throw ProbeError() }
 
-        let segmentStart = offset + segment.headerLength
-        let segmentEnd = segment.size.map { min(segmentStart + $0, reader.length) } ?? reader.length
+        let segmentStart = try add(offset, segment.headerLength)
+        let segmentEnd = segment.size.flatMap { size in
+            let (end, overflow) = segmentStart.addingReportingOverflow(size)
+            return overflow ? nil : min(end, reader.length)
+        } ?? reader.length
 
         var result = LocalMediaProbe.Result()
         var timecodeScale: Double = 1_000_000
@@ -227,22 +261,28 @@ enum MatroskaProbe {
         var foundTracks = false
 
         offset = segmentStart
+        var visited = 0
+        var jumpedToTracks = false
 
-        while offset < segmentEnd, !foundTracks {
+        while offset < segmentEnd, !foundTracks, visited < maximumElements {
+            visited += 1
+
             let element = try reader.header(at: offset)
-            let dataStart = offset + element.headerLength
+            let dataStart = try add(offset, element.headerLength)
 
             switch element.id {
             case ID.seekHead:
-                guard let size = element.size else { throw ProbeError() }
+                let data = try payload(of: element.size, at: dataStart, in: reader)
 
-                let data = try reader.read(Int(size), at: dataStart)
-                tracksPosition = seekPosition(for: ID.tracks, in: data).map { segmentStart + $0 } ?? tracksPosition
+                if let position = seekPosition(for: ID.tracks, in: data) {
+                    let (target, overflow) = segmentStart.addingReportingOverflow(position)
+                    if !overflow, target < segmentEnd {
+                        tracksPosition = target
+                    }
+                }
 
             case ID.info:
-                guard let size = element.size else { throw ProbeError() }
-
-                let data = try reader.read(Int(size), at: dataStart)
+                let data = try payload(of: element.size, at: dataStart, in: reader)
                 for (id, value) in children(of: data) {
                     if id == ID.timecodeScale {
                         timecodeScale = Double(uint(value))
@@ -253,18 +293,17 @@ enum MatroskaProbe {
                 }
 
             case ID.tracks:
-                guard let size = element.size else { throw ProbeError() }
-
-                result.streams = try parseTracks(reader.read(Int(size), at: dataStart))
+                result.streams = try parseTracks(payload(of: element.size, at: dataStart, in: reader))
                 foundTracks = true
 
             case ID.cluster:
-                // Tracks come after the clusters in this file. Jump there via the SeekHead.
-                guard let tracksPosition, tracksPosition > offset else {
+                // Tracks come after the clusters in this file. Jump there once via the SeekHead.
+                guard let tracksPosition, tracksPosition > offset, !jumpedToTracks else {
                     offset = segmentEnd
                     continue
                 }
 
+                jumpedToTracks = true
                 offset = tracksPosition
                 continue
 
@@ -274,11 +313,11 @@ enum MatroskaProbe {
 
             guard let size = element.size else { break }
 
-            offset = dataStart + size
+            offset = try add(dataStart, size)
         }
 
         if let rawDuration {
-            result.durationSeconds = rawDuration * timecodeScale / 1_000_000_000
+            result.durationSeconds = LocalMediaProbe.sanitizedDuration(rawDuration * timecodeScale / 1_000_000_000)
         }
 
         return result
@@ -436,7 +475,7 @@ enum MatroskaProbe {
             guard let id = readID(bytes, &cursor),
                   // `try?` flattens: nil for a read error or an unknown size.
                   let size = try? readSize(bytes, &cursor),
-                  cursor + Int(size) <= bytes.count
+                  size <= UInt64(bytes.count - cursor)
             else { break }
 
             result.append((id, bytes.subdata(in: cursor ..< cursor + Int(size))))

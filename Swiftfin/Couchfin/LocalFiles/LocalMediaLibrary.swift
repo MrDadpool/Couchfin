@@ -346,6 +346,28 @@ final class LocalMediaLibrary {
         pendingPlaybackFileID = id
     }
 
+    // MARK: - Files app folder
+
+    /// The Files app hides an app's folder under On My iPhone while its Documents folder is empty.
+    /// Keep a short note there so "Couchfin" is always visible as a place to drop videos.
+    nonisolated static func prepareDocumentsFolder() {
+        let manager = FileManager.default
+        guard let documents = manager.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+
+        let visibleItems = (try? manager.contentsOfDirectory(
+            at: documents,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        )) ?? []
+        guard visibleItems.isEmpty else { return }
+
+        let note = """
+        Put videos in this folder (or any folder inside it) and they appear in Couchfin under On This Device.
+        You can also copy videos here from a Mac in Finder: select your iPhone, then Files, then Couchfin.
+        """
+        try? Data(note.utf8).write(to: documents.appendingPathComponent("Put videos here.txt"), options: .atomic)
+    }
+
     // MARK: - Persistence
 
     private static var documentsDirectory: URL? {

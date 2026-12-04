@@ -345,7 +345,7 @@ struct SelectUserView: View {
             // Couchfin: local videos play without signing in.
             ToolbarItem(placement: .topBarLeading) {
                 if !isEditing {
-                    Button("On This Device", systemImage: "internaldrive") {
+                    Button(L10n.onThisDevice, systemImage: "internaldrive") {
                         router.route(to: .onThisDevice)
                     }
                 }

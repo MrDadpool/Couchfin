@@ -15,6 +15,9 @@ struct SwiftfinApp: App {
     init() {
         Self.configure()
 
+        // Couchfin: Files only lists "On My iPhone › Couchfin" when the folder has something in it.
+        LocalMediaLibrary.prepareDocumentsFolder()
+
         UIScrollView.appearance().keyboardDismissMode = .onDrag
 
         // Sometimes the tab bar won't appear properly on push, always have material background.

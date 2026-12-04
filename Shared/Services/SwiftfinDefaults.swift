@@ -257,7 +257,7 @@ extension Defaults.Keys {
         }
 
         static var jumpBackwardInterval: Key<MediaJumpInterval> {
-            UserKey("jumpBackwardLength", default: .fifteen)
+            UserKey("jumpBackwardLength", default: .ten) // Couchfin: 10 s back (upstream 15)
         }
 
         static var jumpForwardInterval: Key<MediaJumpInterval> {

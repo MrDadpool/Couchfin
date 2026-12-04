@@ -3,7 +3,7 @@
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
 Waiting on: you (at home): pair Apple TV with Xcode and build Couchfin tvOS to it once so the tvOS profile gets created (steps in project.md)
-Next action: After Apple TV pairing: re-run tvOS Release archive; meanwhile can start Phase 1 (offline downloads, iOS) plan
+Next action: David tests On This Device on his phone (Add Files, Open in Couchfin, English audio, resume); then Claude starts Phase 1 Jellyfin downloads. Apple TV pairing still pending for tvOS archive.
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.

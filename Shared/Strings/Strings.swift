@@ -42,6 +42,8 @@ internal enum L10n {
   internal static let addAccessSchedule = L10n.tr("Localizable", "addAccessSchedule", fallback: "Add access schedule")
   /// Add access tag
   internal static let addAccessTag = L10n.tr("Localizable", "addAccessTag", fallback: "Add access tag")
+  /// Add files - Couchfin button that opens the Files picker
+  internal static let addFiles = L10n.tr("Localizable", "addFiles", fallback: "Add files")
   /// Additional parts
   internal static let additionalParts = L10n.tr("Localizable", "additionalParts", fallback: "Additional parts")
   /// Additional security access for users signed in to this device. This does not change any Jellyfin server user settings.
@@ -426,6 +428,8 @@ internal enum L10n {
   internal static let containers = L10n.tr("Localizable", "containers", fallback: "Containers")
   /// Continue
   internal static let `continue` = L10n.tr("Localizable", "continue", fallback: "Continue")
+  /// Continue watching - Couchfin section of partly watched local videos
+  internal static let continueWatching = L10n.tr("Localizable", "continueWatching", fallback: "Continue watching")
   /// Continuing
   internal static let continuing = L10n.tr("Localizable", "continuing", fallback: "Continuing")
   /// Control other users
@@ -548,6 +552,12 @@ internal enum L10n {
   internal static let deleteItemConfirmation = L10n.tr("Localizable", "deleteItemConfirmation", fallback: "Are you sure you want to delete this item?")
   /// Are you sure you want to delete this item? This action cannot be undone.
   internal static let deleteItemConfirmationMessage = L10n.tr("Localizable", "deleteItemConfirmationMessage", fallback: "Are you sure you want to delete this item? This action cannot be undone.")
+  /// This deletes the video from this device. - Couchfin delete confirmation
+  internal static let deleteLocalFileMessage = L10n.tr("Localizable", "deleteLocalFileMessage", fallback: "This deletes the video from this device.")
+  /// Delete %@? - Couchfin delete confirmation; placeholder is the video name
+  internal static func deleteLocalFileTitle(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "deleteLocalFileTitle", String(describing: p1), fallback: "Delete %@?")
+  }
   /// Are you sure you want to delete the selected items?
   internal static let deleteSelectedConfirmation = L10n.tr("Localizable", "deleteSelectedConfirmation", fallback: "Are you sure you want to delete the selected items?")
   /// Are you sure you wish to delete all selected devices? All selected sessions will be logged out.
@@ -760,6 +770,8 @@ internal enum L10n {
   internal static let featurette = L10n.tr("Localizable", "featurette", fallback: "Featurette")
   /// File
   internal static let file = L10n.tr("Localizable", "file", fallback: "File")
+  /// Files - Couchfin section listing videos on this device
+  internal static let files = L10n.tr("Localizable", "files", fallback: "Files")
   /// Fill
   internal static let fill = L10n.tr("Localizable", "fill", fallback: "Fill")
   /// Filters
@@ -1016,8 +1028,16 @@ internal enum L10n {
   internal static let liveTVRecordingManagement = L10n.tr("Localizable", "liveTVRecordingManagement", fallback: "Live TV recording management")
   /// Local
   internal static let local = L10n.tr("Localizable", "local", fallback: "Local")
+  /// %@ could not be opened. It may have been moved or deleted. Remove it and add it again. - Couchfin open error; placeholder is the video name
+  internal static func localFileOpenError(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "localFileOpenError", String(describing: p1), fallback: "%@ could not be opened. It may have been moved or deleted. Remove it and add it again.")
+  }
   /// Local servers
   internal static let localServers = L10n.tr("Localizable", "localServers", fallback: "Local servers")
+  /// %@ left - Couchfin remaining time, for example 12 min left
+  internal static func localTimeLeft(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "localTimeLeft", String(describing: p1), fallback: "%@ left")
+  }
   /// Location
   internal static let location = L10n.tr("Localizable", "location", fallback: "Location")
   /// Lock all fields
@@ -1054,6 +1074,10 @@ internal enum L10n {
   internal static let markAsPlayed = L10n.tr("Localizable", "markAsPlayed", fallback: "Mark as played")
   /// Mark as unplayed
   internal static let markAsUnplayed = L10n.tr("Localizable", "markAsUnplayed", fallback: "Mark as unplayed")
+  /// Mark unwatched - Couchfin menu action
+  internal static let markUnwatched = L10n.tr("Localizable", "markUnwatched", fallback: "Mark unwatched")
+  /// Mark watched - Couchfin menu action
+  internal static let markWatched = L10n.tr("Localizable", "markWatched", fallback: "Mark watched")
   /// Maximum
   internal static let maximum = L10n.tr("Localizable", "maximum", fallback: "Maximum")
   /// Maximum bitrate
@@ -1210,6 +1234,8 @@ internal enum L10n {
   internal static let noRuntimeLimit = L10n.tr("Localizable", "noRuntimeLimit", fallback: "No runtime limit")
   /// Not supported
   internal static let notSupported = L10n.tr("Localizable", "notSupported", fallback: "Not supported")
+  /// No videos yet - Couchfin empty state title
+  internal static let noVideosYet = L10n.tr("Localizable", "noVideosYet", fallback: "No videos yet")
   /// Off
   internal static let off = L10n.tr("Localizable", "off", fallback: "Off")
   /// Official rating
@@ -1228,6 +1254,10 @@ internal enum L10n {
   internal static let onlyForced = L10n.tr("Localizable", "onlyForced", fallback: "Only forced")
   /// On Now
   internal static let onNow = L10n.tr("Localizable", "onNow", fallback: "On Now")
+  /// On This Device - Couchfin tab for videos stored on this device
+  internal static let onThisDevice = L10n.tr("Localizable", "onThisDevice", fallback: "On This Device")
+  /// Add videos from Files or iCloud Drive, share them to Couchfin, or copy them into On My iPhone › Couchfin (Finder on a Mac works too). - Couchfin empty state description
+  internal static let onThisDeviceEmptyDescription = L10n.tr("Localizable", "onThisDeviceEmptyDescription", fallback: "Add videos from Files or iCloud Drive, share them to Couchfin, or copy them into On My iPhone › Couchfin (Finder on a Mac works too).")
   /// Opacity
   internal static let opacity = L10n.tr("Localizable", "opacity", fallback: "Opacity")
   /// Open in Safari
@@ -1556,10 +1586,18 @@ internal enum L10n {
   internal static let remoteConnections = L10n.tr("Localizable", "remoteConnections", fallback: "Remote connections")
   /// Remote control
   internal static let remoteControl = L10n.tr("Localizable", "remoteControl", fallback: "Remote control")
+  /// Remove - Couchfin removes a video from the list without deleting the file
+  internal static let remove = L10n.tr("Localizable", "remove", fallback: "Remove")
   /// Remove all
   internal static let removeAll = L10n.tr("Localizable", "removeAll", fallback: "Remove all")
   /// Remove from favorites
   internal static let removeFromFavorites = L10n.tr("Localizable", "removeFromFavorites", fallback: "Remove from favorites")
+  /// The video stays in Files. Only its watched state and resume point are removed from Couchfin. - Couchfin remove confirmation
+  internal static let removeLocalFileMessage = L10n.tr("Localizable", "removeLocalFileMessage", fallback: "The video stays in Files. Only its watched state and resume point are removed from Couchfin.")
+  /// Remove %@? - Couchfin remove confirmation; placeholder is the video name
+  internal static func removeLocalFileTitle(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "removeLocalFileTitle", String(describing: p1), fallback: "Remove %@?")
+  }
   /// Remux
   internal static let remux = L10n.tr("Localizable", "remux", fallback: "Remux")
   /// Reorder
@@ -2024,6 +2062,8 @@ internal enum L10n {
   internal static func unableToOpenTrailerApp(_ p1: Any) -> String {
     return L10n.tr("Localizable", "unableToOpenTrailerApp", String(describing: p1), fallback: "Unable to open trailer in %1$@")
   }
+  /// Can't play video - Couchfin alert title
+  internal static let unableToPlayVideo = L10n.tr("Localizable", "unableToPlayVideo", fallback: "Can\'t play video")
   /// Unable to seek. Please try again.
   internal static let unableToSeek = L10n.tr("Localizable", "unableToSeek", fallback: "Unable to seek. Please try again.")
   /// Unaired
@@ -2058,6 +2098,8 @@ internal enum L10n {
   internal static let unreleased = L10n.tr("Localizable", "unreleased", fallback: "Unreleased")
   /// You have unsaved changes. Are you sure you want to discard them?
   internal static let unsavedChangesMessage = L10n.tr("Localizable", "unsavedChangesMessage", fallback: "You have unsaved changes. Are you sure you want to discard them?")
+  /// Unwatched - Couchfin swipe action
+  internal static let unwatched = L10n.tr("Localizable", "unwatched", fallback: "Unwatched")
   /// Upload file
   internal static let uploadFile = L10n.tr("Localizable", "uploadFile", fallback: "Upload file")
   /// Upload photo
@@ -2142,6 +2184,8 @@ internal enum L10n {
   internal static let volume = L10n.tr("Localizable", "volume", fallback: "Volume")
   /// Votes
   internal static let votes = L10n.tr("Localizable", "votes", fallback: "Votes")
+  /// Watched - Couchfin watched state of a local video
+  internal static let watched = L10n.tr("Localizable", "watched", fallback: "Watched")
   /// Weekday
   internal static let weekday = L10n.tr("Localizable", "weekday", fallback: "Weekday")
   /// Weekend

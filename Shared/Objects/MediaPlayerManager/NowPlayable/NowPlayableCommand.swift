@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import Defaults
 import Foundation
 import MediaPlayer
 
@@ -152,10 +153,17 @@ enum NowPlayableCommand: CaseIterable, Hashable, Sendable {
     @MainActor
     func addHandler(_ handler: @escaping @MainActor @Sendable (Action) -> MPRemoteCommandHandlerStatus) -> Any {
         switch self {
+        // Couchfin: lock screen and Control Center follow the player's jump settings (upstream fixed 15 s).
         case .skipBackward:
-            MPRemoteCommandCenter.shared().skipBackwardCommand.preferredIntervals = [15.0]
+            MPRemoteCommandCenter.shared().skipBackwardCommand.preferredIntervals = [
+                NSNumber(value: Defaults[.VideoPlayer.jumpBackwardInterval].rawValue.seconds),
+            ]
+
         case .skipForward:
-            MPRemoteCommandCenter.shared().skipForwardCommand.preferredIntervals = [15.0]
+            MPRemoteCommandCenter.shared().skipForwardCommand.preferredIntervals = [
+                NSNumber(value: Defaults[.VideoPlayer.jumpForwardInterval].rawValue.seconds),
+            ]
+
         default:
             ()
         }

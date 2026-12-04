@@ -24,7 +24,7 @@ extension TabItem {
     static var onThisDevice: TabItem {
         TabItem(
             id: onThisDeviceID,
-            title: "On This Device",
+            title: L10n.onThisDevice,
             systemImage: "internaldrive"
         ) {
             OnThisDeviceView()
@@ -51,10 +51,10 @@ struct OnThisDeviceView: View {
     @ContentBuilder
     var body: some View {
         content
-            .navigationTitle("On This Device")
+            .navigationTitle(L10n.onThisDevice)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Add Files", systemImage: "plus") {
+                    Button(L10n.addFiles, systemImage: "plus") {
                         isImporting = true
                     }
                 }
@@ -89,23 +89,23 @@ struct OnThisDeviceView: View {
                 titleVisibility: .visible,
                 presenting: fileToRemove
             ) { file in
-                Button(library.isStoredInApp(file) ? "Delete" : "Remove", role: .destructive) {
+                Button(library.isStoredInApp(file) ? L10n.delete : L10n.remove, role: .destructive) {
                     library.remove(file)
                 }
             } message: { file in
                 Text(library.isStoredInApp(file)
-                    ? "This deletes the video from this device."
-                    : "The video stays in Files. Only its watched state and resume point are removed from Couchfin.")
+                    ? L10n.deleteLocalFileMessage
+                    : L10n.removeLocalFileMessage)
             }
             .alert(
-                "Can't Play Video",
+                L10n.unableToPlayVideo,
                 isPresented: Binding(get: { errorMessage != nil }, set: {
                     if !$0 {
                         errorMessage = nil
                     }
                 })
             ) {
-                Button("OK", role: .cancel) {}
+                Button(L10n.ok, role: .cancel) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -115,13 +115,13 @@ struct OnThisDeviceView: View {
     private var content: some View {
         if library.files.isEmpty {
             ContentUnavailableView {
-                Label("No Videos Yet", systemImage: "internaldrive")
+                Label(L10n.noVideosYet, systemImage: "internaldrive")
             } description: {
                 Text(
-                    "Add videos from Files or iCloud Drive, share them to Couchfin, or copy them into On My iPhone › Couchfin (Finder on a Mac works too)."
+                    L10n.onThisDeviceEmptyDescription
                 )
             } actions: {
-                Button("Add Files", systemImage: "plus") {
+                Button(L10n.addFiles, systemImage: "plus") {
                     isImporting = true
                 }
                 .buttonStyle(.borderedProminent)
@@ -134,14 +134,14 @@ struct OnThisDeviceView: View {
                 let continueWatching = library.continueWatching
 
                 if continueWatching.isNotEmpty {
-                    Section("Continue Watching") {
+                    Section(L10n.continueWatching) {
                         ForEach(continueWatching) { file in
                             row(for: file)
                         }
                     }
                 }
 
-                Section("Files") {
+                Section(L10n.files) {
                     ForEach(library.allFiles) { file in
                         row(for: file)
                     }
@@ -156,7 +156,9 @@ struct OnThisDeviceView: View {
     private var removalTitle: String {
         guard let fileToRemove else { return "" }
 
-        return library.isStoredInApp(fileToRemove) ? "Delete \(fileToRemove.displayName)?" : "Remove \(fileToRemove.displayName)?"
+        return library.isStoredInApp(fileToRemove)
+            ? L10n.deleteLocalFileTitle(fileToRemove.displayName)
+            : L10n.removeLocalFileTitle(fileToRemove.displayName)
     }
 
     private func row(for file: LocalMediaFile) -> some View {
@@ -170,24 +172,24 @@ struct OnThisDeviceView: View {
         }
         .foregroundStyle(.primary)
         .swipeActions(edge: .leading) {
-            Button(isWatched ? "Unwatched" : "Watched", systemImage: isWatched ? "eye.slash" : "checkmark.circle") {
+            Button(isWatched ? L10n.unwatched : L10n.watched, systemImage: isWatched ? "eye.slash" : "checkmark.circle") {
                 library.setWatched(!isWatched, fileID: file.id)
             }
             .tint(.accentColor)
         }
         .swipeActions(edge: .trailing) {
-            Button(library.isStoredInApp(file) ? "Delete" : "Remove", systemImage: "trash", role: .destructive) {
+            Button(library.isStoredInApp(file) ? L10n.delete : L10n.remove, systemImage: "trash", role: .destructive) {
                 fileToRemove = file
             }
         }
         .contextMenu {
-            Button("Play", systemImage: "play.fill") {
+            Button(L10n.play, systemImage: "play.fill") {
                 play(file)
             }
-            Button(isWatched ? "Mark Unwatched" : "Mark Watched", systemImage: isWatched ? "eye.slash" : "checkmark.circle") {
+            Button(isWatched ? L10n.markUnwatched : L10n.markWatched, systemImage: isWatched ? "eye.slash" : "checkmark.circle") {
                 library.setWatched(!isWatched, fileID: file.id)
             }
-            Button(library.isStoredInApp(file) ? "Delete" : "Remove", systemImage: "trash", role: .destructive) {
+            Button(library.isStoredInApp(file) ? L10n.delete : L10n.remove, systemImage: "trash", role: .destructive) {
                 fileToRemove = file
             }
         }
@@ -205,7 +207,7 @@ struct OnThisDeviceView: View {
         do {
             try LocalFilePlayback.play(file) { router.route(to: $0) }
         } catch {
-            errorMessage = "\(file.displayName) could not be opened. It may have been moved or deleted. Remove it and add it again."
+            errorMessage = L10n.localFileOpenError(file.displayName)
         }
     }
 }
@@ -247,13 +249,15 @@ private struct LocalFileRow: View {
         var parts: [String] = []
 
         if progress?.isWatched == true {
-            parts.append("Watched")
+            parts.append(L10n.watched)
         } else if let progress, progress.isInProgress {
             if let duration = progress.durationSeconds, duration > progress.positionSeconds {
-                parts.append(Duration.seconds(duration - progress.positionSeconds)
-                    .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)) + " left")
+                parts.append(L10n.localTimeLeft(
+                    Duration.seconds(duration - progress.positionSeconds)
+                        .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+                ))
             } else {
-                parts.append("In progress")
+                parts.append(L10n.inProgress)
             }
         } else if let duration = progress?.durationSeconds {
             parts.append(Duration.seconds(duration).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
