@@ -17,7 +17,14 @@ import Logging
 @StatefulObservable
 final class MediaSession {
 
-    typealias ItemResolver = @MainActor (PlaybackIntent, PlaybackProfile, UserSession) async throws -> MediaPlayerItem
+    /// Couchfin: the user session is optional so local files can play signed out.
+    typealias ItemResolver = @MainActor (PlaybackIntent, PlaybackProfile, UserSession?) async throws -> MediaPlayerItem
+
+    static let serverResolver: ItemResolver = { intent, profile, userSession in
+        guard let userSession else { throw ErrorMessage(L10n.unknownError) }
+
+        return try await MediaPlayerItemResolver.resolve(intent, for: profile, userSession: userSession)
+    }
 
     private let resolveItem: ItemResolver
 
@@ -83,7 +90,7 @@ final class MediaSession {
     private(set) var playbackRequestStatus: PlaybackRequestStatus = .playing
     private(set) var playbackState = PlaybackState()
     private(set) var player: any MediaPlayer?
-    private let progressReporter: MediaProgressReporter
+    private let progressReporter: any MediaProgressReporting?
     let queue: any MediaPlayerQueue?
 
     var rate: Double = Defaults[.VideoPlayer.Playback.playbackRate] {
@@ -138,7 +145,7 @@ final class MediaSession {
     private var lifecycleObservation: AnyCancellable?
     @ObservationIgnored
     private var timeline = PlaybackTimeline()
-    let userSession: UserSession
+    let userSession: UserSession?
 
     var hasActivePlayback: Bool {
         player != nil && state != .error && state != .stopped
@@ -201,17 +208,18 @@ final class MediaSession {
 
     init(
         intent: PlaybackIntent,
-        userSession: UserSession,
+        userSession: UserSession?,
         reportQueue: MediaPlaybackReportQueue,
-        resolveItem: @escaping ItemResolver = { try await MediaPlayerItemResolver.resolve($0, for: $1, userSession: $2) }
+        progressReporter: any MediaProgressReporting? = nil,
+        resolveItem: ItemResolver? = nil
     ) {
         self.intent = intent
         self.userSession = userSession
-        self.resolveItem = resolveItem
+        self.resolveItem = resolveItem ?? Self.serverResolver
         self.queue = intent.queue
-        self.progressReporter = MediaProgressReporter(userSession: userSession, reportQueue: reportQueue)
+        self.progressReporter = progressReporter ?? userSession.map { MediaProgressReporter(userSession: $0, reportQueue: reportQueue) }
 
-        progressReporter.mediaSession = self
+        self.progressReporter?.mediaSession = self
 
         lifecycleObservation = core.statePublisher.sink { [weak self] state in
             if state == .error || state == .stopped {
@@ -222,7 +230,7 @@ final class MediaSession {
 
     isolated deinit {
         transferTask?.cancel()
-        progressReporter.stop()
+        progressReporter?.stop()
         player?.mediaSession = nil
         playbackItem?.mediaSession = nil
         player?.stop()
@@ -261,7 +269,7 @@ final class MediaSession {
                 source: playbackItem.mediaSource,
                 audioStreamIndex: playbackItem.configuration.audioStreamIndex,
                 subtitleStreamIndex: playbackItem.configuration.subtitleStreamIndex,
-                configuration: userSession.userData.configuration
+                configuration: userSession?.userData.configuration
             )
         }
 
@@ -320,7 +328,7 @@ final class MediaSession {
         resolutionID = id
         commandError = nil
 
-        progressReporter.stop()
+        progressReporter?.stop()
         discardUnstartedItem()
         playbackItem?.mediaSession = nil
         playbackItem = nil
@@ -406,7 +414,11 @@ final class MediaSession {
             if self.transferID == transferID {
                 transferTask = nil
             }
-            let resolvedIntent = try await queue?.resolve(intent, userSession: userSession) ?? intent
+            let resolvedIntent: PlaybackIntent = if let queue, let userSession {
+                try await queue.resolve(intent, userSession: userSession)
+            } else {
+                intent
+            }
             try Task.checkCancellation()
             guard resolutionID == id, state != .stopped else { return }
 
@@ -478,7 +490,7 @@ final class MediaSession {
         isAdvancingQueue = false
         playbackTransitions.reset()
 
-        progressReporter.stop()
+        progressReporter?.stop()
         discardUnstartedItem()
         hasReportedPlayback = false
 
@@ -502,7 +514,7 @@ final class MediaSession {
               state == .preparing || state == .playback,
               !isSeeking,
               !item.isLiveStream else { return }
-        guard let queue, userSession.userData.configuration?.enableNextEpisodeAutoPlay == true else {
+        guard let queue, userSession?.userData.configuration?.enableNextEpisodeAutoPlay == true else {
             stop()
             return
         }
@@ -521,7 +533,7 @@ final class MediaSession {
                 let next = try await queue.next()
                 guard !Task.isCancelled, let self, resolutionID == id, state != .stopped else { return }
 
-                if let next, userSession.userData.configuration?.enableNextEpisodeAutoPlay == true {
+                if let next, userSession?.userData.configuration?.enableNextEpisodeAutoPlay == true {
                     playNewItem(intent: next)
                 } else {
                     stop()
@@ -538,6 +550,7 @@ final class MediaSession {
     func setPlaybackRequestStatus(status: PlaybackRequestStatus) {
         guard state != .stopped, state != .error else { return }
 
+        let wasPlaying = playbackRequestStatus == .playing
         playbackRequestStatus = status
 
         guard playbackItem != nil, state == .preparing || state == .playback else { return }
@@ -547,6 +560,10 @@ final class MediaSession {
             player?.play()
         case .paused:
             player?.pause()
+
+            if wasPlaying {
+                progressReporter?.reportNow()
+            }
         }
     }
 
@@ -566,7 +583,12 @@ final class MediaSession {
     func playerDidRequestPlayback(_ status: PlaybackRequestStatus, from player: any MediaPlayer) {
         guard self.player === player, canControlPlayback else { return }
 
+        let wasPlaying = playbackRequestStatus == .playing
         playbackRequestStatus = status
+
+        if wasPlaying, status == .paused {
+            progressReporter?.reportNow()
+        }
     }
 
     func playerDidUpdate(_ snapshot: PlaybackState, from player: any MediaPlayer) {
@@ -591,7 +613,7 @@ final class MediaSession {
 
         handoffRecovery = nil
         hasReportedPlayback = true
-        progressReporter.start(playbackItem)
+        progressReporter?.start(playbackItem)
     }
 
     private func observeSessionIfNeeded() {
@@ -685,6 +707,8 @@ final class MediaSession {
 
         if timeline.pending != nil {
             scheduleSeek()
+        } else if position != nil {
+            progressReporter?.reportNow()
         }
     }
 

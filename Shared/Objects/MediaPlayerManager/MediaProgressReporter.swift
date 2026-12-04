@@ -13,8 +13,19 @@ import Get
 import JellyfinAPI
 import Logging
 
+/// Couchfin: playback progress sinks. The server reporter is the default; local files use their own store.
 @MainActor
-final class MediaProgressReporter {
+protocol MediaProgressReporting: AnyObject {
+
+    var mediaSession: MediaSession? { get set }
+
+    func start(_ item: MediaPlayerItem)
+    func stop()
+    func reportNow()
+}
+
+@MainActor
+final class MediaProgressReporter: MediaProgressReporting {
 
     private let userSession: UserSession
     private let reportQueue: MediaPlaybackReportQueue
@@ -44,6 +55,23 @@ final class MediaProgressReporter {
         }
         .store(in: &cancellables)
 
+        // Couchfin: save the exact position before the app can be suspended or killed.
+        Notifications[.applicationWillResignActive]
+            .publisher
+            .sink { [weak self] _ in
+                self?.reportNow()
+            }
+            .store(in: &cancellables)
+
+        timer.poke()
+    }
+
+    /// Couchfin: report the current position right away (pause, finished seek, app leaving the foreground)
+    /// so resume does not lose up to one timer interval.
+    func reportNow() {
+        guard item != nil else { return }
+
+        report(isImmediate: true)
         timer.poke()
     }
 
@@ -67,7 +95,7 @@ final class MediaProgressReporter {
         enqueue(Paths.reportPlaybackStopped(info))
     }
 
-    private func report(isStart: Bool = false) {
+    private func report(isStart: Bool = false, isImmediate: Bool = false) {
         guard let item else { return }
 
         var info = PlaybackStateInfo()
@@ -82,7 +110,8 @@ final class MediaProgressReporter {
         info.subtitleStreamIndex = item.selectedSubtitleStreamIndex ?? -1
 
         let report = PlaybackStateReport(info: info, secondarySubtitleStreamIndex: item.selectedSecondarySubtitleStreamIndex ?? -1)
-        enqueue(report.request(isStart: isStart), isProgress: !isStart)
+        // Immediate reports skip the in-flight de-duplication so a newer position is never dropped.
+        enqueue(report.request(isStart: isStart), isProgress: !isStart && !isImmediate)
     }
 
     /// Releases an opened live stream when resolution is discarded before playback starts.

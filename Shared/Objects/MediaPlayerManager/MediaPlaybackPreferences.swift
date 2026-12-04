@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import FactoryKit
 import Foundation
 import JellyfinAPI
 import MediaAccessibility
@@ -17,9 +18,25 @@ struct MediaPlaybackPreferences {
     var captions: CaptionPreferences
     var audio: AudibleMediaPreferences
     var languages: [String] = Locale.preferredLanguages
+    /// Couchfin: the Jellyfin user's preferred audio language, ranked ahead of the device languages.
+    var audioLanguagePreference: String?
 
+    @MainActor
     static var current: Self {
-        Self(captions: .current, audio: .current)
+        Self(
+            captions: .current,
+            audio: .current,
+            audioLanguagePreference: Container.shared.currentUserSession()?.userData.configuration?.audioLanguagePreference
+        )
+    }
+
+    /// Couchfin: the user's preferred audio language first, then the device languages.
+    var audioLanguages: [String] {
+        guard let preference = audioLanguagePreference?.trimmingCharacters(in: .whitespaces), preference.isNotEmpty else {
+            return languages
+        }
+
+        return [preference] + languages
     }
 
     struct Selection: Equatable {
@@ -34,9 +51,12 @@ struct MediaPlaybackPreferences {
         let subtitles = streams.filter { $0.type == .subtitle && $0.deliveryMethod != .drop && ($0.index ?? -1) >= 0 }
         let defaultAudio = audioStreams.first(property: \.index, equalTo: source.defaultAudioStreamIndex)
 
+        // Couchfin: rank audio by language on the client instead of trusting the file's default track.
+        let languageAudio = preferredLanguageAudio(in: audioStreams, defaultIndex: source.defaultAudioStreamIndex)
+
         // Wait for the server's language choice when its default audio index is not available yet.
-        let preferredAudio = defaultAudio.flatMap { preferredAudio(in: audioStreams, default: $0) }
-        let audioIndex = explicitAudio ?? preferredAudio?.index ?? source.defaultAudioStreamIndex
+        let preferredAudio = defaultAudio.flatMap { preferredAudio(in: audioStreams, default: languageAudio ?? $0) }
+        let audioIndex = explicitAudio ?? preferredAudio?.index ?? languageAudio?.index ?? source.defaultAudioStreamIndex
         let audioLanguage = audioStreams.first(property: \.index, equalTo: audioIndex)?.language
 
         return Selection(
@@ -58,6 +78,63 @@ struct MediaPlaybackPreferences {
         let candidates = streams.filter { $0.hasAudioDescriptionLabel && languageRank($0.language, in: preferredLanguages) != nil }
 
         return best(in: candidates, languages: preferredLanguages, defaultIndex: fallback?.index)
+    }
+
+    /// Couchfin: mpv `alang` value (alpha-3 and alpha-2 codes) so mpv itself starts on the preferred language
+    /// when a file's tracks could not be read ahead of playback.
+    var mpvAudioLanguages: String {
+        var codes: [String] = []
+
+        for language in audioLanguages {
+            let identifier = Self.bibliographicCodes[language.lowercased()] ?? language
+            guard let code = Locale.Language(identifier: identifier).languageCode, code.identifier != "und" else { continue }
+
+            for value in [code.identifier(.alpha3), code.identifier(.alpha2)].compactMap(\.self) where !codes.contains(value) {
+                codes.append(value)
+            }
+        }
+
+        return codes.joined(separator: ",")
+    }
+
+    /// Couchfin: Jellyfin normally picks the default subtitle. For local files: off when the audio is in the
+    /// user's first language (forced subtitles in that language still show), otherwise the best full subtitle
+    /// in the user's languages.
+    func localDefaultSubtitle(in streams: [MediaStream], audioLanguage: String?) -> Int {
+        let subtitles = streams.filter { $0.type == .subtitle && ($0.index ?? -1) >= 0 }
+        let preferred = captions.selectedLanguages.isEmpty ? audioLanguages : captions.selectedLanguages
+
+        if let audioLanguage,
+           let first = audioLanguages.first,
+           let audioCode = languageCode(audioLanguage),
+           audioCode == languageCode(first) {
+            let forced = subtitles.filter { $0.isForced == true && languageRank($0.language, in: [audioLanguage]) != nil }
+            return best(in: forced, languages: [audioLanguage], defaultIndex: nil)?.index ?? -1
+        }
+
+        let full = subtitles.filter { $0.isForced != true && languageRank($0.language, in: preferred) != nil }
+        return best(in: full, languages: preferred, defaultIndex: nil)?.index ?? -1
+    }
+
+    /// Couchfin: the best main audio track in the user's languages. Commentary and audio-description tracks rank last.
+    private func preferredLanguageAudio(in streams: [MediaStream], defaultIndex: Int?) -> MediaStream? {
+        let languages = audioLanguages
+
+        return streams.enumerated()
+            .filter { languageRank($0.element.language, in: languages) != nil }
+            .min { lhs, rhs in
+                func rank(_ stream: MediaStream, offset: Int) -> [Int] {
+                    [
+                        languageRank(stream.language, in: languages) ?? Int.max,
+                        stream.isCommentary || stream.hasAudioDescriptionLabel ? 1 : 0,
+                        stream.index == defaultIndex ? 0 : 1,
+                        stream.isDefault == true ? 0 : 1,
+                        offset
+                    ]
+                }
+
+                return rank(lhs.element, offset: lhs.offset).lexicographicallyPrecedes(rank(rhs.element, offset: rhs.offset))
+            }?.element
     }
 
     func subtitleForReplay(in streams: [MediaStream], defaultIndex: Int?) -> Int? {
@@ -152,7 +229,32 @@ struct MediaPlaybackPreferences {
         return nil
     }
 
+    /// Couchfin: Jellyfin can send ISO 639-2/B codes, which `Locale` does not resolve. Map them to 639-2/T.
+    private static let bibliographicCodes = [
+        "alb": "sqi",
+        "arm": "hye",
+        "baq": "eus",
+        "bur": "mya",
+        "chi": "zho",
+        "cze": "ces",
+        "dut": "nld",
+        "fre": "fra",
+        "geo": "kat",
+        "ger": "deu",
+        "gre": "ell",
+        "ice": "isl",
+        "mac": "mkd",
+        "mao": "mri",
+        "may": "msa",
+        "per": "fas",
+        "rum": "ron",
+        "slo": "slk",
+        "tib": "bod",
+        "wel": "cym",
+    ]
+
     private func languageCode(_ identifier: String) -> String? {
+        let identifier = Self.bibliographicCodes[identifier.lowercased()] ?? identifier
         let code = Locale.Language(identifier: identifier).languageCode
         guard let code, code.identifier != "und", code.identifier != "zxx" else { return nil }
 
@@ -162,6 +264,13 @@ struct MediaPlaybackPreferences {
 }
 
 extension MediaStream {
+
+    /// Couchfin: commentary tracks are labelled only in their titles.
+    var isCommentary: Bool {
+        [title, displayTitle].compactMap(\.self).contains {
+            $0.range(of: #"\bcommentar(y|ies)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+        }
+    }
 
     /// The SDK has no audio-description disposition. Use explicit metadata labels, never commentary or hearing-impaired flags.
     var hasAudioDescriptionLabel: Bool {

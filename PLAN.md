@@ -144,9 +144,11 @@ I'll produce the full file:line list as `Documentation/couchfin-rebrand-inventor
   - `DownloadManager` (Factory singleton): background `URLSession` (`com.dadmadeanapp.couchfin.downloads`) with the Authorization header per request. Resume data for pause on original files. Relinks tasks on relaunch (`getAllTasks`). `handleEventsForBackgroundURLSession` requires a small `UIApplicationDelegateAdaptor` added to `SwiftfinApp.swift` (iOS).
   - Quality sheet: **Original** (`GET /Items/{id}/Download`, size from `MediaSource.Size`) or **Transcoded** presets (for example 8 / 4 / 1.5 Mbps; estimated size = bitrate × runtime) via `GET /Videos/{id}/stream.mp4` (static=false, h264/aac, chosen audio track). External text subtitles are fetched as sidecars (`/Videos/{id}/{mediaSourceId}/Subtitles/{index}/Stream.srt`). Artwork is saved locally.
   - Buttons: new `ItemActionButton.download` case + `DownloadActionButton.swift` (movie/episode), "Download season" in the season selector/menu, an episode-card context menu item. Shown only when `item.canBeDownloaded` (server policy).
-  - **Downloads tab** (iOS): queue, completed grouped by show → season, storage used vs free, delete one/season/all.
+  - **On This Device tab** (iOS, was "Downloads tab"; renamed 2026-12-04): two sections, **Downloads** (from Jellyfin: queue, completed grouped by show → season, storage used vs free, delete one/season/all) and **Files** (device files, §4b).
   - Offline playback: an `OfflineItemResolver` plugged into the existing `resolveItem` seam. It builds `MediaPlayerItem` from the stored `MediaSourceInfo` with a `file://` URL and a local playSessionID, and forces the **MPV** engine for downloads (plays MKV/originals and loads external subtitle sidecars; AVPlayer can't do sidecars here). Audio track: the chosen index is persisted and applied.
   - Offline progress: when the item is a download, a `MediaSessionObserver` records position to `OfflineProgressStore`. The upstream reporter still runs (failures are logged only), and sync happens later.
+  - **English audio for downloads (required, 2026-12-04):** playback uses the same `MediaPlaybackPreferences` rule as streaming (Jellyfin Preferred Language → device languages → file default; commentary/AD last; manual pick wins). Original downloads keep every audio track, so the rule runs at play time on the stored `MediaSourceInfo`. Transcoded downloads carry one audio track, so the rule picks it at download time (overridable in the quality sheet).
+  - **Resume to the second for downloads (required, 2026-12-04):** `OfflineProgressStore` records on the same triggers as `MediaProgressReporter.reportNow()` (pause, finished seek, app resign-active) plus the 5 s tick and stop. Resume position = newer of the local record and the server's `UserData` (by `LastPlayedDate`). Watched state follows the server's resume window (Dashboard → Playback → Resume), cached from the last online session.
   - Offline mode: if `ServerConnectionManager` reports `unreachable` (or no network) at launch, land on the Downloads tab with an "Offline" banner. When the connection returns, flush the progress queue and refresh metadata (404 → `removedFromServer`).
   - Per-user scoping: everything keyed by serverID + userID. Switching user shows only that user's downloads.
 - **Upstream files touched:** `ItemActionButton.swift` (1 case), `ItemActionButtons.swift` (2 switch cases), `MainTabView.swift`/`TabItem.swift` (tab), `SwiftfinApp.swift` iOS (delegate adaptor), `MediaPlayerManager` factory registration (resolver composition), `SeriesEpisodeContentGroup` (menu item).
@@ -160,6 +162,34 @@ I'll produce the full file:line list as `Documentation/couchfin-rebrand-inventor
 - Manifest persistence round-trip, crash-safe write, restart restores queue.
 - Per-user isolation.
 - Offline progress merge rules and sync ordering.
+
+---
+
+## 4b. Phase 1b: device files (iOS/iPadOS, no server)
+
+Goal: play any video file on the device (Files app, iCloud Drive, AirDrop, Finder file sharing) with English audio by default, watched tracking and resume to the second. Replaces VLC for local files. Decided 2026-12-04.
+
+### Design
+- **Getting files in:**
+  - "Add Files" button in the Files section → `.fileImporter` (multiple, video types). Files stay where they are; Couchfin stores a security-scoped bookmark.
+  - "Open in Couchfin" from Files/AirDrop/share sheet: `CFBundleDocumentTypes` (`public.movie`, `public.audiovisual-content`, plus an imported type for `.mkv`), `LSSupportsOpeningDocumentsInPlace = YES`, handled in `onOpenURL`.
+  - Finder file sharing: `UIFileSharingEnabled = YES` gives a "Couchfin" folder in Files/Finder; files dropped there are listed automatically.
+- **Works signed out:** a "Files on This Device" entry on the server/user select screen opens the Files section without a session. Signed in, the same files appear under On This Device → Files. One watched list and resume store per device (shared by everyone on that device).
+- **Playback:** `LocalFileResolver` builds a `MediaPlayerItem` with a synthetic `BaseItemDto` (name from the file name, stable ID from the file's identity) and a `MediaSourceInfo` with a `file://` URL. Forces **MPV**. After MPV reports tracks, map `MPVMediaTrack` → `MediaStream` (language, title, default, forced, commentary, visual-impaired → AD) and run the same `MediaPlaybackPreferences.selection`, so English wins like everywhere else. External `.srt`/`.ass` next to the file load as sidecars.
+- **No server calls:** `MediaProgressReporter`, playback-info, previews and server-only supplements are skipped for local items. Risk: `MediaSession`/`MediaProgressReporter` currently require a `UserSession`. Needs a small seam (optional session or a local reporter); check this first.
+- **Progress:** `LocalProgressStore` (CouchfinKit, JSON in Application Support) keyed by file identity (bookmark resource ID + size + modified date), so renames/moves still match. Same triggers as downloads (pause, finished seek, resign-active, 5 s tick, stop). Watched when past 90% or within the last 2 minutes (local rule, no server); manual mark watched/unwatched in a context menu. A "Continue Watching" row tops the Files section.
+- **Not on tvOS:** tvOS has no Files app; device files and downloads are iOS/iPadOS only.
+
+### iPhone Duo (required)
+- Closed/outer: Files section as a single list; vertical side bar keeps the tab.
+- Open/inner: list + detail (file info, tracks, resume) side by side; nothing in the fold.
+- Folded (tabletop): player video on top half, controls on bottom half (existing player behaviour, verify with MPV local items).
+- Rotated: list reflows; `.fileImporter` sheet checked in every pose.
+
+### Tests (CouchfinKit)
+- `MPVMediaTrack` → `MediaStream` mapping, then English pick (default-flagged Japanese + English main + English commentary → English main).
+- Progress store: file identity survives rename, watched threshold, newest-wins merge.
+- Bookmark refresh when stale.
 
 ---
 
@@ -236,5 +266,6 @@ Most of this already exists upstream (see §1), so Phase 3 is audit and gap-fill
 2. Version numbering: start Couchfin at `1.0 (1)` on both platforms, or keep upstream numbers? - Start 1.0
 3. Alternate iOS icons: drop all colour variants (single Couchfin icon), or keep a picker with Couchfin placeholders? - i don't know, you decide
 4. `PRODUCT_NAME`: keep `Swiftfin` internally (recommended, display name still "Couchfin") or rename everything? - This is Couchfin, wtf would we use a different name?
-5. Downloads placement: new **Downloads tab** (recommended; offline mode lands there) vs a Settings entry. - approved
+5. Downloads placement: new **Downloads tab** (recommended; offline mode lands there) vs a Settings entry. - approved. 2026-12-04: renamed **On This Device** tab with Downloads + Files sections.
+7. (2026-12-04) Device files: play signed out too (one shared watched list per device). English audio + resume to the second required for downloads and device files.
 6. Transcoded presets: 8 / 4 / 1.5 Mbps OK? - sure?

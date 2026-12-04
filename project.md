@@ -43,13 +43,16 @@ Remaining, in order:
 
 ## Next up
 - Phase 0: repo setup and rebrand
-- Phase 1: offline downloads (iOS)
+- Phase 1: offline downloads (iOS), with English-first audio and resume to the second (PLAN.md §4)
+- Phase 1b: device files: BUILT 2026-12-04 (see Completed). Left: device test, Files-picker (bookmark) path, sidecar .srt files, Duo open/folded poses
 - Phase 2: auto-download next episodes (iOS)
 - Phase 3: Now Playing audit and gaps (iOS + tvOS)
 - Phase 4: Top Shelf extension (tvOS)
 
 ## Completed
 - 2026-12-01: Mapped upstream Swiftfin architecture, wrote PLAN.md
+- 2026-12-04: Phase 1b device files built (`Swiftfin/Couchfin/LocalFiles/`): On This Device tab + signed-out button, Add Files picker, Documents folder scan, "Open in Couchfin", MKV/MP4 track reader, English-first audio, resume every 5 s + pause/seek/background, watched rule (90% or last 2 min of 10+ min), player runs without a server session. Sim-tested signed out on iPhone Duo (closed): English picked over Japanese default (MKV + MP4), commentary skipped, resume, switch file while playing, watched marking, list UI. Not committed
+- 2026-12-04: Streaming audio prefers Jellyfin Preferred Language → device languages (English) over file default; ISO 639-2/B codes mapped; position reported immediately on pause/seek/backgrounding. iOS + tvOS sim build pass, not device-tested, not committed
 
 ## Decisions (log choices only David can make, with date)
 - 2026-12-01: Distribution = personal/family only, Xcode installs + TestFlight internal
@@ -57,3 +60,5 @@ Remaining, in order:
 - 2026-12-01: Fork at MrDadpool/Couchfin (created; repo-local git credential helper pushes as MrDadpool)
 - 2026-12-01: Versions start 1.0 (1); product/target/scheme names = Couchfin (folders, xcodeproj and Swift type names stay Swiftfin for clean rebases); Downloads tab approved; transcode presets 8/4/1.5 Mbps
 - 2026-12-01: Single Couchfin app icon, no alternate icon picker (Claude's call, David deferred)
+- 2026-12-04: Audio default = Jellyfin Preferred Language, then device languages, then server default
+- 2026-12-04: Local files = both Couchfin downloads and any device file; "On This Device" tab (Downloads + Files); device files play signed out

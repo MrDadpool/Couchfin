@@ -117,7 +117,7 @@ struct MediaPlaybackConfiguration {
         for item: BaseItemDto,
         source: MediaSourceInfo,
         profile: PlaybackProfile,
-        preferences: MediaPlaybackPreferences = .current
+        preferences: MediaPlaybackPreferences? = nil
     ) {
         startSeconds = max(.zero, startSeconds ?? ((item.startSeconds ?? .zero) - resumeOffset))
 
@@ -130,7 +130,7 @@ struct MediaPlaybackConfiguration {
 
         continuation = nil
 
-        let selection = preferences.selection(in: source, audio: audioStreamIndex, subtitle: subtitleStreamIndex)
+        let selection = (preferences ?? .current).selection(in: source, audio: audioStreamIndex, subtitle: subtitleStreamIndex)
 
         selectTracks(audio: selection.audio, subtitle: selection.subtitle, preservingPreferences: true)
 

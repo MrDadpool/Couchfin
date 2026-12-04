@@ -291,9 +291,10 @@ final class NowPlayableObserver: MediaSessionObserver {
     }
 
     private func scheduleProgramRefresh() {
-        guard let mediaSession, let item = mediaSession.playbackItem, item.baseItem.isLiveStream else { return }
-
-        let session = mediaSession.userSession
+        guard let mediaSession,
+              let item = mediaSession.playbackItem,
+              item.baseItem.isLiveStream,
+              let session = mediaSession.userSession else { return }
 
         let endDate = item.baseItem.currentProgram?.endDate
         guard programRefreshTask == nil || programEndDate != endDate else { return }

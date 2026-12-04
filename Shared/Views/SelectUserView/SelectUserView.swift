@@ -317,6 +317,13 @@ struct SelectUserView: View {
         .onFirstAppear {
             viewModel.getServers()
         }
+        #if os(iOS)
+        .onChange(of: LocalMediaLibrary.shared.pendingPlaybackFileID, initial: true) { _, fileID in
+            guard fileID != nil, !LocalMediaLibrary.shared.isScreenVisible else { return }
+
+            router.route(to: .onThisDevice)
+        }
+        #endif
         .onReceive(userSessionManager.$reauthenticationRequest) { request in
             guard request != nil else { return }
 
@@ -335,6 +342,15 @@ struct SelectUserView: View {
             }
 
             #if os(iOS)
+            // Couchfin: local videos play without signing in.
+            ToolbarItem(placement: .topBarLeading) {
+                if !isEditing {
+                    Button("On This Device", systemImage: "internaldrive") {
+                        router.route(to: .onThisDevice)
+                    }
+                }
+            }
+
             if viewLayout.isCompact {
                 ToolbarItem(placement: .topBarLeading) {
                     if isEditing {

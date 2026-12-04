@@ -54,10 +54,10 @@ final class MediaPlayerManager {
 
     init(
         nowPlayableObserver: any MediaSessionObserver? = nil,
-        resolveItem: @escaping MediaSession.ItemResolver = { try await MediaPlayerItemResolver.resolve($0, for: $1, userSession: $2) }
+        resolveItem: MediaSession.ItemResolver? = nil
     ) {
         self.nowPlayableObserver = nowPlayableObserver ?? NowPlayableObserver()
-        self.resolveItem = resolveItem
+        self.resolveItem = resolveItem ?? MediaSession.serverResolver
 
         Notifications[.applicationWillTerminate]
             .publisher
@@ -82,7 +82,9 @@ final class MediaPlayerManager {
     @discardableResult
     func play(
         intent: PlaybackIntent,
-        userSession: UserSession
+        userSession: UserSession?,
+        progressReporter: any MediaProgressReporting? = nil,
+        resolveItem: MediaSession.ItemResolver? = nil
     ) -> MediaSession {
         stop()
 
@@ -95,7 +97,8 @@ final class MediaPlayerManager {
             intent: intent,
             userSession: userSession,
             reportQueue: reportQueue,
-            resolveItem: resolveItem
+            progressReporter: progressReporter,
+            resolveItem: resolveItem ?? self.resolveItem
         )
 
         currentSession = session

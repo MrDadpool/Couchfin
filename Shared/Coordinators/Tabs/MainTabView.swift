@@ -36,6 +36,7 @@ struct MainTabView: View {
             TabItem.contentGroup(provider: DefaultContentGroupProvider())
             TabItem.search
             TabItem.media
+            TabItem.onThisDevice
         }
         #else
         TabCoordinator {
@@ -140,6 +141,14 @@ struct MainTabView: View {
                     await tabCoordinator.route(to: route)
                 }
             }
+            #if os(iOS)
+            // Couchfin: "Open in Couchfin" jumps to On This Device, which starts playback.
+            .onChange(of: LocalMediaLibrary.shared.pendingPlaybackFileID, initial: true) { _, fileID in
+                guard fileID != nil else { return }
+
+                tabCoordinator.selectedTabID = TabItem.onThisDeviceID
+            }
+            #endif
             #if os(tvOS)
             .background(alignment: .top) {
                 FocusedPosterCinematicBackgroundView()

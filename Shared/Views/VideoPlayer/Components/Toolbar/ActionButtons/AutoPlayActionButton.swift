@@ -32,7 +32,7 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
         private var toaster
 
         private var isAutoPlayEnabled: Bool {
-            mediaSession.userSession.userData.configuration?.enableNextEpisodeAutoPlay == true
+            mediaSession.userSession?.userData.configuration?.enableNextEpisodeAutoPlay == true
         }
 
         private var systemImage: String {

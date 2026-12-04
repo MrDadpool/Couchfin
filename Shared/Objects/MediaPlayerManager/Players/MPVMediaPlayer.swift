@@ -104,6 +104,12 @@ extension MPVMediaPlayer: VideoMediaPlayer {
         clearItem()
         loadedItem = item
 
+        // Couchfin: let mpv start on the preferred audio language. The app's own selection still applies after load.
+        let audioLanguages = MediaPlaybackPreferences.current.mpvAudioLanguages
+        if audioLanguages.isNotEmpty {
+            player.setProperty("alang", to: audioLanguages)
+        }
+
         player.load(
             item.url,
             playAutomatically: mediaSession?.playbackRequestStatus == .playing,
@@ -489,7 +495,7 @@ extension MPVMediaPlayer: MediaPlayerExternalSubtitleProviding {
             return await pending.value
         }
 
-        guard let client = mediaSession?.userSession.client, let url = stream.url(with: client) else {
+        guard let client = mediaSession?.userSession?.client, let url = stream.url(with: client) else {
             return false
         }
 

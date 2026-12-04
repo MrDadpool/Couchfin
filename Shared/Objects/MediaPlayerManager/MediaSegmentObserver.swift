@@ -41,7 +41,9 @@ final class MediaSegmentObserver {
         guard let mediaSession = item.mediaSession,
               !item.baseItem.isLiveStream,
               item.baseItem.mediaType == .video,
+              !item.baseItem.isCouchfinLocalFile,
               configuration.actions.values.contains(where: { $0 != .off }),
+              let userSession = mediaSession.userSession,
               let itemID = item.baseItem.id else { return nil }
 
         self.item = item
@@ -52,8 +54,6 @@ final class MediaSegmentObserver {
                 self?.receive(event)
             }
             .store(in: &observations)
-
-        let userSession = mediaSession.userSession
 
         Task { [weak self] in
             guard !Task.isCancelled, let history = self?.store.segmentHistory else { return }
