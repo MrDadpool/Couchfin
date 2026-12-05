@@ -259,6 +259,7 @@ extension NavigationRoute {
         }
     }
 
+    #if !os(macOS)
     static var log: NavigationRoute {
         NavigationRoute(
             id: "log"
@@ -266,6 +267,7 @@ extension NavigationRoute {
             ConsoleView()
         }
     }
+    #endif
 
     static var mediaSegmentSettings: NavigationRoute {
         NavigationRoute(

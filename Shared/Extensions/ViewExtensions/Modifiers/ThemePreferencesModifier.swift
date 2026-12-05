@@ -24,7 +24,7 @@ struct ThemePreferencesModifier: ViewModifier {
 
 private struct StoredThemePreferencesModifier: ViewModifier {
 
-    #if os(iOS)
+    #if !os(tvOS)
     @Default(.appAppearance)
     private var appAppearance
     @Default(.selectUserUseSplashscreen)
@@ -40,7 +40,7 @@ private struct StoredThemePreferencesModifier: ViewModifier {
 
     init(userID: String?) {
         self.userID = userID
-        #if os(iOS)
+        #if !os(tvOS)
         _userAppearance = Default(.userAppearance(userID: userID ?? "default"))
         #endif
         _userAccentColor = Default(.userAccentColor(userID: userID ?? "default"))
@@ -78,6 +78,16 @@ private struct StoredThemePreferencesModifier: ViewModifier {
     }
 }
 
+#if os(macOS)
+// Couchfin: on macOS the color scheme environment above is enough; there is no window tint to set.
+private struct ThemeWindowBridge: View {
+
+    @ContentBuilder
+    var body: some View {
+        Color.clear
+    }
+}
+#else
 private struct ThemeWindowBridge: UIViewRepresentable {
 
     @AppTheme
@@ -120,3 +130,4 @@ private struct ThemeWindowBridge: UIViewRepresentable {
         }
     }
 }
+#endif

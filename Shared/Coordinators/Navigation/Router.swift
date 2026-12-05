@@ -85,6 +85,14 @@ struct Router: DynamicProperty {
     private let wrapperBox: PublishedBox<Wrapper?> = .init(initialValue: nil)
 
     var wrappedValue: Wrapper {
+        #if os(macOS)
+        // Couchfin: a macOS sheet's first render can see a dismiss action that isn't bound to the sheet yet,
+        // so a cached one never closes it. Read it fresh.
+        return Wrapper(
+            router: environment.router,
+            dismiss: environment.dismiss
+        )
+        #else
         if let wrapper = wrapperBox.value {
             return wrapper
         }
@@ -95,6 +103,7 @@ struct Router: DynamicProperty {
         )
         wrapperBox.value = value
         return value
+        #endif
     }
 }
 

@@ -9,7 +9,11 @@
 import Foundation
 import JellyfinAPI
 import Nuke
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 @MainActor
 @Stateful

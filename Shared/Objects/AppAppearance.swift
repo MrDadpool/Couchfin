@@ -25,6 +25,7 @@ enum AppAppearance: String, CaseIterable, Displayable, Storable {
         }
     }
 
+    #if canImport(UIKit)
     var style: UIUserInterfaceStyle {
         switch self {
         case .system:
@@ -35,4 +36,5 @@ enum AppAppearance: String, CaseIterable, Displayable, Storable {
             .light
         }
     }
+    #endif
 }

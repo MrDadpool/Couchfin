@@ -7,8 +7,12 @@
 //
 
 import AVFoundation
-import UIKit
 import VideoToolbox
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 
 extension UIDevice {
 

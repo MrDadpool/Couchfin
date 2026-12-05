@@ -7,7 +7,11 @@
 //
 
 import Combine
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 final class EPGScrollState {
 

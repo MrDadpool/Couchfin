@@ -249,4 +249,41 @@ private struct _HourMinutePickerView: PlatformViewRepresentable {
     }
 }
 
+#elseif os(macOS)
+
+// Couchfin: hour and minute steppers on macOS.
+private struct _HourMinutePickerView: View {
+
+    let interval: Binding<TimeInterval>
+    var maximumHours: Int = 24
+
+    private var hours: Binding<Int> {
+        Binding {
+            Int(interval.wrappedValue) / 3600
+        } set: { newValue in
+            interval.wrappedValue = TimeInterval(newValue * 3600 + minutes.wrappedValue * 60)
+        }
+    }
+
+    private var minutes: Binding<Int> {
+        Binding {
+            (Int(interval.wrappedValue) % 3600) / 60
+        } set: { newValue in
+            interval.wrappedValue = TimeInterval(hours.wrappedValue * 3600 + newValue * 60)
+        }
+    }
+
+    @ContentBuilder
+    var body: some View {
+        HStack {
+            Stepper(value: hours, in: 0 ... maximumHours) {
+                Text(Duration.seconds(hours.wrappedValue * 3600), format: .units(allowed: [.hours], width: .wide))
+            }
+            Stepper(value: minutes, in: 0 ... 59) {
+                Text(Duration.seconds(minutes.wrappedValue * 60), format: .units(allowed: [.minutes], width: .wide))
+            }
+        }
+    }
+}
+
 #endif

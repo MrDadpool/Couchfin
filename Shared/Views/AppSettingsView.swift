@@ -147,9 +147,11 @@ struct AppSettingsView: View {
                 Text(L10n.signoutBackgroundFooter)
             }
 
+            #if !os(macOS)
             ChevronButton(L10n.logs) {
                 router.route(to: .log)
             }
+            #endif
 
             #if DEBUG
             ChevronButton("Debug") {

@@ -6,7 +6,11 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension UIApplication {
 
@@ -29,6 +33,7 @@ extension UIApplication {
     }
     #endif
 
+    #if canImport(UIKit)
     var keyWindow: UIWindow? {
         connectedScenes
             .compactMap {
@@ -39,4 +44,5 @@ extension UIApplication {
                 $0.isKeyWindow
             }
     }
+    #endif
 }

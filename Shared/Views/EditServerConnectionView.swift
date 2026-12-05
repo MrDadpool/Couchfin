@@ -7,8 +7,13 @@
 //
 
 import SwiftUI
+
 #if os(iOS)
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 #endif
 
 struct EditServerConnectionView: View {

@@ -39,6 +39,10 @@ extension VideoPlayerSupplement {
 extension VideoPlayerSupplementType {
 
     func makeSupplement(for item: MediaPlayerItem, queue: any MediaPlayerQueue?) -> (any VideoPlayerSupplement)? {
+        #if os(macOS)
+        // Couchfin: the Mac player (M2) brings its own supplements.
+        return nil
+        #else
         switch self {
         case .info:
             return MediaInfoSupplement(item: item.baseItem)
@@ -68,5 +72,6 @@ extension VideoPlayerSupplementType {
         case .playbackInformation:
             return item.baseItem.id.map { PlaybackInfoSupplement(itemID: $0) }
         }
+        #endif
     }
 }

@@ -11,7 +11,11 @@ import Defaults
 import Foundation
 import Logging
 import MediaPlayer
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 @MainActor
 final class NowPlayableObserver: MediaSessionObserver {
@@ -191,7 +195,7 @@ final class NowPlayableObserver: MediaSessionObserver {
                 self?.handleInterruption(type: interruption.0, options: interruption.1)
             }
             .store(in: &cancellables)
-        #else
+        #elseif !os(macOS) // Couchfin: no audio session notifications on macOS.
         Notifications[.avAudioSessionDidBecomeInactive]
             .publisher
             .receive(on: DispatchQueue.main)
@@ -212,6 +216,7 @@ final class NowPlayableObserver: MediaSessionObserver {
             .store(in: &cancellables)
         #endif
 
+        #if !os(macOS)
         Notifications[.avAudioSessionRouteChange]
             .publisher
             .receive(on: DispatchQueue.main)
@@ -222,6 +227,7 @@ final class NowPlayableObserver: MediaSessionObserver {
                 self?.mediaSession?.setPlaybackRequestStatus(status: .paused)
             }
             .store(in: &cancellables)
+        #endif
 
         updateRemoteCommands()
     }
@@ -548,6 +554,7 @@ final class NowPlayableObserver: MediaSessionObserver {
     private func startSession() throws {
         guard mediaSession?.isRemotePlayback != true else { return }
 
+        #if !os(macOS) // Couchfin: macOS has no audio session to configure.
         let session = AVAudioSession.sharedInstance()
         let isAudio = mediaSession?.item.nowPlayableStaticMetadata().mediaType == .audio
 
@@ -559,6 +566,7 @@ final class NowPlayableObserver: MediaSessionObserver {
         } else {
             try session.setActive(true)
         }
+        #endif
 
         ownsAudioSession = true
     }
@@ -580,6 +588,7 @@ final class NowPlayableObserver: MediaSessionObserver {
 
     @available(tvOS 27.0, *)
     private func activateAudioSession() {
+        #if !os(macOS)
         let logger = logger
         enqueueAudioSessionChange {
             do {
@@ -588,9 +597,11 @@ final class NowPlayableObserver: MediaSessionObserver {
                 logger.warning("Unable to activate audio session: \(error.localizedDescription)")
             }
         }
+        #endif
     }
 
     private func deactivateAudioSession() {
+        #if !os(macOS)
         let logger = logger
 
         guard #available(tvOS 27.0, *) else {
@@ -609,5 +620,6 @@ final class NowPlayableObserver: MediaSessionObserver {
                 logger.warning("Unable to stop audio session: \(error.localizedDescription)")
             }
         }
+        #endif
     }
 }

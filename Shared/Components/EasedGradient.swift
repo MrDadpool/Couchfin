@@ -270,9 +270,18 @@ private extension EasedGradientRGBA {
         var blue: CGFloat = 0
         var alpha: CGFloat = 0
 
+        #if os(macOS)
+        // Couchfin: NSColor.getRed raises for colors outside an RGB color space.
+        guard color.getSRGBComponents(&red, green: &green, blue: &blue, alpha: &alpha) else {
+            return nil
+        }
+
+        #else
         guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else {
             return nil
         }
+
+        #endif
 
         self.init(red: red, green: green, blue: blue, alpha: alpha)
     }

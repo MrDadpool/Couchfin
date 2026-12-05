@@ -24,6 +24,7 @@ extension View {
     }
     #endif
 
+    #if !os(macOS)
     /// - Important: This does nothing on tvOS.
     @ContentBuilder
     func supportedOrientations(_ supportedOrientations: UIInterfaceOrientationMask) -> some View {
@@ -33,4 +34,5 @@ extension View {
         preference(key: SupportedOrientationsPreferenceKey.self, value: supportedOrientations)
         #endif
     }
+    #endif
 }

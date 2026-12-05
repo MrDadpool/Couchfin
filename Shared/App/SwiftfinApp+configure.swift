@@ -11,7 +11,11 @@ import FactoryKit
 import Logging
 import Nuke
 import PulseLogHandler
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension SwiftfinApp {
 

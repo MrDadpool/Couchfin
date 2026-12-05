@@ -305,7 +305,7 @@ struct UserSignInView: View {
 
     @ContentBuilder
     private var contentView: some View {
-        #if os(iOS)
+        #if !os(tvOS)
         List {
             signInSection
             publicUsersSection.disabled(user != nil)
@@ -319,6 +319,7 @@ struct UserSignInView: View {
                 ProgressView()
             }
 
+            #if os(iOS)
             Button(L10n.security, systemImage: "gearshape.fill") {
                 router.route(
                     to: .userSecurity(
@@ -327,6 +328,7 @@ struct UserSignInView: View {
                     )
                 )
             }
+            #endif
         }
         #else
         SplitLoginWindowView(

@@ -11,7 +11,11 @@ import Combine
 import FactoryKit
 import Foundation
 import JellyfinAPI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension Container {
 
@@ -150,6 +154,7 @@ extension Notifications.Key {
         Key("didStartPlayback")
     }
 
+    #if !os(macOS) // Couchfin: no audio session or darker-colors setting on macOS.
     static var interruption: Key<Void> {
         Key(AVAudioSession.interruptionNotification)
     }
@@ -161,6 +166,7 @@ extension Notifications.Key {
             UIAccessibility.isDarkerSystemColorsEnabled
         }
     }
+    #endif
 
     // MARK: - UIApplication
 
@@ -192,7 +198,8 @@ extension Notifications.Key {
         Key(UIScene.willEnterForegroundNotification)
     }
 
-    #if os(tvOS)
+    #if os(macOS)
+    #elseif os(tvOS)
     static var avAudioSessionInterruption: Key<(AVAudioSession.InterruptionType, AVAudioSession.InterruptionOptions)> {
         Key(AVAudioSession.interruptionNotification) { userInfo in
             guard let rawValue = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
@@ -224,9 +231,11 @@ extension Notifications.Key {
     }
     #endif
 
+    #if !os(macOS)
     static var avAudioSessionRouteChange: Key<AVAudioSession.RouteChangeReason> {
         Key(AVAudioSession.routeChangeNotification) { userInfo in
             (userInfo[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
         }
     }
+    #endif
 }

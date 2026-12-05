@@ -63,7 +63,12 @@ extension Color {
             var b: CGFloat = 0
             var a: CGFloat = 0
 
+            #if os(macOS)
+            // Couchfin: NSColor.getRed raises for colors outside an RGB color space.
+            uiColor.getSRGBComponents(&r, green: &g, blue: &b, alpha: &a)
+            #else
             uiColor.getRed(&r, green: &g, blue: &b, alpha: &a)
+            #endif
 
             return RGBA(
                 red: r,

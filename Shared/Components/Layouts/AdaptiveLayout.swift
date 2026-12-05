@@ -162,6 +162,7 @@ struct ViewLayout: Equatable {
         self.presentation = presentation
     }
 
+    #if canImport(UIKit)
     init(size: CGSize, traits: UITraitCollection) {
         self.init(
             size: size,
@@ -169,6 +170,7 @@ struct ViewLayout: Equatable {
             contentSizeCategory: traits.preferredContentSizeCategory
         )
     }
+    #endif
 }
 
 @propertyWrapper

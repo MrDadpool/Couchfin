@@ -7,8 +7,35 @@
 //
 
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
+#if os(macOS)
+// Couchfin: AppKit version. `UIBlurEffect.Style` is mapped in AppKitCompatibility.swift.
+struct BlurView: NSViewRepresentable {
+
+    let style: UIBlurEffect.Style
+
+    init(style: UIBlurEffect.Style = .regular) {
+        self.style = style
+    }
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.blendingMode = .withinWindow
+        view.state = .active
+        view.material = style.material
+        return view
+    }
+
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
+        nsView.material = style.material
+    }
+}
+#else
 struct BlurView: PlatformViewRepresentable {
 
     let style: UIBlurEffect.Style
@@ -27,3 +54,4 @@ struct BlurView: PlatformViewRepresentable {
         uiView.effect = UIBlurEffect(style: style)
     }
 }
+#endif

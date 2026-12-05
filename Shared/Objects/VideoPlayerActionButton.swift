@@ -23,7 +23,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
     case previousChapter
     case sleepTimer
     case subtitles
-    #if os(iOS)
+    #if !os(tvOS)
     case gestureLock
     case playbackDestination
     #endif
@@ -57,7 +57,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
             L10n.sleepTimer
         case .subtitles:
             L10n.subtitles
-        #if os(iOS)
+        #if !os(tvOS)
         case .gestureLock:
             L10n.gestureLock
         case .playbackDestination:

@@ -6,7 +6,11 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension UIColor {
 
@@ -16,7 +20,12 @@ extension UIColor {
         var blue: CGFloat = 0
         var alpha: CGFloat = 0
 
+        #if os(macOS)
+        // Couchfin: NSColor.getRed raises for colors outside an RGB color space.
+        getSRGBComponents(&red, green: &green, blue: &blue, alpha: &alpha)
+        #else
         getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        #endif
 
         let brightness = ((red * 299) + (green * 587) + (blue * 114)) / 1000
 

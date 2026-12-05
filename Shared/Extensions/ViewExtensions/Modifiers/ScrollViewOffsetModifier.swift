@@ -9,6 +9,18 @@
 import SwiftUI
 @_spi(Advanced) import SwiftUIIntrospect
 
+#if os(macOS)
+// Couchfin: scroll offset tracking drives iOS/tvOS header effects; not used on macOS.
+struct ScrollViewOffsetModifier: ViewModifier {
+
+    init(scrollViewOffset: Binding<CGFloat>) {}
+
+    @ContentBuilder
+    func body(content: Content) -> some View {
+        content
+    }
+}
+#else
 struct ScrollViewOffsetModifier: ViewModifier {
 
     @StateObject
@@ -42,3 +54,4 @@ struct ScrollViewOffsetModifier: ViewModifier {
         }
     }
 }
+#endif

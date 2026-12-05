@@ -6,7 +6,11 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension UIDevice {
 
@@ -49,6 +53,8 @@ extension UIDevice {
     static var platform: String {
         #if os(tvOS)
         L10n.tvOS
+        #elseif os(macOS)
+        "macOS"
         #else
         if UIDevice.isPad {
             L10n.iPadOS
@@ -81,7 +87,7 @@ extension UIDevice {
     }
 }
 
-#if os(tvOS)
+#if !os(iOS)
 enum UINotificationFeedbackGenerator {
 
     enum FeedbackType {

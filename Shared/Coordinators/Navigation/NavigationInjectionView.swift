@@ -7,7 +7,9 @@
 //
 
 import SwiftUI
+#if !os(macOS)
 import Transmission
+#endif
 
 // TODO: have full screen zoom presentation zoom from/to center
 //       - probably need to make mock view with matching ids
@@ -89,6 +91,31 @@ struct NavigationInjectionView: View {
                     .removingViewContext(.isTabRoot)
             }
             .transformEnvironment(\.frameForParentView) { $0[.tabView] = nil }
+        }
+        #elseif os(macOS)
+        // Couchfin: Transmission's presentation APIs are iOS-only. Full-screen routes open as a large
+        // sheet until M2 moves the player into its own window (PLAN.md §3b).
+        .sheet(
+            item: $coordinator.presentedSheet
+        ) {
+            coordinator.presentedSheet = nil
+        } content: { presentedRoute in
+            NavigationInjectionView(coordinator: presentedRoute.coordinator) {
+                presentedRoute.route
+                    .destination
+                    .removingViewContext(.isTabRoot)
+            }
+            .frame(minWidth: 520, minHeight: 480)
+        }
+        .sheet(
+            item: $coordinator.presentedFullScreen
+        ) { presentedRoute in
+            NavigationInjectionView(coordinator: presentedRoute.coordinator) {
+                presentedRoute.route
+                    .destination
+                    .removingViewContext(.isTabRoot)
+            }
+            .frame(minWidth: 800, minHeight: 560)
         }
         #else
         .sheet(

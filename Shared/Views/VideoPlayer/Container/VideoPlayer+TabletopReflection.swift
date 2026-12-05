@@ -9,7 +9,11 @@
 #if os(iOS)
 import AVFoundation
 import MPVUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension VideoPlayer {
 

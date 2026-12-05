@@ -11,7 +11,23 @@ import SwiftUI
 
 // Note: SVGKit does not support the simulator and will appear blank.
 
-/// This seemed necessary because using SwiftUI `Image(uiImage:)` would cause severe lag.
+// This seemed necessary because using SwiftUI `Image(uiImage:)` would cause severe lag.
+#if os(macOS)
+// Couchfin: AppKit draws SVG data natively.
+struct FastSVGView: View {
+
+    let data: Data
+
+    @ContentBuilder
+    var body: some View {
+        if let image = NSImage(data: data) {
+            Image(nsImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        }
+    }
+}
+#else
 struct FastSVGView: PlatformViewRepresentable {
 
     let data: Data
@@ -31,3 +47,4 @@ struct FastSVGView: PlatformViewRepresentable {
 
     func updateUIView(_ uiView: UIViewType, context: Context) {}
 }
+#endif

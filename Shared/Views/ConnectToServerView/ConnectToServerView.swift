@@ -122,7 +122,7 @@ struct ConnectToServerView: View {
 
     @ContentBuilder
     private var contentView: some View {
-        #if os(iOS)
+        #if !os(tvOS)
         List {
             connectSection
 

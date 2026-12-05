@@ -402,7 +402,7 @@ extension View {
     func topBarTrailing(@ContentBuilder content: @escaping () -> some View) -> some View {
         toolbar {
             ToolbarItemGroup(
-                placement: .topBarTrailing,
+                placement: .couchfinTopBarTrailing,
                 content: content
             )
         }
@@ -454,4 +454,16 @@ extension View {
         }
     }
     #endif
+}
+
+private extension ToolbarItemPlacement {
+
+    /// Couchfin: `.topBarTrailing` does not exist on macOS.
+    static var couchfinTopBarTrailing: ToolbarItemPlacement {
+        #if os(macOS)
+        .primaryAction
+        #else
+        .topBarTrailing
+        #endif
+    }
 }

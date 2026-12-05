@@ -36,7 +36,9 @@ struct SupplementActionButtonStyle: PrimitiveButtonStyle {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 7))
         }
+        #if !os(macOS)
         .buttonStyle(.card)
+        #endif
     }
 
     @ContentBuilder

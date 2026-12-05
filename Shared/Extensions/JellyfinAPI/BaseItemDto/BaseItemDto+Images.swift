@@ -9,7 +9,11 @@
 import FactoryKit
 import Foundation
 import JellyfinAPI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 @MainActor
 extension BaseItemDto {

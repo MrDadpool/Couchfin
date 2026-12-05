@@ -6,7 +6,11 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension UIImage {
 
@@ -36,9 +40,10 @@ extension UIImage {
         }
     }
 
-    /// Crops tile `index` from a sheet of `tileSize`-pixel tiles laid out `columns` per row.
-    ///
-    /// Tiles are measured from the thumbnail size, not the sheet, since a partial sheet may be trimmed to the tiles it holds.
+    // Crops tile `index` from a sheet of `tileSize`-pixel tiles laid out `columns` per row.
+    //
+    // Tiles are measured from the thumbnail size, not the sheet, since a partial sheet may be trimmed to the tiles it holds.
+    #if canImport(UIKit)
     func getTileImage(index: Int, columns: Int, tileSize: CGSize) -> UIImage? {
         guard index >= 0, columns > 0, let cgImage else { return nil }
 
@@ -57,4 +62,5 @@ extension UIImage {
 
         return UIImage(cgImage: tile, scale: scale, orientation: imageOrientation)
     }
+    #endif
 }
