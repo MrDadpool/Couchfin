@@ -208,6 +208,7 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
                             viewModel.isSearchActive ? L10n.noResults.localizedCapitalized : L10n.noItems.localizedCapitalized,
                             systemImage: viewModel.isSearchActive ? "magnifyingglass" : "rectangle.on.rectangle.slash"
                         )
+                        .avoidingFold()
                         .focusable()
                         #if os(tvOS)
                         .coordinatedFocus(.fallback)

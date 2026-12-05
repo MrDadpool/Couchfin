@@ -106,10 +106,14 @@ extension ItemView {
                     .zIndex(10)
 
                     VStack(alignment: .center, spacing: 10) {
-                        MetadataHStack(item: provider.item)
+                        // Couchfin: details and actions move as one, below the fold in tabletop.
+                        VStack(alignment: .center, spacing: 10) {
+                            MetadataHStack(item: provider.item)
 
-                        ItemView.ActionBar(provider: provider)
-                            .frame(maxWidth: 300)
+                            ItemView.ActionBar(provider: provider)
+                                .frame(maxWidth: 300)
+                        }
+                        .avoidingFold()
 
                         ItemView.Description(item: provider.item)
 

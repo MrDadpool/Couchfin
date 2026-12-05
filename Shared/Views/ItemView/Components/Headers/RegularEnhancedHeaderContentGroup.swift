@@ -44,7 +44,15 @@ extension ItemView {
             }
 
             private var artworkHeight: CGFloat {
-                artworkWidth / headerAspectRatio
+                let height = artworkWidth / headerAspectRatio
+
+                // Couchfin: the details sit at the artwork's bottom. In a short window, such as an
+                // iPhone on its side, keep them above the tab bar instead of below the screen.
+                guard let navigation = frameForParentView[.navigationStack] else { return height }
+
+                let visibleHeight = navigation.sizeIncludingSafeArea.height - navigation.safeAreaInsets.bottom
+
+                return visibleHeight > 0 ? min(height, visibleHeight) : height
             }
 
             private var detailsLayout: AnyLayout {
@@ -158,6 +166,8 @@ extension ItemView {
                         .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
+                    // Couchfin: folded like a book, the description runs across the fold.
+                    .avoidingFold()
                 }
                 .if(!viewLayout.isLarge) { content in
                     content

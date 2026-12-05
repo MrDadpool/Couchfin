@@ -15,6 +15,15 @@ extension SelectUserView {
         @Router
         private var router
 
+        @Environment(\.verticalSizeClass)
+        private var verticalSizeClass
+
+        /// Couchfin: room left above the invitation for the artwork. A short window, such as an
+        /// iPhone on its side, keeps the actions on screen instead.
+        private func artworkGap(height: CGFloat) -> CGFloat {
+            verticalSizeClass == .compact ? 0 : height * 0.25
+        }
+
         @ContentBuilder
         var body: some View {
             GeometryReader { geometry in
@@ -22,7 +31,7 @@ extension SelectUserView {
                     VStack(alignment: .leading, spacing: AppTheme.cinemaSpacing) {
                         brand
 
-                        Spacer(minLength: geometry.size.height * 0.25)
+                        Spacer(minLength: artworkGap(height: geometry.size.height))
 
                         invitation
                         actions
@@ -34,7 +43,12 @@ extension SelectUserView {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .background(alignment: .top) {
-                    artwork(size: geometry.size)
+                    // Couchfin: the artwork runs under the safe areas, so it is sized to include
+                    // them. Otherwise it stops short beside the Dynamic Island on its side.
+                    artwork(size: CGSize(
+                        width: geometry.size.width + geometry.safeAreaInsets.leading + geometry.safeAreaInsets.trailing,
+                        height: geometry.size.height + geometry.safeAreaInsets.top + geometry.safeAreaInsets.bottom
+                    ))
                 }
             }
             .foregroundStyle(.white)

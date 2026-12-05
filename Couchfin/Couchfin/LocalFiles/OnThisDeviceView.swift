@@ -165,8 +165,13 @@ struct OnThisDeviceView: View {
                 Button(L10n.addFiles, systemImage: "plus") {
                     isImporting = true
                 }
-                .buttonStyle(.borderedProminent)
+                // Same prominent style as the app's other primary buttons, so its label contrasts
+                // with the accent color.
+                .backport
+                .buttonStyle(.glassProminent)
             }
+            // In tabletop, the message would sit on the fold.
+            .avoidingFold()
             .refreshable {
                 library.scanDocuments()
             }

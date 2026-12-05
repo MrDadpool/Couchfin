@@ -96,6 +96,7 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
                         L10n.noResults.localizedCapitalized,
                         systemImage: "rectangle.on.rectangle.slash"
                     )
+                    .avoidingFold()
                     .focusable()
                     #if os(tvOS)
                     .coordinatedFocus(.fallback)
@@ -142,6 +143,15 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
                         height: geometry.size.height
                     ))
                     .padding(horizontalInsets)
+                    // Couchfin: rows draw past their bounds so posters peek in from the edge. Stop them at the
+                    // side safe areas, where iPhone Duo puts its vertical status and tab bars. The mask runs
+                    // a screen height past the top and bottom so the scroll view still reaches under the
+                    // top and bottom bars.
+                    .mask {
+                        Rectangle()
+                            .padding(horizontalInsets)
+                            .padding(.vertical, -geometry.size.height)
+                    }
                     .frame(width: geometry.size.width, height: geometry.size.height)
                     .animation(.smooth(duration: 0.35), value: horizontalInsets)
             }

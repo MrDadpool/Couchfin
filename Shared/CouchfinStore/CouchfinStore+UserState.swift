@@ -11,6 +11,7 @@ import FactoryKit
 import Foundation
 import JellyfinAPI
 import KeychainSwift
+import Logging
 import SwiftUI
 
 extension CouchfinStore.State {
@@ -27,10 +28,14 @@ extension UserState {
 
     typealias Key = StoredValues.Key
 
+    /// The stored access token, or an empty string when the keychain has none.
+    ///
+    /// Couchfin: a missing token used to trap here, so a user saved without one crashed every launch.
+    /// Session restore checks `hasAccessToken` first and sends that user back to sign in instead.
     var accessToken: String {
         get {
             guard let accessToken = Container.shared.keychainService().get("\(id)-accessToken") else {
-                assertionFailure("access token missing in keychain")
+                Logger.couchfin().error("Access token missing in keychain", metadata: ["userID": .string(id)])
                 return ""
             }
 
@@ -38,6 +43,22 @@ extension UserState {
         }
         nonmutating set {
             Container.shared.keychainService().set(newValue, forKey: "\(id)-accessToken")
+        }
+    }
+
+    var hasAccessToken: Bool {
+        Container.shared.keychainService().get("\(id)-accessToken")?.isEmpty == false
+    }
+
+    /// Stores the access token and confirms the keychain kept it.
+    ///
+    /// Couchfin: the keychain can refuse writes (for example, a build without keychain entitlements).
+    /// Signing in must fail then, not save a user who can never be restored.
+    func storeAccessToken(_ token: String) throws {
+        accessToken = token
+
+        guard Container.shared.keychainService().get("\(id)-accessToken") == token else {
+            throw ErrorMessage(L10n.signInNotSaved)
         }
     }
 

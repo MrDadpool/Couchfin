@@ -1822,6 +1822,8 @@ internal enum L10n {
   internal static let sidebar = L10n.tr("Localizable", "sidebar", fallback: "Sidebar")
   /// Sign in
   internal static let signIn = L10n.tr("Localizable", "signIn", fallback: "Sign in")
+  /// Couchfin couldn't save your sign-in on this device. Try again.
+  internal static let signInNotSaved = L10n.tr("Localizable", "signInNotSaved", fallback: "Couchfin couldn\'t save your sign-in on this device. Try again.")
   /// Sign in to %s
   internal static func signInToServer(_ p1: UnsafePointer<CChar>) -> String {
     return L10n.tr("Localizable", "signInToServer", p1, fallback: "Sign in to %s")

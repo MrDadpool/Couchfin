@@ -12,6 +12,9 @@ import SwiftUI
 
 struct PlayButton: View {
 
+    @Environment(\.self)
+    private var environment
+
     @AppTheme
     private var theme
 
@@ -65,7 +68,7 @@ struct PlayButton: View {
             .glassEffect(
                 .regular.selection(
                     tint: theme.accentColor,
-                    foregroundColor: theme.accentColor.overlayColor
+                    foregroundColor: theme.accentColor.overlayColor(in: environment)
                 ),
                 in: .capsule
             )

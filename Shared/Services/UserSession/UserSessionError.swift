@@ -9,5 +9,7 @@
 enum UserSessionError: Error {
 
     case invalidStoredSession(userID: String)
+    /// Couchfin: the saved user has no access token in the keychain.
+    case missingAccessToken(userID: String)
     case missingCurrentSession
 }

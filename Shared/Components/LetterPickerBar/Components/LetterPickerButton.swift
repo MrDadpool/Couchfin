@@ -12,6 +12,9 @@ extension LetterPickerBar {
 
     struct LetterPickerButton: View {
 
+        @Environment(\.self)
+        private var environment
+
         @AdaptiveLayout
         private var viewLayout
 
@@ -29,9 +32,9 @@ extension LetterPickerBar {
 
         private var foregroundStyle: Color {
             if isFocused {
-                Color.primary.overlayColor
+                Color.primary.overlayColor(in: environment)
             } else if isSelected {
-                theme.accentColor.overlayColor
+                theme.accentColor.overlayColor(in: environment)
             } else {
                 viewLayout.value(standard: theme.accentColor, large: Color.primary)
             }
@@ -55,7 +58,7 @@ extension LetterPickerBar {
                     .glassEffect(
                         isGlassVisible ? .regular.selection(
                             tint: glassTint,
-                            foregroundColor: glassTint.overlayColor
+                            foregroundColor: glassTint.overlayColor(in: environment)
                         ) : .identity,
                         in: .rect(cornerRadius: 5)
                     )

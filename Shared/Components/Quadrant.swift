@@ -100,6 +100,9 @@ struct QuadrantItem: View {
     @Environment(\.quadrantItemConfiguration)
     private var configuration
 
+    @Environment(\.self)
+    private var environment
+
     let color: Color
     private let label: Text
 
@@ -115,7 +118,7 @@ struct QuadrantItem: View {
             .padding(.horizontal, configuration.size * 0.16)
             .frame(minWidth: configuration.size)
             .frame(height: configuration.size)
-            .foregroundStyle(color.overlayColor)
+            .foregroundStyle(color.overlayColor(in: environment))
             .background {
                 Group {
                     if configuration.isFloating {

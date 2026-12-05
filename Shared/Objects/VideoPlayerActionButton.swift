@@ -78,7 +78,8 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         case .aspectFill: "arrow.up.left.and.arrow.down.right"
         case .audio: "speaker.wave.2"
         case .audioOffset: "waveform.path"
-        case .autoPlay: "play.fill"
+        // Couchfin: a stack of videos, not a lone ▶ that reads as a play button.
+        case .autoPlay: "play.square.stack.fill"
         case .pictureInPicture: "pip.enter"
         case .playbackSpeed: "speedometer"
         case .playbackSettings: "tv"
@@ -96,7 +97,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         switch self {
         case .aspectFill: "arrow.down.right.and.arrow.up.left"
         case .audio: "speaker.wave.2"
-        case .autoPlay: "stop.fill"
+        case .autoPlay: "play.slash.fill"
         case .pictureInPicture: "pip.exit"
         case .sleepTimer: "moon.zzz.fill"
         case .subtitles: "captions.bubble"
@@ -116,7 +117,8 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         case .aspectFill: "arrow.up.left.and.arrow.down.right"
         case .audio: "speaker.wave.2.fill"
         case .audioOffset: "waveform.path"
-        case .autoPlay: usesLiquidGlassSymbols ? "play.fill" : "play.circle.fill"
+        // Couchfin: a stack of videos, not a lone ▶ that reads as a play button.
+        case .autoPlay: "play.square.stack.fill"
         #if os(iOS)
         case .playbackDestination: "airplayvideo"
         case .gestureLock: usesLiquidGlassSymbols ? "lock.fill" : "lock.circle.fill"
@@ -140,12 +142,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
 
         case .audio: "speaker.wave.2"
 
-        case .autoPlay:
-            if #available(iOS 26.0, *) {
-                "stop"
-            } else {
-                "stop.circle"
-            }
+        case .autoPlay: "play.slash"
 
         #if os(iOS)
         case .gestureLock: "lock.open.fill"

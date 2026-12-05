@@ -40,8 +40,10 @@ private struct RootContainerModifier: ViewModifier {
         Group {
             #if os(iOS)
             PreferencesView {
+                // Couchfin: no phone portrait lock. iPhone Duo rotates its outer display and resizes on the
+                // fold, and a locked app shows sideways there. Info.plist still leaves out upside down on iPhone.
                 content
-                    .supportedOrientations(UIDevice.isPhone ? .portrait : .all)
+                    .supportedOrientations(.all)
                     .modifier(LocalUserAuthenticationModifier())
             }
             .ignoresSafeArea()

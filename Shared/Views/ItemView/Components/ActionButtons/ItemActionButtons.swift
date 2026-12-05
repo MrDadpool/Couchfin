@@ -11,6 +11,9 @@ import SwiftUI
 
 private struct ItemActionButtonLabelStyle: LabelStyle {
 
+    @Environment(\.self)
+    private var environment
+
     @AdaptiveLayout
     private var viewLayout
 
@@ -36,7 +39,7 @@ private struct ItemActionButtonLabelStyle: LabelStyle {
             return .primary
         }
 
-        return activeColor.overlayColor
+        return activeColor.overlayColor(in: environment)
     }
 
     @ContentBuilder

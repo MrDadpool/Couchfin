@@ -83,6 +83,10 @@ extension VideoPlayer.PlaybackControls {
             }
             .buttonStyle(OverlayButtonStyle(symbolEffectSpeed: 2))
             .padding(.horizontal, 50)
+            // Couchfin: folded like a book, the centered buttons sit on the fold. Filling the space
+            // gives the fold check a fixed frame, and the buttons center in the trailing half.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .avoidingFold()
         }
     }
 

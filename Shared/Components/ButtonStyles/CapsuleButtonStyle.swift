@@ -96,6 +96,9 @@ struct CapsuleButtonStyle: ButtonStyle {
     @Environment(\.font)
     private var font
 
+    @Environment(\.self)
+    private var environment
+
     var selectionTint: Color = .white
     var focusTint: Color?
     var isSelectionActive: Bool = true
@@ -114,7 +117,7 @@ struct CapsuleButtonStyle: ButtonStyle {
     }
 
     private var foregroundStyle: AnyShapeStyle {
-        isHighlighted ? AnyShapeStyle(highlightTint.overlayColor) : AnyShapeStyle(HierarchicalShapeStyle.primary)
+        isHighlighted ? AnyShapeStyle(highlightTint.overlayColor(in: environment)) : AnyShapeStyle(HierarchicalShapeStyle.primary)
     }
 
     private var highlightOpacity: Double {

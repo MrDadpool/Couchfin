@@ -28,6 +28,19 @@ extension ItemView {
             @StoredValue(.User.itemViewAttributes)
             private var attributes
 
+            @Environment(\.frameForParentView)
+            private var frameForParentView
+
+            /// Couchfin: in a short window, such as iPhone Duo closed and on its side, a full width
+            /// image pushes the title and Play below the screen. Keep it to under half the height.
+            private var maxImageHeight: CGFloat {
+                guard let navigation = frameForParentView[.navigationStack], navigation.frame.height > 0 else {
+                    return .infinity
+                }
+
+                return navigation.frame.height * 0.45
+            }
+
             private var headerImageDisplayType: PosterDisplayType {
                 provider.item.preferredPosterDisplayType == .portrait ? .landscape : provider.item.preferredPosterDisplayType
             }
@@ -39,22 +52,29 @@ extension ItemView {
                     type: headerImageDisplayType,
                     contentMode: .fit
                 )
-                .frame(maxWidth: headerImageDisplayType == .square ? 400 : .infinity)
+                .frame(maxWidth: headerImageDisplayType == .square ? 400 : .infinity, maxHeight: maxImageHeight)
                 .subtleShadow()
 
-                VStack(alignment: .center, spacing: 5) {
-                    if let parentID = provider.item.parentRootID, let parentTitle = provider.item.parentTitle {
-                        ParentButton(title: parentTitle, id: parentID)
+                // Couchfin: title and actions move as one, below the fold in tabletop.
+                VStack(spacing: 10) {
+                    VStack(alignment: .center, spacing: 5) {
+                        if let parentID = provider.item.parentRootID, let parentTitle = provider.item.parentTitle {
+                            ParentButton(title: parentTitle, id: parentID)
+                        }
+
+                        Text(provider.item.displayTitle)
+                            .font(.title2)
+                            .fontWeight(.semibold)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+
+                        MetadataHStack(item: provider.item)
                     }
 
-                    Text(provider.item.displayTitle)
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-
-                    MetadataHStack(item: provider.item)
+                    ItemView.ActionBar(provider: provider)
+                        .frame(maxWidth: 300)
                 }
+                .avoidingFold()
             }
 
             @ContentBuilder
@@ -83,13 +103,17 @@ extension ItemView {
                 VStack(spacing: 10) {
                     switch provider.item.type {
                     case .person, .musicArtist:
-                        peopleContent
+                        VStack(spacing: 10) {
+                            peopleContent
+
+                            ItemView.ActionBar(provider: provider)
+                                .frame(maxWidth: 300)
+                        }
+                        .avoidingFold()
+
                     default:
                         content
                     }
-
-                    ItemView.ActionBar(provider: provider)
-                        .frame(maxWidth: 300)
 
                     Divider()
 

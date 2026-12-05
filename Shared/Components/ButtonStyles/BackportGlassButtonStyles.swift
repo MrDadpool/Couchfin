@@ -79,6 +79,9 @@ private struct BackportGlassButtonStyleBody: View {
     @Environment(\.isEnabled)
     private var isEnabled
 
+    @Environment(\.self)
+    private var environment
+
     let configuration: PrimitiveButtonStyleConfiguration
     let legacyGlass: BackportGlass
     let prominence: Prominence
@@ -122,7 +125,7 @@ private struct BackportGlassButtonStyleBody: View {
     private var buttonLabel: some View {
         if prominence == .prominent, isEnabled {
             configuration.label
-                .foregroundStyle(prominentTint.overlayColor)
+                .foregroundStyle(prominentTint.overlayColor(in: environment))
         } else {
             configuration.label
         }
@@ -142,7 +145,7 @@ private struct BackportGlassButtonStyleBody: View {
                 .glassEffect(
                     legacyGlass.selection(
                         tint: prominentTint,
-                        foregroundColor: prominentTint.overlayColor
+                        foregroundColor: prominentTint.overlayColor(in: environment)
                     ),
                     in: .capsule
                 )
