@@ -94,5 +94,7 @@ struct ErrorView<ErrorType: Error>: View {
         .frame(maxWidth: .infinity)
         .focusSection()
         .edgePadding()
+        // Couchfin: in tabletop, the message and its button would sit on the fold.
+        .avoidingFold()
     }
 }

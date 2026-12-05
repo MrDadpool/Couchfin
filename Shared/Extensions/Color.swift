@@ -20,6 +20,18 @@ extension Color {
         Color(uiColor: uiColor.overlayColor)
     }
 
+    /// Black or white, whichever reads better on this color as it appears in `environment`.
+    ///
+    /// Couchfin: `overlayColor` resolves dynamic colors with the current trait collection, which can
+    /// differ from the view's (for example, inside a sheet). The amber accent then resolved to its light
+    /// variant and picked white text over the light amber that was actually drawn.
+    func overlayColor(in environment: EnvironmentValues) -> Color {
+        let resolved = resolve(in: environment)
+        let brightness = (resolved.red * 299 + resolved.green * 587 + resolved.blue * 114) / 1000
+
+        return brightness < 0.5 ? .white : .black
+    }
+
     // TODO: Correct and add colors
     #if os(tvOS)
     static let systemFill = Color.white

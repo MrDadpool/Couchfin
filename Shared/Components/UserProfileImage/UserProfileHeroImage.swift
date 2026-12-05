@@ -13,6 +13,9 @@ import SwiftUI
 
 struct UserProfileHeroImage: View {
 
+    @Environment(\.self)
+    private var environment
+
     @AppTheme
     private var theme
 
@@ -50,7 +53,7 @@ struct UserProfileHeroImage: View {
                             .frame(width: 30, height: 30)
                             .shadow(radius: 10)
                             .symbolRenderingMode(.palette)
-                            .foregroundStyle(theme.accentColor.overlayColor, theme.accentColor)
+                            .foregroundStyle(theme.accentColor.overlayColor(in: environment), theme.accentColor)
                     }
                 }
 

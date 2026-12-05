@@ -11,6 +11,9 @@ import SwiftUI
 
 struct ItemSubtitleSearchView: View {
 
+    @Environment(\.self)
+    private var environment
+
     @AdaptiveLayout
     private var viewLayout
 
@@ -63,7 +66,7 @@ struct ItemSubtitleSearchView: View {
                     .disabled(selectedSubtitles.isEmpty)
             } else {
                 Button(L10n.save, action: save)
-                    .foregroundStyle(theme.accentColor.overlayColor, theme.accentColor)
+                    .foregroundStyle(theme.accentColor.overlayColor(in: environment), theme.accentColor)
                     .disabled(selectedSubtitles.isEmpty)
                     .backport
                     .buttonStyle(.glassProminent)

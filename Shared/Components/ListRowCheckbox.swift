@@ -23,6 +23,9 @@ struct ListRowCheckbox: View {
     @Environment(\.isSelected)
     private var isSelected
 
+    @Environment(\.self)
+    private var environment
+
     private var size: CGFloat {
         viewLayout.value(standard: 24, large: 36)
     }
@@ -37,7 +40,7 @@ struct ListRowCheckbox: View {
                     .aspectRatio(1, contentMode: .fit)
                     .frame(width: size, height: size)
                     .symbolRenderingMode(.palette)
-                    .foregroundStyle(theme.accentColor.overlayColor, theme.accentColor)
+                    .foregroundStyle(theme.accentColor.overlayColor(in: environment), theme.accentColor)
 
             } else {
                 Image(systemName: "circle")

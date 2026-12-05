@@ -206,6 +206,10 @@ final class UserSignInViewModel: ObservableObject {
 
         let userState = user.state.state
 
+        // Couchfin: store the token before saving the user, so a refused keychain write fails the
+        // sign-in instead of leaving a saved user with no token.
+        try userState.storeAccessToken(user.state.accessToken)
+
         let savedUserState = userState
         var users = StoredValues[.User.users]
         users.removeAll { $0.id == savedUserState.id }
@@ -229,7 +233,6 @@ final class UserSignInViewModel: ObservableObject {
         }
 
         savedUserState.accessPolicy = accessPolicy
-        savedUserState.accessToken = user.state.accessToken
         savedUserState.data = user.data
 
         if let evaluatedPinPolicy = evaluatedPolicy as? PinEvaluatedUserAccessPolicy {
@@ -266,7 +269,7 @@ final class UserSignInViewModel: ObservableObject {
         }
 
         if replaceForAccessToken {
-            user.state.state.accessToken = user.state.accessToken
+            try user.state.state.storeAccessToken(user.state.accessToken)
         }
 
         events.send(.saved(user.state.state))

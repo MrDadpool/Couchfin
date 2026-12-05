@@ -10,6 +10,9 @@ import SwiftUI
 
 struct NavigationBarCloseButtonModifier: ViewModifier {
 
+    @Environment(\.self)
+    private var environment
+
     @AppTheme
     private var theme
 
@@ -28,7 +31,7 @@ struct NavigationBarCloseButtonModifier: ViewModifier {
                         Image(systemName: "xmark.circle.fill")
                             .fontWeight(.bold)
                             .symbolRenderingMode(.palette)
-                            .foregroundStyle(theme.accentColor.overlayColor, theme.accentColor)
+                            .foregroundStyle(theme.accentColor.overlayColor(in: environment), theme.accentColor)
                             .opacity(disabled ? 0.75 : 1)
                     }
                     .disabled(disabled)

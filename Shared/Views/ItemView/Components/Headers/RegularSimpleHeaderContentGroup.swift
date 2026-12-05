@@ -102,6 +102,8 @@ extension ItemView {
                         .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    // Couchfin: folded like a book, the details column starts on the fold.
+                    .avoidingFold()
                 }
                 .focusSection()
                 .edgePadding()

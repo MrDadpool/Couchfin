@@ -14,6 +14,13 @@ extension Container {
 
     // TODO: take a look at all security options
     var keychainService: Factory<KeychainSwift> {
-        self { KeychainSwift() }.singleton
+        self {
+            #if DEBUG && targetEnvironment(simulator)
+            SimulatorKeychainFallback() as KeychainSwift
+            #else
+            KeychainSwift()
+            #endif
+        }
+        .singleton
     }
 }

@@ -24,6 +24,9 @@ struct UserButton: View {
     @Environment(\.isSelected)
     private var isSelected
 
+    @Environment(\.self)
+    private var environment
+
     private let image: UserProfileImage
     private let title: String
     private let subtitle: String?
@@ -90,7 +93,7 @@ struct UserButton: View {
                             height: viewLayout.value(standard: 40, large: 75)
                         )
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(theme.accentColor.overlayColor, theme.accentColor)
+                        .foregroundStyle(theme.accentColor.overlayColor(in: environment), theme.accentColor)
                         .hoverEffect(.lift)
                 }
             }

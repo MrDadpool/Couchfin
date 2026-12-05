@@ -372,6 +372,14 @@ final class UserSessionManager: ObservableObject {
             throw UserSessionError.invalidStoredSession(userID: userId)
         }
 
+        // Couchfin: without a token the session can't talk to the server. Send the user back to sign in
+        // rather than restoring a session that fails (this used to crash every launch).
+        guard user.hasAccessToken else {
+            Defaults[.lastSignedInUserID] = .signedOut
+            reauthenticationRequest = .init(server: server, user: user)
+            throw UserSessionError.missingAccessToken(userID: userId)
+        }
+
         return .init(
             server: server,
             user: user
