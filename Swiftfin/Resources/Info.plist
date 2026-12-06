@@ -86,8 +86,10 @@
 	<true/>
 	<key>UILaunchScreen</key>
 	<dict>
+		<key>UIColorName</key>
+		<string>launch-background</string>
 		<key>UIImageName</key>
-		<string>couchfin-logo</string>
+		<string>launch-logo</string>
 		<key>UIImageRespectsSafeAreaInsets</key>
 		<true/>
 	</dict>
