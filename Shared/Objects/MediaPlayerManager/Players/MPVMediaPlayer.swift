@@ -63,6 +63,13 @@ final class MPVMediaPlayer {
 
     @ObservationIgnored
     private var automaticPiPRequested = false
+
+    /// Couchfin: set when the app leaves the foreground or the system takes the audio session.
+    /// See `reloadAudioOutputIfNeeded()`.
+    @ObservationIgnored
+    private var audioOutputNeedsReload = false
+    @ObservationIgnored
+    private var audioOutputObservations = Set<AnyCancellable>()
     #if os(iOS)
     @ObservationIgnored
     private var automaticPiPObservation: AnyCancellable?
@@ -91,6 +98,8 @@ final class MPVMediaPlayer {
         #if os(iOS)
         automaticPiPObservation = observeAutomaticPictureInPicture()
         #endif
+
+        observeAudioOutputDisruptions()
     }
 
     isolated deinit {
@@ -133,6 +142,7 @@ extension MPVMediaPlayer: VideoMediaPlayer {
         }
 
         pendingPlaybackStatus = .playing
+        reloadAudioOutputIfNeeded()
         player.play()
     }
 
@@ -616,5 +626,47 @@ extension MPVMediaPlayer: MediaPlayerSubtitleCueProviding {
 
     func canObserveSubtitleCues(at playerIndex: Int) -> Bool {
         player.subtitleTracks.first { $0.mpvID == playerIndex }?.subtitleCapabilities?.supportsLiveText == true
+    }
+}
+
+// MARK: - Audio output recovery (Couchfin)
+
+extension MPVMediaPlayer {
+
+    /// After the app sits paused in the background (for example, paused and the phone locked), resuming can
+    /// leave mpv's Apple audio renderer stuttering every few seconds until the app is relaunched.
+    /// Rebuilding the audio output before the next play gives the same clean state as a relaunch.
+    private func observeAudioOutputDisruptions() {
+        Notifications[.applicationDidEnterBackground]
+            .publisher
+            .sink { [weak self] _ in self?.audioOutputNeedsReload = true }
+            .store(in: &audioOutputObservations)
+
+        #if os(tvOS)
+        Notifications[.avAudioSessionInterruption]
+            .publisher
+            .sink { [weak self] interruption in
+                guard interruption.0 == .began else { return }
+
+                self?.audioOutputNeedsReload = true
+            }
+            .store(in: &audioOutputObservations)
+        #else
+        Notifications[.avAudioSessionDidBecomeInactive]
+            .publisher
+            .sink { [weak self] source in
+                guard source == .system else { return }
+
+                self?.audioOutputNeedsReload = true
+            }
+            .store(in: &audioOutputObservations)
+        #endif
+    }
+
+    private func reloadAudioOutputIfNeeded() {
+        guard audioOutputNeedsReload else { return }
+
+        audioOutputNeedsReload = false
+        player.executeCommand("ao-reload")
     }
 }

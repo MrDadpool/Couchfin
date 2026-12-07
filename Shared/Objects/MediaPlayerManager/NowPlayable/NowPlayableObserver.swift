@@ -22,6 +22,7 @@ final class NowPlayableObserver: MediaSessionObserver {
     private weak var observedItem: MediaPlayerItem?
     private var ownsAudioSession = false
     private var playbackRequestStateBeforeInterruption: MediaSession.PlaybackRequestStatus?
+    private var lastPlaybackRequestStatus: MediaSession.PlaybackRequestStatus?
 
     private var cancellables = Set<AnyCancellable>()
     private var commandTargets: [NowPlayableCommand: Any] = [:]
@@ -126,6 +127,7 @@ final class NowPlayableObserver: MediaSessionObserver {
             for await _ in playback {
                 guard !Task.isCancelled else { return }
 
+                self?.playbackRequestStatusDidChange()
                 self?.updatePlaybackInfo()
                 self?.updateRemoteCommands()
             }
@@ -493,6 +495,7 @@ final class NowPlayableObserver: MediaSessionObserver {
         observedItem = nil
         publishedPositionSecond = nil
         playbackRequestStateBeforeInterruption = nil
+        lastPlaybackRequestStatus = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
 
         if ownsAudioSession {
@@ -535,6 +538,17 @@ final class NowPlayableObserver: MediaSessionObserver {
         } catch {
             logger.error("Unable to reactivate audio session: \(error.localizedDescription)")
         }
+    }
+
+    /// Couchfin: the in-app play button does not go through the remote `.play` command, so a resume never
+    /// reactivated the audio session. The system can deactivate it while the app sits paused in the background.
+    private func playbackRequestStatusDidChange() {
+        let status = mediaSession?.playbackRequestStatus
+        defer { lastPlaybackRequestStatus = status }
+
+        guard status == .playing, lastPlaybackRequestStatus == .paused, ownsAudioSession else { return }
+
+        configureAudioSession()
     }
 
     private func configureAudioSession() {
