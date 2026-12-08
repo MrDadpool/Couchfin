@@ -10,6 +10,17 @@ import SwiftUI
 
 extension UIImage {
 
+    /// Works out ``interestingColor()`` off the main thread, then sets `binding` to it.
+    func resolveInterestingColor(into binding: Binding<Color>) {
+        Task.detached(priority: .utility) {
+            guard let color = self.interestingColor() else { return }
+
+            await MainActor.run {
+                binding.wrappedValue = color
+            }
+        }
+    }
+
     /// Interesting color based on median-cut
     func interestingColor() -> Color? {
         guard let sample = quantizedColorSample() else {

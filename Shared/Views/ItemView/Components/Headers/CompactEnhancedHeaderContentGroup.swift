@@ -143,16 +143,6 @@ extension ItemView {
                 }
             }
 
-            private func resolveColor(from image: UIImage, binding: Binding<Color>) {
-                Task.detached(priority: .utility) {
-                    guard let color = image.interestingColor() else { return }
-
-                    await MainActor.run {
-                        binding.wrappedValue = color
-                    }
-                }
-            }
-
             @ContentBuilder
             var body: some View {
                 overlay
@@ -174,7 +164,7 @@ extension ItemView {
                                         .resizable()
                                         .aspectRatio(contentMode: .fill)
                                         .onAppear {
-                                            resolveColor(from: image, binding: resolvedColor)
+                                            image.resolveInterestingColor(into: resolvedColor)
                                         }
                                 }
                             }

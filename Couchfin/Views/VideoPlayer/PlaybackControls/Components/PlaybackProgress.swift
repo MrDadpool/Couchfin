@@ -81,7 +81,7 @@ extension VideoPlayer.PlaybackControls {
         private var previewXOffset: CGFloat {
             guard sliderSize.width.isFinite, sliderSize.width > 0 else { return 0 }
 
-            let videoWidth = 85 * videoSizeAspectRatio
+            let videoWidth = 85 * mediaSession.videoAspectRatio
             let p = (sliderSize.width * scrubbedProgress) - (videoWidth / 2)
 
             return clamp(p, min: 0, max: max(0, sliderSize.width - videoWidth))
@@ -98,18 +98,6 @@ extension VideoPlayer.PlaybackControls {
 
         private var scrubbedSeconds: Duration {
             viewState.scrubbedSeconds
-        }
-
-        private var videoSizeAspectRatio: CGFloat {
-            guard let aspectRatio = (mediaSession.player as? any VideoMediaPlayer)?
-                .videoState
-                .videoSize
-                .aspectRatio
-            else {
-                return 1.77
-            }
-
-            return clamp(aspectRatio, min: 0.25, max: 4)
         }
 
         private var sliderTotal: Double {
@@ -194,14 +182,7 @@ extension VideoPlayer.PlaybackControls {
         }
 
         private var accessibilityValue: String {
-            guard let runtime = mediaSession.item.runtime, runtime > .zero else {
-                return announcedSeconds.formatted(.spokenRuntime)
-            }
-
-            return L10n.playbackPositionOfTotal(
-                announcedSeconds.formatted(.spokenRuntime),
-                runtime.formatted(.spokenRuntime)
-            )
+            announcedSeconds.spokenPosition(of: mediaSession.item.runtime)
         }
 
         private func accessibilityAdjust(_ direction: AccessibilityAdjustmentDirection) {
@@ -241,7 +222,7 @@ extension VideoPlayer.PlaybackControls {
             .overlay(alignment: .topLeading) {
                 if isScrubbing, let previewImageProvider = mediaSession.playbackItem?.previewImageProvider {
                     PreviewImageView(previewImageProvider: previewImageProvider)
-                        .aspectRatio(videoSizeAspectRatio, contentMode: .fit)
+                        .aspectRatio(mediaSession.videoAspectRatio, contentMode: .fit)
                         .frame(height: 85)
                         .posterBorder()
                         .cornerRadius(ratio: 1 / 30, of: \.width)

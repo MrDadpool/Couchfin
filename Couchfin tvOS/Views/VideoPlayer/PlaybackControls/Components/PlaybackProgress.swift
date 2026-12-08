@@ -68,22 +68,10 @@ extension VideoPlayer.PlaybackControls {
             return clamp(progress, min: 0, max: 100)
         }
 
-        private var videoSizeAspectRatio: CGFloat {
-            guard let aspectRatio = (mediaSession.player as? any VideoMediaPlayer)?
-                .videoState
-                .videoSize
-                .aspectRatio
-            else {
-                return 1.77
-            }
-
-            return clamp(aspectRatio, min: 0.25, max: 4)
-        }
-
         private var previewXOffset: CGFloat {
             guard sliderSize.width.isFinite, sliderSize.width > 0 else { return 0 }
 
-            let videoWidth = previewImageHeight * videoSizeAspectRatio
+            let videoWidth = previewImageHeight * mediaSession.videoAspectRatio
             let p = (sliderSize.width * scrubbedProgress) - (videoWidth / 2)
 
             return clamp(p, min: 0, max: max(0, sliderSize.width - videoWidth))
@@ -149,7 +137,7 @@ extension VideoPlayer.PlaybackControls {
         private var previewImage: some View {
             if isScrubbing, let previewImageProvider = mediaSession.playbackItem?.previewImageProvider {
                 PreviewImageView(previewImageProvider: previewImageProvider)
-                    .aspectRatio(videoSizeAspectRatio, contentMode: .fit)
+                    .aspectRatio(mediaSession.videoAspectRatio, contentMode: .fit)
                     .frame(height: previewImageHeight)
                     .posterBorder()
                     .cornerRadius(ratio: 1 / 30, of: \.width)

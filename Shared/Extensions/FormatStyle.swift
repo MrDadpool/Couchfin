@@ -256,3 +256,16 @@ extension FormatStyle where Self == IntBitRateFormatStyle {
         IntBitRateFormatStyle()
     }
 }
+
+extension Duration {
+
+    /// A playback position for VoiceOver: "5 minutes of 1 hour, 30 minutes", or just the position when the
+    /// runtime is unknown.
+    func spokenPosition(of runtime: Duration?) -> String {
+        guard let runtime, runtime > .zero else {
+            return formatted(.spokenRuntime)
+        }
+
+        return L10n.playbackPositionOfTotal(formatted(.spokenRuntime), runtime.formatted(.spokenRuntime))
+    }
+}

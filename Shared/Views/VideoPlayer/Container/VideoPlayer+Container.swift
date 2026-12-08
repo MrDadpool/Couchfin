@@ -160,14 +160,7 @@ extension VideoPlayer {
             }
 
             private var accessibilityValue: String {
-                guard let runtime = mediaSession.item.runtime, runtime > .zero else {
-                    return announcedSeconds.formatted(.spokenRuntime)
-                }
-
-                return L10n.playbackPositionOfTotal(
-                    announcedSeconds.formatted(.spokenRuntime),
-                    runtime.formatted(.spokenRuntime)
-                )
+                announcedSeconds.spokenPosition(of: mediaSession.item.runtime)
             }
             #endif
 

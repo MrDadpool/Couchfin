@@ -797,3 +797,15 @@ extension MediaSession {
         playbackTransitions.stopPictureInPicture()
     }
 }
+
+extension MediaSession {
+
+    /// The playing video's aspect ratio, kept between 1:4 and 4:1. 16:9 until the player reports a size.
+    var videoAspectRatio: CGFloat {
+        guard let aspectRatio = (player as? any VideoMediaPlayer)?.videoState.videoSize.aspectRatio else {
+            return 1.77
+        }
+
+        return clamp(aspectRatio, min: 0.25, max: 4)
+    }
+}
