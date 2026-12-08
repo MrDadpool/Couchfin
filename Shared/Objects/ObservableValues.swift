@@ -6,7 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import PerceptionCore
+import Observation
 
 struct ObservableValues<Element: Sendable>: AsyncSequence, Sendable {
 
@@ -21,11 +21,7 @@ struct ObservableValues<Element: Sendable>: AsyncSequence, Sendable {
     func makeAsyncIterator() -> AsyncIterator {
         AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             let task = Task { @MainActor [read] in
-                if #available(iOS 26, tvOS 26, *) {
-                    await Self.forward(Observations(read), to: continuation)
-                } else {
-                    await Self.forward(Perceptions(read), to: continuation)
-                }
+                await Self.forward(Observations(read), to: continuation)
 
                 continuation.finish()
             }

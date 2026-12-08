@@ -1,5 +1,5 @@
 {
-  "originHash" : "676ab1b5531c3cefecb7b0502ac24378972c3cea23fdaaab598e0c7f8190c88e",
+  "originHash" : "3ff97aeb4afb4beae5a74044f5128026a92ddebdf92a668fab5e734708894ea8",
   "pins" : [
     {
       "identity" : "blurhashkit",
@@ -74,39 +74,12 @@
       }
     },
     {
-      "identity" : "files",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/JohnSundell/Files",
-      "state" : {
-        "revision" : "e85f2b4a8dfa0f242889f45236f3867d16e40480",
-        "version" : "4.3.0"
-      }
-    },
-    {
       "identity" : "get",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/kean/Get",
       "state" : {
         "revision" : "31249885da1052872e0ac91a2943f62567c0d96d",
         "version" : "2.2.1"
-      }
-    },
-    {
-      "identity" : "google-cast-ios-sdk",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/googlecast/google-cast-ios-sdk",
-      "state" : {
-        "revision" : "104500df8ce2a827ca3b3392bf16877fae413a33",
-        "version" : "4.8.6"
-      }
-    },
-    {
-      "identity" : "gtm-session-fetcher",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/google/gtm-session-fetcher.git",
-      "state" : {
-        "revision" : "a2ab612cb980066ee56d90d60d8462992c07f24b",
-        "version" : "3.5.0"
       }
     },
     {
@@ -125,33 +98,6 @@
       "state" : {
         "revision" : "5e1b02b6a9dac2a759a1d5dbc175c86bd192a608",
         "version" : "24.0.0"
-      }
-    },
-    {
-      "identity" : "lnpopupcontroller",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/LeoNatan/LNPopupController.git",
-      "state" : {
-        "revision" : "e14712b8077f9d25c2b70d23241e922537673338",
-        "version" : "3.0.7"
-      }
-    },
-    {
-      "identity" : "lnpopupui",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/LeoNatan/LNPopupUI/",
-      "state" : {
-        "revision" : "aa9c813f2b47d055b648628b738e1b115c5e9fad",
-        "version" : "2.0.2"
-      }
-    },
-    {
-      "identity" : "lnswiftuiutils",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/LeoNatan/LNSwiftUIUtils.git",
-      "state" : {
-        "revision" : "181a95b992f84d99a14c562c86e8ebef3cbcdca9",
-        "version" : "1.1.5"
       }
     },
     {
@@ -314,15 +260,6 @@
       "state" : {
         "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
         "version" : "1.1.1"
-      }
-    },
-    {
-      "identity" : "swift-perception",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/pointfreeco/swift-perception",
-      "state" : {
-        "revision" : "de219a1cf34e958134e75a9ebb134cf09bf52fc6",
-        "version" : "2.0.11"
       }
     },
     {

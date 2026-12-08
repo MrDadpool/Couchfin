@@ -6,7 +6,6 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Files
 import SwiftUI
 
 @MainActor
@@ -102,16 +101,16 @@ final class PlaybackTemporaryFiles {
         }
 
         let file = Task { @MainActor [session, directoryPath] () -> URL? in
-            guard let (location, response) = try? await session.download(for: request),
-                  let downloadedFile = try? File(path: location.path)
-            else { return nil }
+            guard let (downloadedFile, response) = try? await session.download(for: request) else { return nil }
+
+            let fileManager = FileManager.default
 
             // Clean up a download that wasn't moved into place.
             var isStored = false
 
             defer {
                 if !isStored {
-                    try? downloadedFile.delete()
+                    try? fileManager.removeItem(at: downloadedFile)
                 }
             }
 
@@ -122,13 +121,15 @@ final class PlaybackTemporaryFiles {
             else { return nil }
 
             do {
-                let directory = try Folder.temporary.createSubfolderIfNeeded(at: directoryPath)
-                try downloadedFile.move(to: directory)
-                try downloadedFile.rename(to: "\(id)", keepExtension: false)
+                let directory = fileManager.temporaryDirectory.appending(path: directoryPath, directoryHint: .isDirectory)
+                try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+
+                let storedFile = directory.appending(path: "\(id)", directoryHint: .notDirectory)
+                try fileManager.moveItem(at: downloadedFile, to: storedFile)
 
                 isStored = true
 
-                return downloadedFile.url
+                return storedFile
             } catch {
                 return nil
             }
@@ -151,6 +152,8 @@ final class PlaybackTemporaryFiles {
         latestImage = nil
 
         session.invalidateAndCancel()
-        try? Folder.temporary.subfolder(at: directoryPath).delete()
+        try? FileManager.default.removeItem(
+            at: FileManager.default.temporaryDirectory.appending(path: directoryPath, directoryHint: .isDirectory)
+        )
     }
 }

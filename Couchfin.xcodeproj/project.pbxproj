@@ -8,15 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		46000F0530C631D200CCDE7D /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000064 /* AsyncAlgorithms */; };
-		46000F0630C631D200CCDE7D /* PerceptionCore in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000065 /* PerceptionCore */; };
 		46000F0730C631D200CCDE7D /* CoreStore in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000066 /* CoreStore */; };
 		46000F0830C631D200CCDE7D /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000067 /* Defaults */; };
 		46000F0930C631D200CCDE7D /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000068 /* Algorithms */; };
 		46000F0A30C631D200CCDE7D /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000069 /* Nuke */; };
-		46000F0B30C631D200CCDE7D /* NukeExtensions in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006A /* NukeExtensions */; };
 		46000F0C30C631D200CCDE7D /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006B /* NukeUI */; };
 		46000F0D30C631D200CCDE7D /* BlurHashKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006C /* BlurHashKit */; };
-		46000F0E30C631D200CCDE7D /* Files in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006D /* Files */; };
 		46000F0F30C631D200CCDE7D /* Pulse in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006E /* Pulse */; };
 		46000F1030C631D200CCDE7D /* PulseLogHandler in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006F /* PulseLogHandler */; };
 		46000F1130C631D200CCDE7D /* PulseUI in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000070 /* PulseUI */; };
@@ -92,10 +89,8 @@
 		E13866322FC4BF0200121558 /* StatefulMacros in Frameworks */ = {isa = PBXBuildFile; productRef = E13866312FC4BF0200121558 /* StatefulMacros */; };
 		E1392FED2BA218A80034110D /* SwiftUIIntrospect in Frameworks */ = {isa = PBXBuildFile; productRef = E1392FEC2BA218A80034110D /* SwiftUIIntrospect */; };
 		E13AF3B628A0C598009093AB /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = E13AF3B528A0C598009093AB /* Nuke */; };
-		E13AF3B828A0C598009093AB /* NukeExtensions in Frameworks */ = {isa = PBXBuildFile; productRef = E13AF3B728A0C598009093AB /* NukeExtensions */; };
 		E13AF3BA28A0C598009093AB /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = E13AF3B928A0C598009093AB /* NukeUI */; };
 		E13AF3BC28A0C59E009093AB /* BlurHashKit in Frameworks */ = {isa = PBXBuildFile; productRef = E13AF3BB28A0C59E009093AB /* BlurHashKit */; };
-		E13CCE4C2E6C08710070965F /* LNPopupUI-Static in Frameworks */ = {isa = PBXBuildFile; productRef = E13CCE4B2E6C08710070965F /* LNPopupUI-Static */; };
 		E13DD3C62716499E009D4DAF /* CoreStore in Frameworks */ = {isa = PBXBuildFile; productRef = E13DD3C52716499E009D4DAF /* CoreStore */; };
 		E13DD3CD27164CA7009D4DAF /* CoreStore in Frameworks */ = {isa = PBXBuildFile; productRef = E13DD3CC27164CA7009D4DAF /* CoreStore */; };
 		E13DD3D327168E65009D4DAF /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = E13DD3D227168E65009D4DAF /* Defaults */; };
@@ -104,8 +99,6 @@
 		E15210562946DF1B00375CC2 /* PulseLogHandler in Frameworks */ = {isa = PBXBuildFile; productRef = E15210552946DF1B00375CC2 /* PulseLogHandler */; };
 		E15210582946DF1B00375CC2 /* PulseUI in Frameworks */ = {isa = PBXBuildFile; productRef = E15210572946DF1B00375CC2 /* PulseUI */; };
 		E1523F822B132C350062821A /* CollectionHStack in Frameworks */ = {isa = PBXBuildFile; productRef = E1523F812B132C350062821A /* CollectionHStack */; };
-		E1575E3C293C6B15001665B1 /* Files in Frameworks */ = {isa = PBXBuildFile; productRef = E1575E3B293C6B15001665B1 /* Files */; };
-		E1575E58293E7685001665B1 /* Files in Frameworks */ = {isa = PBXBuildFile; productRef = E1575E57293E7685001665B1 /* Files */; };
 		E15EFA842BA167350080E926 /* CollectionHStack in Frameworks */ = {isa = PBXBuildFile; productRef = E15EFA832BA167350080E926 /* CollectionHStack */; };
 		E15EFA862BA1685F0080E926 /* SwiftUIIntrospect in Frameworks */ = {isa = PBXBuildFile; productRef = E15EFA852BA1685F0080E926 /* SwiftUIIntrospect */; };
 		E164308C2E3AA9710028D4E8 /* Transmission in Frameworks */ = {isa = PBXBuildFile; productRef = E164308B2E3AA9710028D4E8 /* Transmission */; };
@@ -126,8 +119,6 @@
 		E19010180000000000000001 /* GoogleCastDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = E19010180000000000000002 /* GoogleCastDynamic */; };
 		E19011170000000000000007 /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = E19011170000000000000003 /* AsyncAlgorithms */; };
 		E19011170000000000000008 /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = E19011170000000000000004 /* AsyncAlgorithms */; };
-		E19011170000000000000009 /* PerceptionCore in Frameworks */ = {isa = PBXBuildFile; productRef = E19011170000000000000005 /* PerceptionCore */; };
-		E1901117000000000000000A /* PerceptionCore in Frameworks */ = {isa = PBXBuildFile; productRef = E19011170000000000000006 /* PerceptionCore */; };
 		E19138CA2E7E7FA20061E464 /* StatefulMacros in Frameworks */ = {isa = PBXBuildFile; productRef = E19138C92E7E7FA20061E464 /* StatefulMacros */; };
 		E19D41B22BF2BFA50082B8B2 /* KeychainSwift in Frameworks */ = {isa = PBXBuildFile; productRef = E19D41B12BF2BFA50082B8B2 /* KeychainSwift */; };
 		E19DDEC72948EF9900954E10 /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = E19DDEC62948EF9900954E10 /* OrderedCollections */; };
@@ -515,7 +506,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				E19011170000000000000008 /* AsyncAlgorithms in Frameworks */,
-				E1901117000000000000000A /* PerceptionCore in Frameworks */,
 				E19005010000000000000002 /* MPVUI in Frameworks */,
 				62666E1727E501CC00EC0ECD /* CFNetwork.framework in Frameworks */,
 				62666E3227E5021E00EC0ECD /* UIKit.framework in Frameworks */,
@@ -527,9 +517,7 @@
 				62666E2327E501EB00EC0ECD /* Foundation.framework in Frameworks */,
 				62666E2127E501E400EC0ECD /* CoreVideo.framework in Frameworks */,
 				E1392FED2BA218A80034110D /* SwiftUIIntrospect in Frameworks */,
-				E13AF3B828A0C598009093AB /* NukeExtensions in Frameworks */,
 				E16C08F9305A386900895062 /* CollectionHStack in Frameworks */,
-				E1575E58293E7685001665B1 /* Files in Frameworks */,
 				E1B5F7A729577BCE004B26CF /* Pulse in Frameworks */,
 				E13AF3BA28A0C598009093AB /* NukeUI in Frameworks */,
 				E1B5F7AB29577BCE004B26CF /* PulseUI in Frameworks */,
@@ -565,7 +553,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				E19011170000000000000007 /* AsyncAlgorithms in Frameworks */,
-				E19011170000000000000009 /* PerceptionCore in Frameworks */,
 				E12B93072947CD0F00CE0BD9 /* Pulse in Frameworks */,
 				E12CDBBF2FFB592A00828742 /* CollectionVGrid in Frameworks */,
 				62666E3E27E503FA00EC0ECD /* MediaAccessibility.framework in Frameworks */,
@@ -592,10 +579,8 @@
 				E1523F822B132C350062821A /* CollectionHStack in Frameworks */,
 				E145EB4B2BE16849003BF6F3 /* KeychainSwift in Frameworks */,
 				E10706142942F57D00646DAF /* PulseUI in Frameworks */,
-				E13CCE4C2E6C08710070965F /* LNPopupUI-Static in Frameworks */,
 				62666E0227E5016D00EC0ECD /* CoreGraphics.framework in Frameworks */,
 				E12CDBBC2FFB532800828742 /* CollectionVGrid in Frameworks */,
-				E1575E3C293C6B15001665B1 /* Files in Frameworks */,
 				E19005010000000000000001 /* MPVUI in Frameworks */,
 				E176EBE02D0502A6009F4CF1 /* CollectionHStack in Frameworks */,
 				E1FADDF12E84B63600FB310E /* StatefulMacros in Frameworks */,
@@ -668,15 +653,12 @@
 				46000F1130C631D200CCDE7D /* PulseUI in Frameworks */,
 				46000F1030C631D200CCDE7D /* PulseLogHandler in Frameworks */,
 				46000F0F30C631D200CCDE7D /* Pulse in Frameworks */,
-				46000F0E30C631D200CCDE7D /* Files in Frameworks */,
 				46000F0D30C631D200CCDE7D /* BlurHashKit in Frameworks */,
 				46000F0C30C631D200CCDE7D /* NukeUI in Frameworks */,
-				46000F0B30C631D200CCDE7D /* NukeExtensions in Frameworks */,
 				46000F0A30C631D200CCDE7D /* Nuke in Frameworks */,
 				46000F0930C631D200CCDE7D /* Algorithms in Frameworks */,
 				46000F0830C631D200CCDE7D /* Defaults in Frameworks */,
 				46000F0730C631D200CCDE7D /* CoreStore in Frameworks */,
-				46000F0630C631D200CCDE7D /* PerceptionCore in Frameworks */,
 				46000F0530C631D200CCDE7D /* AsyncAlgorithms in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -841,15 +823,12 @@
 			name = "Couchfin tvOS";
 			packageProductDependencies = (
 				E19011170000000000000004 /* AsyncAlgorithms */,
-				E19011170000000000000006 /* PerceptionCore */,
 				E13DD3CC27164CA7009D4DAF /* CoreStore */,
 				E12186DD2718F1C50010884C /* Defaults */,
 				E1002B6A2793E36600E47059 /* Algorithms */,
 				E13AF3B528A0C598009093AB /* Nuke */,
-				E13AF3B728A0C598009093AB /* NukeExtensions */,
 				E13AF3B928A0C598009093AB /* NukeUI */,
 				E13AF3BB28A0C59E009093AB /* BlurHashKit */,
-				E1575E57293E7685001665B1 /* Files */,
 				E1B5F7A629577BCE004B26CF /* Pulse */,
 				E1B5F7A829577BCE004B26CF /* PulseLogHandler */,
 				E1B5F7AA29577BCE004B26CF /* PulseUI */,
@@ -898,14 +877,12 @@
 			name = "Couchfin iOS";
 			packageProductDependencies = (
 				E19011170000000000000003 /* AsyncAlgorithms */,
-				E19011170000000000000005 /* PerceptionCore */,
 				E13DD3C52716499E009D4DAF /* CoreStore */,
 				E13DD3D227168E65009D4DAF /* Defaults */,
 				E1002B672793CFBA00E47059 /* Algorithms */,
 				E19E6E0428A0B958005C10C8 /* Nuke */,
 				E19E6E0628A0B958005C10C8 /* NukeUI */,
 				E19E6E0928A0BEFF005C10C8 /* BlurHashKit */,
-				E1575E3B293C6B15001665B1 /* Files */,
 				E15210532946DF1B00375CC2 /* Pulse */,
 				E15210552946DF1B00375CC2 /* PulseLogHandler */,
 				E15210572946DF1B00375CC2 /* PulseUI */,
@@ -932,7 +909,6 @@
 				E176EBE82D050925009F4CF1 /* CollectionVGrid */,
 				E19005010000000000000003 /* MPVUI */,
 				E164308B2E3AA9710028D4E8 /* Transmission */,
-				E13CCE4B2E6C08710070965F /* LNPopupUI-Static */,
 				E11ADE832E7E73B6008074FC /* StatefulMacros */,
 				E19138C92E7E7FA20061E464 /* StatefulMacros */,
 				E134DD2B2E7F4DC300AED027 /* StatefulMacros */,
@@ -1001,15 +977,12 @@
 			name = "Couchfin macOS";
 			packageProductDependencies = (
 				CF0A00000000000000000064 /* AsyncAlgorithms */,
-				CF0A00000000000000000065 /* PerceptionCore */,
 				CF0A00000000000000000066 /* CoreStore */,
 				CF0A00000000000000000067 /* Defaults */,
 				CF0A00000000000000000068 /* Algorithms */,
 				CF0A00000000000000000069 /* Nuke */,
-				CF0A0000000000000000006A /* NukeExtensions */,
 				CF0A0000000000000000006B /* NukeUI */,
 				CF0A0000000000000000006C /* BlurHashKit */,
-				CF0A0000000000000000006D /* Files */,
 				CF0A0000000000000000006E /* Pulse */,
 				CF0A0000000000000000006F /* PulseLogHandler */,
 				CF0A00000000000000000070 /* PulseUI */,
@@ -1132,7 +1105,6 @@
 			mainGroup = 5377CBE8263B596A003A4E83;
 			packageReferences = (
 				E19011170000000000000001 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */,
-				E19011170000000000000002 /* XCRemoteSwiftPackageReference "swift-perception" */,
 				5335256F265EA0A0006CCA86 /* XCRemoteSwiftPackageReference "SwiftUI-Introspect" */,
 				E13DD3C42716499E009D4DAF /* XCRemoteSwiftPackageReference "CoreStore" */,
 				E13DD3D127168E65009D4DAF /* XCRemoteSwiftPackageReference "Defaults" */,
@@ -1140,11 +1112,10 @@
 				E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */,
 				E19E6E0828A0BEFF005C10C8 /* XCRemoteSwiftPackageReference "BlurHashKit" */,
 				E192608128D2D0DB002314B4 /* XCRemoteSwiftPackageReference "Factory" */,
-				E1575E3A293C6B15001665B1 /* XCRemoteSwiftPackageReference "Files" */,
 				E15210522946DF1B00375CC2 /* XCRemoteSwiftPackageReference "Pulse" */,
 				E19DDEC52948EF9900954E10 /* XCRemoteSwiftPackageReference "swift-collections" */,
 				E1DC9812296DC06200982F06 /* XCRemoteSwiftPackageReference "PulseLogHandler" */,
-				E19010180000000000000003 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */,
+				E19010180000000000000003 /* XCLocalSwiftPackageReference "Vendor/GoogleCast" */,
 				E19009260000000000000005 /* XCLocalSwiftPackageReference "CouchfinMacros" */,
 				E1153DCE2BBB634F00424D36 /* XCRemoteSwiftPackageReference "SVGKit" */,
 				E145EB492BE16849003BF6F3 /* XCRemoteSwiftPackageReference "keychain-swift" */,
@@ -1153,7 +1124,6 @@
 				BD88CB402D77E6A0006BB5E3 /* XCRemoteSwiftPackageReference "TVOSPicker" */,
 				E19005010000000000000005 /* XCLocalSwiftPackageReference "Vendor/MPVUI" */,
 				E164308A2E3AA9710028D4E8 /* XCRemoteSwiftPackageReference "Transmission" */,
-				E13CCE482E6C077D0070965F /* XCRemoteSwiftPackageReference "LNPopupUI" */,
 				E1BD95B02FBE8E44001CDA57 /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */,
 				E1240A272FEA4F69004E6588 /* XCRemoteSwiftPackageReference "StatefulMacro" */,
 				E12CDBBD2FFB592A00828742 /* XCRemoteSwiftPackageReference "CollectionVGrid" */,
@@ -1892,6 +1862,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		E19010180000000000000003 /* XCLocalSwiftPackageReference "Vendor/GoogleCast" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Vendor/GoogleCast;
+		};
 		E19005010000000000000005 /* XCLocalSwiftPackageReference "Vendor/MPVUI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Vendor/MPVUI;
@@ -1959,14 +1933,6 @@
 				kind = branch;
 			};
 		};
-		E13CCE482E6C077D0070965F /* XCRemoteSwiftPackageReference "LNPopupUI" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/LeoNatan/LNPopupUI/";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 2.0.0;
-			};
-		};
 		E13DD3C42716499E009D4DAF /* XCRemoteSwiftPackageReference "CoreStore" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/JohnEstropia/CoreStore.git";
@@ -2007,14 +1973,6 @@
 				minimumVersion = 5.0.0;
 			};
 		};
-		E1575E3A293C6B15001665B1 /* XCRemoteSwiftPackageReference "Files" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/JohnSundell/Files";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 4.0.0;
-			};
-		};
 		E164308A2E3AA9710028D4E8 /* XCRemoteSwiftPackageReference "Transmission" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/nathantannar4/Transmission";
@@ -2047,28 +2005,12 @@
 				minimumVersion = 0.4.0;
 			};
 		};
-		E19010180000000000000003 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/googlecast/google-cast-ios-sdk";
-			requirement = {
-				kind = exactVersion;
-				version = 4.8.6;
-			};
-		};
 		E19011170000000000000001 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/apple/swift-async-algorithms";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 1.1.7;
-			};
-		};
-		E19011170000000000000002 /* XCRemoteSwiftPackageReference "swift-perception" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/pointfreeco/swift-perception";
-			requirement = {
-				kind = exactVersion;
-				version = 2.0.11;
 			};
 		};
 		E192608128D2D0DB002314B4 /* XCRemoteSwiftPackageReference "Factory" */ = {
@@ -2132,11 +2074,6 @@
 			package = E19011170000000000000001 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */;
 			productName = AsyncAlgorithms;
 		};
-		CF0A00000000000000000065 /* PerceptionCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E19011170000000000000002 /* XCRemoteSwiftPackageReference "swift-perception" */;
-			productName = PerceptionCore;
-		};
 		CF0A00000000000000000066 /* CoreStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E13DD3C42716499E009D4DAF /* XCRemoteSwiftPackageReference "CoreStore" */;
@@ -2157,11 +2094,6 @@
 			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
 			productName = Nuke;
 		};
-		CF0A0000000000000000006A /* NukeExtensions */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
-			productName = NukeExtensions;
-		};
 		CF0A0000000000000000006B /* NukeUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
@@ -2171,11 +2103,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E19E6E0828A0BEFF005C10C8 /* XCRemoteSwiftPackageReference "BlurHashKit" */;
 			productName = BlurHashKit;
-		};
-		CF0A0000000000000000006D /* Files */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E1575E3A293C6B15001665B1 /* XCRemoteSwiftPackageReference "Files" */;
-			productName = Files;
 		};
 		CF0A0000000000000000006E /* Pulse */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -2383,11 +2310,6 @@
 			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
 			productName = Nuke;
 		};
-		E13AF3B728A0C598009093AB /* NukeExtensions */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
-			productName = NukeExtensions;
-		};
 		E13AF3B928A0C598009093AB /* NukeUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
@@ -2397,11 +2319,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E19E6E0828A0BEFF005C10C8 /* XCRemoteSwiftPackageReference "BlurHashKit" */;
 			productName = BlurHashKit;
-		};
-		E13CCE4B2E6C08710070965F /* LNPopupUI-Static */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E13CCE482E6C077D0070965F /* XCRemoteSwiftPackageReference "LNPopupUI" */;
-			productName = "LNPopupUI-Static";
 		};
 		E13DD3C52716499E009D4DAF /* CoreStore */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -2447,16 +2364,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E16C08F5305A385900895062 /* XCRemoteSwiftPackageReference "CollectionHStack" */;
 			productName = CollectionHStack;
-		};
-		E1575E3B293C6B15001665B1 /* Files */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E1575E3A293C6B15001665B1 /* XCRemoteSwiftPackageReference "Files" */;
-			productName = Files;
-		};
-		E1575E57293E7685001665B1 /* Files */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E1575E3A293C6B15001665B1 /* XCRemoteSwiftPackageReference "Files" */;
-			productName = Files;
 		};
 		E15EFA832BA167350080E926 /* CollectionHStack */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -2544,7 +2451,7 @@
 		};
 		E19010180000000000000002 /* GoogleCastDynamic */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E19010180000000000000003 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */;
+			package = E19010180000000000000003 /* XCLocalSwiftPackageReference "Vendor/GoogleCast" */;
 			productName = GoogleCastDynamic;
 		};
 		E19011170000000000000003 /* AsyncAlgorithms */ = {
@@ -2556,16 +2463,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E19011170000000000000001 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */;
 			productName = AsyncAlgorithms;
-		};
-		E19011170000000000000005 /* PerceptionCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E19011170000000000000002 /* XCRemoteSwiftPackageReference "swift-perception" */;
-			productName = PerceptionCore;
-		};
-		E19011170000000000000006 /* PerceptionCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E19011170000000000000002 /* XCRemoteSwiftPackageReference "swift-perception" */;
-			productName = PerceptionCore;
 		};
 		E19138C92E7E7FA20061E464 /* StatefulMacros */ = {
 			isa = XCSwiftPackageProductDependency;
