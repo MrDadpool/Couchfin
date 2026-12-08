@@ -310,6 +310,7 @@
 				Views/VideoPlayer/Components/Toolbar/OverlayButtonStyle.swift,
 				"Views/VideoPlayer/Components/Toolbar/VideoPlayer+Toolbar.swift",
 				"Views/VideoPlayer/Container/VideoPlayer+Container.swift",
+				"Views/VideoPlayer/Container/VideoPlayer+ContainerViews.swift",
 				"Views/VideoPlayer/Container/VideoPlayer+LayoutView.swift",
 				"Views/VideoPlayer/Container/VideoPlayer+Supplements.swift",
 				"Views/VideoPlayer/Container/VideoPlayer+TabletopReflection.swift",
