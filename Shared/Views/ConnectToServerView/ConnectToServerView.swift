@@ -47,12 +47,18 @@ struct ConnectToServerView: View {
 
     @ContentBuilder
     private var connectSection: some View {
-        Section(L10n.connectToServer) {
+        Section {
             TextField(L10n.url, text: $url)
                 .disableAutocorrection(true)
                 .textInputAutocapitalization(.never)
                 .keyboardType(.URL)
                 .focused($isURLFocused)
+                .submitLabel(.go)
+                .onSubmit(connect)
+        } header: {
+            Text(L10n.connectToServer)
+        } footer: {
+            Text(L10n.serverAddressHelp)
         }
 
         if viewModel.state == .connecting {
@@ -73,11 +79,10 @@ struct ConnectToServerView: View {
             #if os(iOS)
             .controlSize(.large)
             #endif
-            .frame(maxHeight: 75)
+            .frame(minHeight: 50)
         } else {
             Button {
-                isURLFocused = false
-                viewModel.connect(url: url)
+                connect()
             } label: {
                 Text(L10n.connect)
                     .frame(maxWidth: .infinity)
@@ -94,16 +99,23 @@ struct ConnectToServerView: View {
             #if os(iOS)
             .controlSize(.large)
             #endif
-            .frame(maxHeight: 75)
-            .disabled(url.isEmpty)
+            .frame(minHeight: 50)
+            .disabled(url.nilIfBlank == nil)
         }
+    }
+
+    private func connect() {
+        guard viewModel.state != .connecting, let address = url.nilIfBlank else { return }
+
+        isURLFocused = false
+        viewModel.connect(url: address.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     // MARK: - Local Servers Section
 
     @ContentBuilder
     private var localServersSection: some View {
-        Section(L10n.localServers) {
+        Section {
             if viewModel.localServers.isEmpty {
                 Text(L10n.noLocalServersFound)
                     .font(.callout)
@@ -117,6 +129,10 @@ struct ConnectToServerView: View {
                     }
                 }
             }
+        } header: {
+            Text(L10n.localServers)
+        } footer: {
+            Text(L10n.localServerDiscoveryHelp)
         }
     }
 

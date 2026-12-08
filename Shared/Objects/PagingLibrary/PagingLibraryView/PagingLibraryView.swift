@@ -218,9 +218,13 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
                     }
 
                 case .error:
-                    viewModel.error.map(ErrorView.init)
+                    viewModel.error
+                        .map(ErrorView.init)
+                        .refreshable {
+                            viewModel.refresh()
+                        }
                         #if os(tvOS)
-                            .coordinatedFocus(.fallback)
+                        .coordinatedFocus(.fallback)
                         #endif
                 }
             }
@@ -259,6 +263,7 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
         .animation(.linear(duration: 0.2), value: viewModel.background.is(.searching))
         .animation(.linear(duration: 0.2), value: viewModel.elements)
         .animation(.linear(duration: 0.2), value: viewModel.searchElements)
+        .background(AppTheme.cinemaBackground)
         .navigationTitle(displayTitle ?? viewModel.library.parent.displayTitle)
         .errorAlert(viewModel.events)
         #if os(tvOS)

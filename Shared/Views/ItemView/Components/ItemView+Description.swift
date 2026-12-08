@@ -41,13 +41,13 @@ extension ItemView {
                                 router.route(to: .itemOverview(item: item))
                             } label: {
                                 SeeMoreText(itemOverview)
-                                    .font(.footnote)
+                                    .font(.callout)
                                     .lineLimit(3)
                             }
                             .buttonStyle(.plain)
                         } largeView: {
                             Text(itemOverview)
-                                .font(.footnote)
+                                .font(.callout)
                                 .lineLimit(3)
                         }
                     }

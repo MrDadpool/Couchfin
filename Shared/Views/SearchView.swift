@@ -25,6 +25,9 @@ struct SearchView: View {
     private var focusedFilter: FilterTrack.FocusTarget?
     #endif
 
+    @Router
+    private var router
+
     @State
     private var viewModel = SearchViewModel()
 
@@ -36,18 +39,25 @@ struct SearchView: View {
 
     @ContentBuilder
     private var suggestionsView: some View {
-        VStack(spacing: 20) {
-            ForEach(viewModel.suggestions) { item in
-                Button(item.displayTitle) {
-                    viewModel.query = item.displayTitle
+        if viewModel.suggestions.isEmpty {
+            ContentUnavailableView(
+                L10n.searchYourLibrary,
+                systemImage: "magnifyingglass",
+                description: Text(L10n.searchYourLibraryDescription)
+            )
+        } else {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(L10n.fromYourLibrary)
+                    .font(AppTheme.cinemaSectionTitle)
+                    .accessibilityAddTraits(.isHeader)
+                    .edgePadding(.horizontal)
+
+                PosterHStack(elements: viewModel.suggestions, displayType: .portrait, size: .medium) { item, namespace in
+                    item.libraryDidSelectElement(router: router, in: namespace)
                 }
-                #if os(tvOS)
-                .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                #endif
             }
+            .padding(.vertical, 24)
         }
-        .multilineTextAlignment(.center)
     }
 
     @ContentBuilder
@@ -79,7 +89,11 @@ struct SearchView: View {
                 Group {
                     if viewModel.canSearch {
                         if viewModel.isEmpty {
-                            Text(L10n.noResults)
+                            ContentUnavailableView(
+                                L10n.noResults,
+                                systemImage: "magnifyingglass",
+                                description: Text(L10n.searchNoResultsDescription)
+                            )
                         } else {
                             ContentGroupVStack(
                                 groups: viewModel.itemContentGroupViewModel.groups
@@ -94,7 +108,7 @@ struct SearchView: View {
             }
         }
         .ignoresSafeArea(edges: viewLayout.scrollContentEdges(extendsTop: false))
-        .defaultScrollAnchor(viewLayout.isLarge || viewModel.canSearch ? .top : .center, for: .alignment)
+        .defaultScrollAnchor(.top, for: .alignment)
         .scrollIndicators(.hidden)
     }
 
@@ -115,6 +129,7 @@ struct SearchView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.linear(duration: 0.2), value: viewModel.state)
         .ignoresSafeArea(.keyboard)
+        .background(AppTheme.cinemaBackground)
         .navigationTitle(L10n.search)
         .toolbarTitleDisplayMode(.inline)
         .onReceive(tabItemSelected) { event in

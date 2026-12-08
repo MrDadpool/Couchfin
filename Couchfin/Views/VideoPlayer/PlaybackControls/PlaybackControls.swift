@@ -15,6 +15,9 @@ extension VideoPlayer {
 
         typealias ViewState = VideoPlayer.ViewState
 
+        @Environment(\.accessibilityReduceMotion)
+        private var reduceMotion
+
         @AdaptiveLayout
         private var viewLayout
 
@@ -53,7 +56,7 @@ extension VideoPlayer {
                     .frame(height: 50)
                     .isVisible(viewState.visibleElements.contains(.toolbar))
                     .enabled(viewState.visibleElements.contains(.toolbar))
-                    .offset(y: viewState.isPresentingControls ? 0 : -20)
+                    .offset(y: reduceMotion || viewState.isPresentingControls ? 0 : -20)
             } buttons: {
                 PlaybackButtons()
                     .isVisible(viewState.visibleElements.contains(.playbackButtons))
@@ -87,13 +90,16 @@ extension VideoPlayer {
             .modifier(VideoPlayer.KeyCommandsModifier())
             .environmentObject(viewState.toastProxy)
             .animation(.linear(duration: 0.1), value: isScrubbing)
-            .animation(.bouncy(duration: 0.25), value: viewState.presentation)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: viewState.presentation)
             .disabled(mediaSession.state == .error)
         }
     }
 
     /// Couchfin: shows the player's toast, observing the proxy directly.
     private struct ToastSlot: View {
+
+        @Environment(\.accessibilityReduceMotion)
+        private var reduceMotion
 
         @ObservedObject
         var proxy: ToastProxy
@@ -104,7 +110,7 @@ extension VideoPlayer {
                 if proxy.isPresenting {
                     OverlayToastContent()
                         .environmentObject(proxy)
-                        .transition(.offset(y: -20).combined(with: .opacity))
+                        .transition(reduceMotion ? .opacity : .offset(y: -20).combined(with: .opacity))
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: proxy.isPresenting)

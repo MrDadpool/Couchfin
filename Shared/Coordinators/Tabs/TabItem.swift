@@ -105,7 +105,7 @@ extension TabItem {
     static var media: TabItem {
         TabItem(
             id: "media",
-            title: L10n.media,
+            title: L10n.libraries,
             systemImage: "rectangle.stack.fill"
         ) {
             PagingLibraryView(library: UserViewLibrary())

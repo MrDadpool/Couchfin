@@ -14,6 +14,9 @@ import SwiftUI
 
 struct UserSignInView: View {
 
+    @AppTheme
+    private var theme
+
     @AdaptiveLayout
     private var viewLayout
 
@@ -183,7 +186,7 @@ struct UserSignInView: View {
             #if os(iOS)
             .listRowSeparator(.hidden)
             #endif
-            .frame(maxHeight: 75)
+            .frame(minHeight: 50)
         } else {
             Button {
                 viewModel.signIn(
@@ -199,12 +202,12 @@ struct UserSignInView: View {
             .fontWeight(.semibold)
             .backport
             .buttonStyle(.glassProminent.shadow(false))
-            .tint(.jellyfinPurple)
+            .tint(theme.accentColor)
             #if os(iOS)
             .controlSize(.large)
             .listRowSeparator(.hidden)
             #endif
-            .frame(maxHeight: 75)
+            .frame(minHeight: 50)
             .disabled(username.isEmpty)
         }
 
@@ -227,7 +230,7 @@ struct UserSignInView: View {
                 .fontWeight(.semibold)
                 .backport
                 .buttonStyle(.glassProminent.shadow(false))
-                .tint(.jellyfinPurple)
+                .tint(theme.accentColor)
                 #if os(iOS)
                 .controlSize(.large)
                 #endif

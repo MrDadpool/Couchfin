@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you (at home): pair Apple TV with Xcode and build Couchfin tvOS once so the tvOS profile is created
-Next action: Build Mac M0 skeleton: Mac target, 2 platform shims, macOS NavigationInjectionView branch, test target (PLAN.md §3b T1, T2, T6)
+Waiting on: you: run signed sandboxed Mac build (LAN discovery); test Split View on real iPhone Duo; pair Apple TV with Xcode at home
+Next action: Run Couchfin macOS from Xcode, add a video folder, play an episode; confirm controls show on mouse move, then commit Mac local files
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.

@@ -44,7 +44,7 @@ struct ErrorView<ErrorType: Error>: View {
 
     @ContentBuilder
     var body: some View {
-        VStack {
+        VStack(spacing: 16) {
             Image(systemName: systemImage)
                 .font(.system(size: viewLayout.value(standard: 72, large: 144), weight: .regular))
                 .foregroundStyle(Color.red)
@@ -54,7 +54,6 @@ struct ErrorView<ErrorType: Error>: View {
                 .font(.headline)
                 .fontWeight(.semibold)
                 .foregroundStyle(.primary)
-                .lineLimit(2)
                 .multilineTextAlignment(.center)
 
             if canSignIn || refresh != nil {
@@ -84,9 +83,8 @@ struct ErrorView<ErrorType: Error>: View {
             if let localizedError = error as? LocalizedError,
                let recoverySuggestion = localizedError.recoverySuggestion {
                 Text(recoverySuggestion)
-                    .font(.caption)
+                    .font(.callout)
                     .foregroundStyle(.secondary)
-                    .lineLimit(3)
                     .multilineTextAlignment(.center)
             }
         }

@@ -20,7 +20,7 @@ struct UserViewLibrary: PagingLibrary {
 
     let hasNextPage: Bool = false
     let parent: TitledLibraryParent = .init(
-        displayTitle: L10n.media,
+        displayTitle: L10n.libraries,
         id: "user-views"
     )
 

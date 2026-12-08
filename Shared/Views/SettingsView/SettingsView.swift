@@ -21,9 +21,6 @@ struct SettingsView: View {
     @Default
     private var accentColor: Color
 
-    @AppTheme
-    private var theme
-
     @InjectedObject(\.userSessionManager)
     private var userSessionManager: UserSessionManager
 
@@ -50,6 +47,14 @@ struct SettingsView: View {
     var body: some View {
         Form(image: .couchfinLogo) {
             serverSection
+            Section(L10n.playback) {
+                ChevronButton(L10n.videoPlayer) {
+                    router.route(to: .videoPlayerSettings)
+                }
+                ChevronButton(L10n.playbackQuality.localizedCapitalized) {
+                    router.route(to: .playbackQualitySettings)
+                }
+            }
             customizeSection
             diagnosticsSection
         }
@@ -108,25 +113,7 @@ struct SettingsView: View {
                 }
             } label: {
                 Text(L10n.switchUser)
-                    .frame(maxWidth: .infinity)
-                    // Otherwise non-Liquid Glass only uses text height
-                    .if(!UIDevice.supportsLiquidGlass) { button in
-                        button
-                            .frame(maxHeight: .infinity)
-                    }
             }
-            .listRowInsets(.zero)
-            .listRowBackground(Color.clear)
-            #if os(iOS)
-            .listRowSeparator(.hidden)
-            #endif
-            .fontWeight(.semibold)
-            .backport
-            .buttonStyle(.glassProminent.shadow(false))
-            .tint(theme.accentColor)
-            #if os(iOS)
-            .controlSize(.large)
-            #endif
         }
     }
 
