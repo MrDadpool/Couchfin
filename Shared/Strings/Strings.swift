@@ -44,6 +44,8 @@ internal enum L10n {
   internal static let addAccessTag = L10n.tr("Localizable", "addAccessTag", fallback: "Add access tag")
   /// Add files - Couchfin button that opens the Files picker
   internal static let addFiles = L10n.tr("Localizable", "addFiles", fallback: "Add files")
+  /// Add folder - Couchfin Mac button that adds a folder of videos
+  internal static let addFolder = L10n.tr("Localizable", "addFolder", fallback: "Add folder")
   /// Additional parts
   internal static let additionalParts = L10n.tr("Localizable", "additionalParts", fallback: "Additional parts")
   /// Additional security access for users signed in to this device. This does not change any Jellyfin server user settings.
@@ -714,6 +716,8 @@ internal enum L10n {
   internal static let enterCustomMaxSessions = L10n.tr("Localizable", "enterCustomMaxSessions", fallback: "Enter custom max sessions")
   /// Enter the episode number.
   internal static let enterEpisodeNumber = L10n.tr("Localizable", "enterEpisodeNumber", fallback: "Enter the episode number.")
+  /// Enter full screen - Couchfin Mac player button
+  internal static let enterFullScreen = L10n.tr("Localizable", "enterFullScreen", fallback: "Enter full screen")
   /// Enter pin for %@
   internal static func enterPinForUser(_ p1: Any) -> String {
     return L10n.tr("Localizable", "enterPinForUser", String(describing: p1), fallback: "Enter pin for %@")
@@ -754,6 +758,8 @@ internal enum L10n {
   internal static let existingItems = L10n.tr("Localizable", "existingItems", fallback: "Existing items")
   /// This item exists on your Jellyfin Server.
   internal static let existsOnServer = L10n.tr("Localizable", "existsOnServer", fallback: "This item exists on your Jellyfin Server.")
+  /// Exit full screen - Couchfin Mac player button
+  internal static let exitFullScreen = L10n.tr("Localizable", "exitFullScreen", fallback: "Exit full screen")
   /// Experimental
   internal static let experimental = L10n.tr("Localizable", "experimental", fallback: "Experimental")
   /// External
@@ -810,6 +816,8 @@ internal enum L10n {
   internal static let framerate = L10n.tr("Localizable", "framerate", fallback: "Framerate")
   /// From beginning
   internal static let fromBeginning = L10n.tr("Localizable", "fromBeginning", fallback: "From beginning")
+  /// From your library
+  internal static let fromYourLibrary = L10n.tr("Localizable", "fromYourLibrary", fallback: "From your library")
   /// Full side-by-side
   internal static let fullSideBySide = L10n.tr("Localizable", "fullSideBySide", fallback: "Full side-by-side")
   /// Full top and bottom
@@ -1030,6 +1038,8 @@ internal enum L10n {
   internal static let liveTVChannel = L10n.tr("Localizable", "liveTVChannel", fallback: "Live TV channel")
   /// Live TV channels
   internal static let liveTVChannels = L10n.tr("Localizable", "liveTVChannels", fallback: "Live TV channels")
+  /// The live TV guide is not available on Mac yet. - Couchfin Mac placeholder for the live TV guide
+  internal static let liveTVGuideUnavailableMac = L10n.tr("Localizable", "liveTVGuideUnavailableMac", fallback: "The live TV guide is not available on Mac yet.")
   /// Live TV program
   internal static let liveTVProgram = L10n.tr("Localizable", "liveTVProgram", fallback: "Live TV program")
   /// Live TV programs
@@ -1046,6 +1056,8 @@ internal enum L10n {
   internal static func localFileOpenError(_ p1: Any) -> String {
     return L10n.tr("Localizable", "localFileOpenError", String(describing: p1), fallback: "%@ could not be opened. It may have been moved or deleted. Remove it and add it again.")
   }
+  /// Servers on the same Wi-Fi network appear here. You can also enter an address above.
+  internal static let localServerDiscoveryHelp = L10n.tr("Localizable", "localServerDiscoveryHelp", fallback: "Servers on the same Wi-Fi network appear here. You can also enter an address above.")
   /// Local servers
   internal static let localServers = L10n.tr("Localizable", "localServers", fallback: "Local servers")
   /// %@ left - Couchfin remaining time, for example 12 min left
@@ -1068,6 +1080,8 @@ internal enum L10n {
   internal static let logs = L10n.tr("Localizable", "logs", fallback: "Logs")
   /// Access the Jellyfin server logs for troubleshooting and monitoring purposes.
   internal static let logsDescription = L10n.tr("Localizable", "logsDescription", fallback: "Access the Jellyfin server logs for troubleshooting and monitoring purposes.")
+  /// The log viewer is not available on Mac yet. - Couchfin Mac placeholder for the log viewer
+  internal static let logViewerUnavailableMac = L10n.tr("Localizable", "logViewerUnavailableMac", fallback: "The log viewer is not available on Mac yet.")
   /// Long press
   internal static let longPress = L10n.tr("Localizable", "longPress", fallback: "Long press")
   /// Lyricist
@@ -1270,8 +1284,10 @@ internal enum L10n {
   internal static let onNow = L10n.tr("Localizable", "onNow", fallback: "On Now")
   /// On This Device - Couchfin tab for videos stored on this device
   internal static let onThisDevice = L10n.tr("Localizable", "onThisDevice", fallback: "On This Device")
-  /// Add videos from Files or iCloud Drive, share them to Couchfin, or copy them into On My iPhone › Couchfin (Finder on a Mac works too). - Couchfin empty state description
-  internal static let onThisDeviceEmptyDescription = L10n.tr("Localizable", "onThisDeviceEmptyDescription", fallback: "Add videos from Files or iCloud Drive, share them to Couchfin, or copy them into On My iPhone › Couchfin (Finder on a Mac works too).")
+  /// Add videos from Files or iCloud Drive to watch them here. - Couchfin empty state description
+  internal static let onThisDeviceEmptyDescription = L10n.tr("Localizable", "onThisDeviceEmptyDescription", fallback: "Add videos from Files or iCloud Drive to watch them here.")
+  /// Add a folder of videos, or drag videos here, to watch them on this Mac. - Couchfin Mac empty On This Device screen
+  internal static let onThisDeviceEmptyDescriptionMac = L10n.tr("Localizable", "onThisDeviceEmptyDescriptionMac", fallback: "Add a folder of videos, or drag videos here, to watch them on this Mac.")
   /// Opacity
   internal static let opacity = L10n.tr("Localizable", "opacity", fallback: "Opacity")
   /// Open in Safari
@@ -1606,6 +1622,8 @@ internal enum L10n {
   internal static let remove = L10n.tr("Localizable", "remove", fallback: "Remove")
   /// Remove all
   internal static let removeAll = L10n.tr("Localizable", "removeAll", fallback: "Remove all")
+  /// Remove folder - Couchfin Mac: stop listing an added folder; nothing is deleted
+  internal static let removeFolder = L10n.tr("Localizable", "removeFolder", fallback: "Remove folder")
   /// Remove from favorites
   internal static let removeFromFavorites = L10n.tr("Localizable", "removeFromFavorites", fallback: "Remove from favorites")
   /// The video stays in Files. Only its watched state and resume point are removed from Couchfin. - Couchfin remove confirmation
@@ -1736,6 +1754,12 @@ internal enum L10n {
   internal static let search = L10n.tr("Localizable", "search", fallback: "Search")
   /// Search for missing metadata
   internal static let searchForMissingMetadata = L10n.tr("Localizable", "searchForMissingMetadata", fallback: "Search for missing metadata")
+  /// Try a different title or adjust your filters.
+  internal static let searchNoResultsDescription = L10n.tr("Localizable", "searchNoResultsDescription", fallback: "Try a different title or adjust your filters.")
+  /// Find your next watch
+  internal static let searchYourLibrary = L10n.tr("Localizable", "searchYourLibrary", fallback: "Find your next watch")
+  /// Search for movies, shows, people, and more.
+  internal static let searchYourLibraryDescription = L10n.tr("Localizable", "searchYourLibraryDescription", fallback: "Search for movies, shows, people, and more.")
   /// Season
   internal static let season = L10n.tr("Localizable", "season", fallback: "Season")
   /// S%1$@:E%2$@
@@ -1776,6 +1800,8 @@ internal enum L10n {
   internal static let seriesSettings = L10n.tr("Localizable", "seriesSettings", fallback: "Series Settings")
   /// Server
   internal static let server = L10n.tr("Localizable", "server", fallback: "Server")
+  /// Enter your Jellyfin server address, such as https://media.example.com or http://192.168.1.10:8096.
+  internal static let serverAddressHelp = L10n.tr("Localizable", "serverAddressHelp", fallback: "Enter your Jellyfin server address, such as https://media.example.com or http://192.168.1.10:8096.")
   /// Server logs
   internal static let serverLogs = L10n.tr("Localizable", "serverLogs", fallback: "Server logs")
   /// Servers
@@ -1796,6 +1822,8 @@ internal enum L10n {
   internal static let short = L10n.tr("Localizable", "short", fallback: "Short")
   /// Show favorited
   internal static let showFavorited = L10n.tr("Localizable", "showFavorited", fallback: "Show favorited")
+  /// Show in Finder - Couchfin Mac: reveal a video or folder in Finder
+  internal static let showInFinder = L10n.tr("Localizable", "showInFinder", fallback: "Show in Finder")
   /// Show missing episodes
   internal static let showMissingEpisodes = L10n.tr("Localizable", "showMissingEpisodes", fallback: "Show missing episodes")
   /// Show missing seasons
@@ -1842,12 +1870,16 @@ internal enum L10n {
   internal static let size = L10n.tr("Localizable", "size", fallback: "Size")
   /// Skip
   internal static let skip = L10n.tr("Localizable", "skip", fallback: "Skip")
+  /// Back 10 seconds - Couchfin Mac player button
+  internal static let skipBackward10 = L10n.tr("Localizable", "skipBackward10", fallback: "Back 10 seconds")
   /// Skip delay
   internal static let skipDelay = L10n.tr("Localizable", "skipDelay", fallback: "Skip delay")
   /// Time to wait before skipping automatically.
   internal static let skipDelayDescription = L10n.tr("Localizable", "skipDelayDescription", fallback: "Time to wait before skipping automatically.")
   /// Skip duplicates
   internal static let skipDuplicates = L10n.tr("Localizable", "skipDuplicates", fallback: "Skip duplicates")
+  /// Forward 10 seconds - Couchfin Mac player button
+  internal static let skipForward10 = L10n.tr("Localizable", "skipForward10", fallback: "Forward 10 seconds")
   /// Skipped %1$@
   internal static func skippedSegment(_ p1: Any) -> String {
     return L10n.tr("Localizable", "skippedSegment", String(describing: p1), fallback: "Skipped %1$@")

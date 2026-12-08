@@ -196,10 +196,14 @@ struct HourMinutePicker: View {
         LabeledContent(title) {
             HStack {
                 Picker(title, selection: hours) {
-                    ForEach(0 ..< maximumHours, id: \.self) { Text("\($0) h").tag($0) }
+                    ForEach(0 ..< maximumHours, id: \.self) {
+                        Text(Duration.seconds($0 * 3600), format: .units(allowed: [.hours], width: .abbreviated)).tag($0)
+                    }
                 }
                 Picker(title, selection: minutes) {
-                    ForEach(0 ..< 60, id: \.self) { Text("\($0) min").tag($0) }
+                    ForEach(0 ..< 60, id: \.self) {
+                        Text(Duration.seconds($0 * 60), format: .units(allowed: [.minutes], width: .abbreviated)).tag($0)
+                    }
                 }
             }
             .labelsHidden()
@@ -246,9 +250,9 @@ struct EPGView: View {
     @ContentBuilder
     var body: some View {
         ContentUnavailableView(
-            "Live TV Guide",
+            L10n.guide,
             systemImage: "tv",
-            description: Text("The live TV guide is not available on Mac yet.")
+            description: Text(L10n.liveTVGuideUnavailableMac)
         )
     }
 }
@@ -260,9 +264,9 @@ struct ConsoleView: View {
     @ContentBuilder
     var body: some View {
         ContentUnavailableView(
-            "Logs",
+            L10n.logs,
             systemImage: "doc.text.magnifyingglass",
-            description: Text("The log viewer is not available on Mac yet.")
+            description: Text(L10n.logViewerUnavailableMac)
         )
     }
 }

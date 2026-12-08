@@ -21,6 +21,8 @@ struct LocalMediaFile: Codable, Hashable, Identifiable {
         case documents(relativePath: String)
         /// Anywhere else (Files app, iCloud Drive). Kept as a bookmark so moves and renames still resolve.
         case bookmark(Data)
+        /// Inside a folder the person added (Mac), as a path relative to it. Found by rescanning the folder.
+        case folder(sourceID: String, relativePath: String)
     }
 
     let id: String
@@ -33,6 +35,15 @@ struct LocalMediaFile: Codable, Hashable, Identifiable {
     var itemID: String {
         CouchfinLocalItem.idPrefix + id
     }
+}
+
+/// A folder the person added (Mac: Movies, an external drive). Rescanned so new videos appear on their own.
+struct LocalFolderSource: Codable, Hashable, Identifiable {
+
+    let id: String
+    var name: String
+    var bookmark: Data
+    var lastKnownPath: String
 }
 
 /// Watched state and resume point for one local file. Shared by everyone on this device.
@@ -70,7 +81,7 @@ final class LocalMediaLibrary {
 
     static let shared = LocalMediaLibrary()
 
-    static let videoExtensions: Set<String> = [
+    nonisolated static let videoExtensions: Set<String> = [
         "mkv",
         "mka",
         "mk3d",
@@ -100,6 +111,7 @@ final class LocalMediaLibrary {
     }
 
     private(set) var files: [LocalMediaFile] = []
+    private(set) var folderSources: [LocalFolderSource] = []
     private(set) var progress: [String: LocalPlaybackProgress] = [:]
 
     /// Set when a file arrives via "Open in Couchfin". The On This Device screen plays it and clears it.
@@ -107,6 +119,9 @@ final class LocalMediaLibrary {
 
     @ObservationIgnored
     private var accessedURLs: [String: URL] = [:]
+    /// Added folders stay open while the app runs; their videos are reached through them.
+    @ObservationIgnored
+    private var accessedFolders: [String: URL] = [:]
     @ObservationIgnored
     private let logger = Logger.couchfin()
 
@@ -114,11 +129,23 @@ final class LocalMediaLibrary {
 
         var files: [LocalMediaFile]
         var progress: [String: LocalPlaybackProgress]
+        var folderSources: [LocalFolderSource]?
     }
 
     private init() {
         load()
+        refresh()
+    }
+
+    /// Rescans Couchfin's own folder and every added folder.
+    func refresh() {
         scanDocuments()
+
+        guard folderSources.isNotEmpty else { return }
+
+        Task {
+            await scanFolderSources()
+        }
     }
 
     // MARK: - Sorted views
@@ -144,8 +171,20 @@ final class LocalMediaLibrary {
     func add(urls: [URL]) -> [String] {
         var ids: [String] = []
 
-        for url in urls where Self.videoExtensions.contains(url.pathExtension.lowercased()) {
+        for url in urls {
+            if Self.isDirectory(url) {
+                addFolder(url)
+                continue
+            }
+
+            guard Self.videoExtensions.contains(url.pathExtension.lowercased()) else { continue }
+
             let path = url.standardizedFileURL.path
+
+            if let existing = files.first(where: { $0.isInAddedFolder && Self.samePath($0.lastKnownPath, path) }) {
+                ids.append(existing.id)
+                continue
+            }
 
             if let relative = documentsRelativePath(for: url) {
                 scanDocuments()
@@ -168,7 +207,7 @@ final class LocalMediaLibrary {
             }
 
             do {
-                let bookmark = try url.bookmarkData()
+                let bookmark = try Self.bookmark(for: url)
                 let file = LocalMediaFile(
                     id: UUID().uuidString,
                     displayName: url.deletingPathExtension().lastPathComponent,
@@ -242,6 +281,11 @@ final class LocalMediaLibrary {
         save()
     }
 
+    /// Videos inside an added folder are listed by the folder; remove the folder instead.
+    func canRemove(_ file: LocalMediaFile) -> Bool {
+        !file.isInAddedFolder
+    }
+
     func isStoredInApp(_ file: LocalMediaFile) -> Bool {
         if case .documents = file.location {
             return true
@@ -266,15 +310,22 @@ final class LocalMediaLibrary {
 
             return url
 
+        case let .folder(sourceID, relative):
+            let folder = try beginFolderAccess(sourceID: sourceID)
+            let url = folder.appendingPathComponent(relative)
+            guard FileManager.default.fileExists(atPath: url.path) else { throw CocoaError(.fileNoSuchFile) }
+
+            return url
+
         case let .bookmark(data):
             var isStale = false
-            let url = try URL(resolvingBookmarkData: data, bookmarkDataIsStale: &isStale)
+            let url = try Self.resolve(bookmark: data, isStale: &isStale)
             guard url.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
 
             accessedURLs[file.id] = url
 
             if let index = files.firstIndex(where: { $0.id == file.id }) {
-                if isStale, let refreshed = try? url.bookmarkData() {
+                if isStale, let refreshed = try? Self.bookmark(for: url) {
                     files[index].location = .bookmark(refreshed)
                 }
                 files[index].lastKnownPath = url.standardizedFileURL.path
@@ -391,6 +442,10 @@ final class LocalMediaLibrary {
         return String(path.dropFirst(documents.count + 1))
     }
 
+    private static func isDirectory(_ url: URL) -> Bool {
+        (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+    }
+
     private static func fileSize(of url: URL) -> Int64? {
         (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
     }
@@ -403,6 +458,7 @@ final class LocalMediaLibrary {
 
         files = snapshot.files
         progress = snapshot.progress
+        folderSources = snapshot.folderSources ?? []
     }
 
     private func save() {
@@ -410,10 +466,217 @@ final class LocalMediaLibrary {
 
         do {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let data = try JSONEncoder().encode(Snapshot(files: files, progress: progress))
+            let data = try JSONEncoder().encode(Snapshot(files: files, progress: progress, folderSources: folderSources))
             try data.write(to: url, options: .atomic)
         } catch {
             logger.error("Unable to save local library: \(error.localizedDescription)")
         }
+    }
+}
+
+// MARK: - Bookmarks
+
+extension LocalMediaLibrary {
+
+    /// A Mac app is sandboxed: only a security-scoped bookmark reopens a file or folder after relaunch.
+    nonisolated static func bookmark(for url: URL) throws -> Data {
+        #if os(macOS)
+        try url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess])
+        #else
+        try url.bookmarkData()
+        #endif
+    }
+
+    nonisolated static func resolve(bookmark: Data, isStale: inout Bool) throws -> URL {
+        #if os(macOS)
+        try URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, bookmarkDataIsStale: &isStale)
+        #else
+        try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale)
+        #endif
+    }
+}
+
+// MARK: - Added folders
+
+extension LocalMediaFile {
+
+    var isInAddedFolder: Bool {
+        if case .folder = location {
+            return true
+        }
+        return false
+    }
+}
+
+extension LocalMediaLibrary {
+
+    func folderSource(id: String) -> LocalFolderSource? {
+        folderSources.first { $0.id == id }
+    }
+
+    /// Adds a folder and lists every video inside it, including subfolders.
+    func addFolder(_ url: URL) {
+        let path = url.standardizedFileURL.path
+
+        guard !folderSources.contains(where: { $0.lastKnownPath == path }) else {
+            refresh()
+            return
+        }
+
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if didAccess {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        do {
+            let source = try LocalFolderSource(
+                id: UUID().uuidString,
+                name: url.lastPathComponent,
+                bookmark: Self.bookmark(for: url),
+                lastKnownPath: path
+            )
+            folderSources.append(source)
+            save()
+
+            Task {
+                await scanFolderSources()
+            }
+        } catch {
+            logger.error("Unable to bookmark local folder: \(error.localizedDescription)")
+        }
+    }
+
+    /// Stops listing a folder. Nothing is deleted from disk.
+    func removeFolderSource(id: String) {
+        accessedFolders.removeValue(forKey: id)?.stopAccessingSecurityScopedResource()
+
+        let removedIDs = Set(files.filter { $0.folderSourceID == id }.map(\.id))
+        files.removeAll { removedIDs.contains($0.id) }
+        for fileID in removedIDs {
+            progress[fileID] = nil
+        }
+        folderSources.removeAll { $0.id == id }
+        save()
+    }
+
+    /// The URL of an added folder, with access kept open while the app runs.
+    func beginFolderAccess(sourceID: String) throws -> URL {
+        if let url = accessedFolders[sourceID] {
+            return url
+        }
+
+        guard let index = folderSources.firstIndex(where: { $0.id == sourceID }) else { throw CocoaError(.fileNoSuchFile) }
+
+        var isStale = false
+        let url = try Self.resolve(bookmark: folderSources[index].bookmark, isStale: &isStale)
+        guard url.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
+
+        accessedFolders[sourceID] = url
+
+        if isStale, let refreshed = try? Self.bookmark(for: url) {
+            folderSources[index].bookmark = refreshed
+        }
+        folderSources[index].lastKnownPath = url.standardizedFileURL.path
+        save()
+
+        return url
+    }
+
+    /// Lists the videos in every added folder off the main thread, then updates the library.
+    /// A folder that cannot be reached (drive unplugged) keeps its last list.
+    func scanFolderSources() async {
+        for source in folderSources {
+            guard let folder = try? beginFolderAccess(sourceID: source.id) else { continue }
+
+            let found = await Task.detached(priority: .utility) {
+                Self.videos(in: folder)
+            }.value
+
+            // The folder may have been removed while scanning.
+            guard folderSources.contains(where: { $0.id == source.id }) else { continue }
+
+            let foundPaths = Set(found.map(\.relativePath))
+            let known = Set(files.compactMap { file -> String? in
+                guard case let .folder(sourceID, relative) = file.location, sourceID == source.id else { return nil }
+
+                return relative
+            })
+
+            for video in found where !known.contains(video.relativePath) {
+                files.append(LocalMediaFile(
+                    id: "src-\(source.id)-\(video.relativePath)",
+                    displayName: ((video.relativePath as NSString).lastPathComponent as NSString).deletingPathExtension,
+                    location: .folder(sourceID: source.id, relativePath: video.relativePath),
+                    lastKnownPath: folder.appendingPathComponent(video.relativePath).standardizedFileURL.path,
+                    fileSize: video.size,
+                    addedDate: .now
+                ))
+            }
+
+            files.removeAll { file in
+                guard case let .folder(sourceID, relative) = file.location, sourceID == source.id else { return false }
+
+                return !foundPaths.contains(relative)
+            }
+        }
+
+        mergeFilesIntoAddedFolders()
+        save()
+    }
+
+    /// A video added on its own that is also inside an added folder is listed once, by the folder,
+    /// keeping its watched state and resume point.
+    private func mergeFilesIntoAddedFolders() {
+        let members = files.filter(\.isInAddedFolder)
+
+        for single in files where !single.isInAddedFolder && !isStoredInApp(single) {
+            guard let member = members.first(where: { Self.samePath(single.lastKnownPath, $0.lastKnownPath ?? "") }) else { continue }
+
+            if progress[member.id] == nil {
+                progress[member.id] = progress[single.id]
+            }
+            progress[single.id] = nil
+            endAccess(fileID: single.id)
+            files.removeAll { $0.id == single.id }
+        }
+    }
+
+    private nonisolated static func samePath(_ lhs: String?, _ rhs: String) -> Bool {
+        guard let lhs else { return false }
+
+        return URL(fileURLWithPath: lhs).resolvingSymlinksInPath().path == URL(fileURLWithPath: rhs).resolvingSymlinksInPath().path
+    }
+
+    private nonisolated static func videos(in folder: URL) -> [(relativePath: String, size: Int64?)] {
+        guard let enumerator = FileManager.default.enumerator(
+            at: folder,
+            includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey],
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
+        ) else { return [] }
+
+        let base = folder.standardizedFileURL.resolvingSymlinksInPath().path
+        var videos: [(relativePath: String, size: Int64?)] = []
+
+        for case let url as URL in enumerator where videoExtensions.contains(url.pathExtension.lowercased()) {
+            let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+            guard path.hasPrefix(base + "/") else { continue }
+
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
+            videos.append((String(path.dropFirst(base.count + 1)), size))
+        }
+
+        return videos
+    }
+}
+
+extension LocalMediaFile {
+
+    var folderSourceID: String? {
+        if case let .folder(sourceID, _) = location {
+            return sourceID
+        }
+        return nil
     }
 }

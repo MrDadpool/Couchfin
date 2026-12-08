@@ -29,6 +29,11 @@ struct NavigationInjectionView: View {
     @State
     private var isPresentationInteractive: Bool = true
 
+    #if os(macOS)
+    @Environment(\.openWindow)
+    private var openWindow
+    #endif
+
     private let content: AnyView
 
     init(
@@ -91,8 +96,8 @@ struct NavigationInjectionView: View {
             .transformEnvironment(\.frameForParentView) { $0[.tabView] = nil }
         }
         #elseif os(macOS)
-        // Couchfin macOS (PLAN.md §3b T1): sheets are sheets. Full-screen routes (the player) open
-        // as a large sheet until the player window lands in M2 (`openWindow`).
+        // Couchfin macOS (PLAN.md §3b T1): sheets are sheets. The player opens in its own window
+        // (`MacPlayerWindow`); other full-screen routes open as a large sheet.
         .sheet(
             item: $coordinator.presentedSheet
         ) {
@@ -105,8 +110,17 @@ struct NavigationInjectionView: View {
             }
             .frame(minWidth: 520, minHeight: 480)
         }
+        .onChange(of: coordinator.presentedFullScreen?.id, initial: true) {
+            guard coordinator.presentedFullScreen?.route.id == MacPlayerWindow.routeID else { return }
+
+            coordinator.presentedFullScreen = nil
+            openWindow(id: MacPlayerWindow.windowID)
+        }
         .sheet(
-            item: $coordinator.presentedFullScreen
+            item: Binding(
+                get: { coordinator.presentedFullScreen?.route.id == MacPlayerWindow.routeID ? nil : coordinator.presentedFullScreen },
+                set: { coordinator.presentedFullScreen = $0 }
+            )
         ) { presentedRoute in
             NavigationInjectionView(coordinator: presentedRoute.coordinator) {
                 presentedRoute.route

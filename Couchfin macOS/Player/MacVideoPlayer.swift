@@ -12,59 +12,217 @@ import Defaults
 import FactoryKit
 import SwiftUI
 
-// Couchfin macOS player, M0 skeleton (PLAN.md §3b). The shared player root and container are
-// UIKit (excluded on Mac). This shows the video and supports play/pause; controls, keyboard,
-// menu commands, full screen and the player window arrive in M2.
+// Couchfin macOS player (PLAN.md §3b). The shared player root and container are UIKit (excluded on
+// Mac), so the Mac has its own: video, a control bar that hides while playing, keyboard shortcuts
+// and full screen. It lives in its own window (`MacPlayerWindow`).
 
 struct VideoPlayer: View {
 
     @Injected(\.mediaPlayerManager)
     private var mediaPlayerManager
 
-    @Router
-    private var router
+    @Environment(\.dismissWindow)
+    private var dismissWindow
 
     @State
     private var viewState: ViewState = .init()
+    @State
+    private var areControlsVisible = true
+    @State
+    private var hideControlsTask: Task<Void, Never>?
+    @State
+    private var window: NSWindow?
+    @State
+    private var isFullScreen = false
 
     let mediaSession: MediaSession
 
+    private var isPlaying: Bool {
+        mediaSession.playbackRequestStatus == .playing
+    }
+
     @ContentBuilder
     var body: some View {
-        GeometryReader { proxy in
-            let videoSize = (mediaSession.player as? any VideoMediaPlayer)?.videoState.videoSize ?? .zero
-            let layout = VideoLayout(videoSize: videoSize, viewportSize: proxy.size, behavior: .fit)
+        ZStack {
+            GeometryReader { proxy in
+                let videoSize = (mediaSession.player as? any VideoMediaPlayer)?.videoState.videoSize ?? .zero
+                let layout = VideoLayout(videoSize: videoSize, viewportSize: proxy.size, behavior: .fit)
 
-            ZStack {
-                Color.black
+                ZStack {
+                    Color.black
 
-                if let player = mediaSession.player as? any VideoMediaPlayer {
-                    player.videoPlayerBody(layout: layout)
-                        .eraseToAnyView()
-                        .accessibilityHidden(true)
+                    if let player = mediaSession.player as? any VideoMediaPlayer {
+                        player.videoPlayerBody(layout: layout)
+                            .eraseToAnyView()
+                            .accessibilityHidden(true)
+                    }
                 }
             }
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) {
+                toggleFullScreen()
+            }
+            .onTapGesture {
+                mediaSession.togglePlayPause()
+            }
+
+            if mediaSession.activity != nil {
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(.white)
+                    .allowsHitTesting(false)
+            }
+
+            MacPlayerControls(
+                isFullScreen: isFullScreen,
+                toggleFullScreen: toggleFullScreen,
+                close: close
+            )
+            .opacity(areControlsVisible ? 1 : 0)
+            .allowsHitTesting(areControlsVisible)
+            .animation(.easeInOut(duration: 0.2), value: areControlsVisible)
         }
         .ignoresSafeArea()
+        .background(WindowReader(window: $window))
         .environment(viewState)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            mediaSession.togglePlayPause()
+        .environment(mediaSession)
+        .navigationTitle(mediaSession.item.displayTitle)
+        .onContinuousHover { phase in
+            if case .active = phase {
+                showControls()
+            }
         }
         .focusable()
         .focusEffectDisabled()
         .onKeyPress(.space) {
             mediaSession.togglePlayPause()
+            showControls()
+            return .handled
+        }
+        .onKeyPress(.leftArrow) {
+            mediaSession.seek(by: .seconds(-10))
+            showControls()
+            return .handled
+        }
+        .onKeyPress(.rightArrow) {
+            mediaSession.seek(by: .seconds(10))
+            showControls()
+            return .handled
+        }
+        .onKeyPress("f") {
+            toggleFullScreen()
             return .handled
         }
         .onKeyPress(.escape) {
-            mediaPlayerManager.stop()
-            router.dismiss()
+            if isFullScreen {
+                toggleFullScreen()
+            } else {
+                close()
+            }
             return .handled
+        }
+        .onChange(of: isPlaying, initial: true) {
+            showControls()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { notification in
+            if notification.object as? NSWindow === window {
+                isFullScreen = true
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { notification in
+            if notification.object as? NSWindow === window {
+                isFullScreen = false
+            }
         }
         .onAppear {
             if mediaSession.player == nil, mediaSession.state != .stopped {
                 mediaSession.attach(player: Defaults[.VideoPlayer.mediaPlayerType].makePlayer())
+            }
+        }
+    }
+
+    /// Shows the controls; while playing they hide again after 3 seconds without mouse movement.
+    private func showControls() {
+        areControlsVisible = true
+        hideControlsTask?.cancel()
+
+        guard isPlaying else { return }
+
+        hideControlsTask = Task {
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled, isPlaying else { return }
+
+            areControlsVisible = false
+            NSCursor.setHiddenUntilMouseMoves(true)
+        }
+    }
+
+    private func toggleFullScreen() {
+        window?.toggleFullScreen(nil)
+    }
+
+    private func close() {
+        mediaPlayerManager.stop()
+        dismissWindow(id: MacPlayerWindow.windowID)
+    }
+}
+
+/// The player window. Shows whatever is playing; closing it stops playback.
+struct MacPlayerWindow: View {
+
+    static let windowID = "player"
+    /// `NavigationRoute.videoPlayer(session:)`, which opens this window on Mac instead of a full-screen cover.
+    static let routeID = "videoPlayer"
+
+    @Injected(\.mediaPlayerManager)
+    private var mediaPlayerManager
+
+    @Environment(\.dismissWindow)
+    private var dismissWindow
+
+    @ContentBuilder
+    var body: some View {
+        ZStack {
+            Color.black
+
+            if let session = mediaPlayerManager.currentSession {
+                VideoPlayer(mediaSession: session)
+                    .id(session.id)
+            }
+        }
+        .frame(minWidth: 480, minHeight: 270)
+        .preferredColorScheme(.dark)
+        .onChange(of: mediaPlayerManager.currentSession == nil) { _, isEmpty in
+            if isEmpty {
+                dismissWindow(id: Self.windowID)
+            }
+        }
+        .onDisappear {
+            if mediaPlayerManager.currentSession != nil {
+                mediaPlayerManager.stop()
+            }
+        }
+    }
+}
+
+/// Gives SwiftUI the `NSWindow` a view is in (full screen and its notifications).
+private struct WindowReader: NSViewRepresentable {
+
+    @Binding
+    var window: NSWindow?
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            window = view.window
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        if nsView.window !== window {
+            DispatchQueue.main.async {
+                window = nsView.window
             }
         }
     }

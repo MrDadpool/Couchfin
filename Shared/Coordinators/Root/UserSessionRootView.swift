@@ -42,8 +42,8 @@ struct UserSessionRootView: View {
             await userSessionManager.start()
         }
         .onOpenURL { url in
-            #if os(iOS)
-            // Couchfin: videos opened from Files, AirDrop or the share sheet.
+            #if !os(tvOS)
+            // Couchfin: videos opened from Files, AirDrop or the share sheet (Mac: Finder "Open With").
             if url.isFileURL {
                 LocalMediaLibrary.shared.open(url: url)
                 return

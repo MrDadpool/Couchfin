@@ -20,6 +20,15 @@ struct CouchfinApp: App {
         WindowGroup {
             RootView()
                 .frame(minWidth: 720, minHeight: 480)
+                // Videos opened from Finder go to this window instead of opening another one.
+                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         }
+
+        Window(Text(verbatim: "Couchfin"), id: MacPlayerWindow.windowID) {
+            MacPlayerWindow()
+        }
+        .defaultSize(width: 1280, height: 720)
+        .windowResizability(.contentMinSize)
+        .restorationBehavior(.disabled)
     }
 }

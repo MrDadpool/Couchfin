@@ -31,7 +31,7 @@ struct MainTabView: View {
     }
 
     private static var defaultTabCoordinator: TabCoordinator {
-        #if os(iOS)
+        #if !os(tvOS)
         TabCoordinator {
             TabItem.contentGroup(provider: DefaultContentGroupProvider())
             TabItem.search
@@ -143,7 +143,7 @@ struct MainTabView: View {
                     await tabCoordinator.route(to: route)
                 }
             }
-            #if os(iOS)
+            #if !os(tvOS)
             // Couchfin: "Open in Couchfin" jumps to On This Device, which starts playback.
             .onChange(of: LocalMediaLibrary.shared.pendingPlaybackFileID, initial: true) { _, fileID in
                 guard fileID != nil else { return }

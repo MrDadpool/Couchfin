@@ -8,6 +8,9 @@
 
 import FactoryKit
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 extension NavigationRoute {
 
@@ -57,6 +60,9 @@ struct OnThisDeviceView: View {
 
     @State
     private var isImporting = false
+    /// Mac: the same picker adds either files or a folder.
+    @State
+    private var isImportingFolder = false
     @State
     private var fileToRemove: LocalMediaFile?
     @State
@@ -75,9 +81,17 @@ struct OnThisDeviceView: View {
             .navigationTitle(folder.name)
             .background(AppTheme.cinemaBackground)
             .toolbar {
+                #if os(macOS)
+                ToolbarItem(placement: .primaryAction) {
+                    Button(L10n.addFolder, systemImage: "folder.badge.plus") {
+                        importFolder()
+                    }
+                }
+                #endif
+
                 ToolbarItem(placement: .primaryAction) {
                     Button(L10n.addFiles, systemImage: "plus") {
-                        isImporting = true
+                        importFiles()
                     }
                 }
 
@@ -92,15 +106,25 @@ struct OnThisDeviceView: View {
             }
             .fileImporter(
                 isPresented: $isImporting,
-                allowedContentTypes: LocalMediaLibrary.importableTypes,
+                allowedContentTypes: isImportingFolder ? [.folder] : LocalMediaLibrary.importableTypes,
                 allowsMultipleSelection: true
             ) { result in
                 if case let .success(urls) = result {
                     library.add(urls: urls)
                 }
             }
+            #if os(macOS)
+            // Drop videos or folders from Finder anywhere on the list.
+            .dropDestination(for: URL.self) { urls, _ in
+                let fileURLs = urls.filter(\.isFileURL)
+                guard fileURLs.isNotEmpty else { return false }
+
+                library.add(urls: fileURLs)
+                return true
+            }
+            #endif
             .onAppear {
-                library.scanDocuments()
+                library.refresh()
 
                 // "Open in Couchfin" is handled by the top level only.
                 guard isRoot else { return }
@@ -158,22 +182,38 @@ struct OnThisDeviceView: View {
             ContentUnavailableView {
                 Label(L10n.noVideosYet, systemImage: "internaldrive")
             } description: {
+                #if os(macOS)
+                Text(L10n.onThisDeviceEmptyDescriptionMac)
+                #else
                 Text(
                     L10n.onThisDeviceEmptyDescription
                 )
+                #endif
             } actions: {
+                #if os(macOS)
+                Button(L10n.addFolder, systemImage: "folder.badge.plus") {
+                    importFolder()
+                }
+                .backport
+                .buttonStyle(.glassProminent)
+
                 Button(L10n.addFiles, systemImage: "plus") {
-                    isImporting = true
+                    importFiles()
+                }
+                #else
+                Button(L10n.addFiles, systemImage: "plus") {
+                    importFiles()
                 }
                 // Same prominent style as the app's other primary buttons, so its label contrasts
                 // with the accent color.
                 .backport
                 .buttonStyle(.glassProminent)
+                #endif
             }
             // In tabletop, the message would sit on the fold.
             .avoidingFold()
             .refreshable {
-                library.scanDocuments()
+                library.refresh()
             }
         } else {
             List {
@@ -196,6 +236,23 @@ struct OnThisDeviceView: View {
                                 LocalFolderRow(summary: summary)
                             }
                             .foregroundStyle(.primary)
+                            #if os(macOS)
+                            .buttonStyle(.plain)
+                            #endif
+                            #if os(macOS)
+                            .contextMenu {
+                                if let sourceID = summary.id.addedFolderID {
+                                    Button(L10n.showInFinder, systemImage: "folder") {
+                                        if let path = library.folderSource(id: sourceID)?.lastKnownPath {
+                                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                                        }
+                                    }
+                                    Button(L10n.removeFolder, systemImage: "minus.circle", role: .destructive) {
+                                        library.removeFolderSource(id: sourceID)
+                                    }
+                                }
+                            }
+                            #endif
                         }
                     }
                 }
@@ -211,7 +268,7 @@ struct OnThisDeviceView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .refreshable {
-                library.scanDocuments()
+                library.refresh()
             }
         }
     }
@@ -234,6 +291,9 @@ struct OnThisDeviceView: View {
             LocalFileRow(file: file, progress: progress)
         }
         .foregroundStyle(.primary)
+        #if os(macOS)
+        .buttonStyle(.plain)
+        #endif
         .listRowBackground(AppTheme.cinemaBackground)
         .swipeActions(edge: .leading) {
             Button(isWatched ? L10n.unwatched : L10n.watched, systemImage: isWatched ? "eye.slash" : "checkmark.circle") {
@@ -242,8 +302,10 @@ struct OnThisDeviceView: View {
             .tint(.accentColor)
         }
         .swipeActions(edge: .trailing) {
-            Button(library.isStoredInApp(file) ? L10n.delete : L10n.remove, systemImage: "trash", role: .destructive) {
-                fileToRemove = file
+            if library.canRemove(file) {
+                Button(library.isStoredInApp(file) ? L10n.delete : L10n.remove, systemImage: "trash", role: .destructive) {
+                    fileToRemove = file
+                }
             }
         }
         .contextMenu {
@@ -253,10 +315,29 @@ struct OnThisDeviceView: View {
             Button(isWatched ? L10n.markUnwatched : L10n.markWatched, systemImage: isWatched ? "eye.slash" : "checkmark.circle") {
                 library.setWatched(!isWatched, fileID: file.id)
             }
-            Button(library.isStoredInApp(file) ? L10n.delete : L10n.remove, systemImage: "trash", role: .destructive) {
-                fileToRemove = file
+            #if os(macOS)
+            if let path = file.lastKnownPath {
+                Button(L10n.showInFinder, systemImage: "folder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                }
+            }
+            #endif
+            if library.canRemove(file) {
+                Button(library.isStoredInApp(file) ? L10n.delete : L10n.remove, systemImage: "trash", role: .destructive) {
+                    fileToRemove = file
+                }
             }
         }
+    }
+
+    private func importFiles() {
+        isImportingFolder = false
+        isImporting = true
+    }
+
+    private func importFolder() {
+        isImportingFolder = true
+        isImporting = true
     }
 
     /// Plays a file that arrived via "Open in Couchfin".
@@ -286,7 +367,7 @@ private struct LocalFolderRow: View {
 
     private var locationTitle: String? {
         switch summary.location {
-        case .couchfin: nil
+        case .couchfin, .addedFolder: nil
         case .iCloudDrive: L10n.iCloudDrive
         case .otherLocation: L10n.otherLocation
         }
@@ -325,6 +406,7 @@ private struct LocalFolderRow: View {
                 .accessibilityHidden(true)
         }
         .padding(.vertical, 8)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 }
@@ -359,6 +441,7 @@ private struct LocalFileRow: View {
             }
         }
         .padding(.vertical, 8)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 

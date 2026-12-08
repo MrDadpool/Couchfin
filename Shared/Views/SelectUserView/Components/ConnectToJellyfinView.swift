@@ -100,7 +100,7 @@ extension SelectUserView {
                 .tint(AppTheme.cinemaArtworkAccent)
                 .foregroundStyle(.black)
 
-                #if os(iOS)
+                #if !os(tvOS)
                 Button {
                     router.route(to: .onThisDevice)
                 } label: {
