@@ -146,10 +146,6 @@ class PagingLibraryViewModel<Library: PagingLibrary>: ViewModel, Identifiable {
         normalizedSearchQuery.isNotEmpty
     }
 
-    var isSearchSupported: Bool {
-        searchableLibrary != nil
-    }
-
     private var normalizedSearchQuery: String {
         searchQuery.nilIfBlank ?? ""
     }

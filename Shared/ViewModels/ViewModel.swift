@@ -48,12 +48,6 @@ class ViewModel: ObservableObject {
         }
     }
 
-    var authenticatedServer: ServerState {
-        get throws {
-            try requireUserSession().server
-        }
-    }
-
     var authenticatedUser: UserState {
         get throws {
             try requireUserSession().user

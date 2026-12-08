@@ -35,27 +35,3 @@ extension HorizontalEdge {
         }
     }
 }
-
-extension Edge.Set {
-
-    var asUIRectEdge: UIRectEdge {
-        switch self {
-        case .top:
-            .top
-        case .leading:
-            .left
-        case .bottom:
-            .bottom
-        case .trailing:
-            .right
-        case .all:
-            .all
-        case .horizontal:
-            [.left, .right]
-        case .vertical:
-            [.top, .bottom]
-        default:
-            .all
-        }
-    }
-}

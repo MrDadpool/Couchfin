@@ -31,10 +31,6 @@ struct ItemFilterCollection: Hashable, Storable {
     static let favorites: ItemFilterCollection = .init(
         traits: [ItemTrait.isFavorite]
     )
-    static let recent: ItemFilterCollection = .init(
-        sortBy: [ItemSortBy.dateCreated],
-        sortOrder: [ItemSortOrder.descending]
-    )
 
     /// A collection that has all statically available values.
     ///

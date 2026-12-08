@@ -39,8 +39,4 @@ extension ExtraType: Displayable {
             L10n.short
         }
     }
-
-    var isVideo: Bool {
-        self != .themeSong
-    }
 }

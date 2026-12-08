@@ -37,11 +37,6 @@ extension UIDevice {
 
         // MARK: MPEG / ITU-T
 
-        /// Indicates the device supports hardware-accelerated H.264/AVC decoding.
-        static var supportsH264: Bool {
-            VTIsHardwareDecodeSupported(kCMVideoCodecType_H264)
-        }
-
         /// Indicates the device supports hardware-accelerated H.265/HEVC decoding.
         static var supportsHEVC: Bool {
             VTIsHardwareDecodeSupported(kCMVideoCodecType_HEVC)

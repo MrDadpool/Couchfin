@@ -10,16 +10,8 @@ import SwiftUI
 
 extension UIDevice {
 
-    static var vendorUUIDString: String {
-        current.identifierForVendor!.uuidString
-    }
-
     static var isPad: Bool {
         current.userInterfaceIdiom == .pad
-    }
-
-    static var isPhone: Bool {
-        current.userInterfaceIdiom == .phone
     }
 
     static var isTV: Bool {
@@ -45,18 +37,6 @@ extension UIDevice {
         }
         #endif
     }()
-
-    static var platform: String {
-        #if os(tvOS)
-        L10n.tvOS
-        #else
-        if UIDevice.isPad {
-            L10n.iPadOS
-        } else {
-            L10n.iOS
-        }
-        #endif
-    }
 
     /// - Important: Does nothing on non-iOS platforms.
     ///

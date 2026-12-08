@@ -52,11 +52,6 @@ final class UIDevice: @unchecked Sendable {
         Host.current().localizedName ?? "Mac"
     }
 
-    var systemVersion: String {
-        let version = ProcessInfo.processInfo.operatingSystemVersion
-        return "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
-    }
-
     /// Stable per install, like iOS `identifierForVendor`.
     var identifierForVendor: UUID? {
         let key = "couchfin.mac.identifierForVendor"
@@ -188,10 +183,6 @@ extension NSColor {
 
     static var label: NSColor {
         .labelColor
-    }
-
-    static var secondaryLabel: NSColor {
-        .secondaryLabelColor
     }
 }
 
@@ -389,9 +380,6 @@ struct SupportedOrientationsPreferenceKey: PreferenceKey {
 struct TextInputAutocapitalization {
 
     static let never = TextInputAutocapitalization()
-    static let words = TextInputAutocapitalization()
-    static let sentences = TextInputAutocapitalization()
-    static let characters = TextInputAutocapitalization()
 }
 
 enum UIScrollView {

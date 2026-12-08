@@ -357,12 +357,6 @@ extension BaseItemDto {
         return formatter.string(from: progressInterval)
     }
 
-    var programDuration: TimeInterval? {
-        guard let startDate, let endDate else { return nil }
-
-        return endDate.timeIntervalSince(startDate)
-    }
-
     var programProgress: Double? {
         guard let startDate, let endDate else { return nil }
 
@@ -472,19 +466,6 @@ extension BaseItemDto {
         return dateFormatter.string(from: premiereDate)
     }
 
-    var hasExternalLinks: Bool {
-        guard let externalURLs else { return false }
-
-        return externalURLs.isNotEmpty
-    }
-
-    var hasRatings: Bool {
-        [
-            criticRating,
-            communityRating,
-        ].contains { $0 != nil }
-    }
-
     // MARK: Chapter Images
 
     func fullChapterInfo(using client: JellyfinClient) -> [ChapterInfo.FullInfo] {
@@ -515,11 +496,6 @@ extension BaseItemDto {
                     imageSource: .init(url: client.url(with: request))
                 )
             }
-    }
-
-    /// Returns `originalTitle` if it is not the same as `displayTitle`
-    var alternateTitle: String? {
-        originalTitle != displayTitle ? originalTitle : nil
     }
 
     /// Can this `BaseItemDto` be played

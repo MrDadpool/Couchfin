@@ -24,8 +24,4 @@ extension CGSize {
     var isLandscape: Bool {
         width >= height
     }
-
-    var isPortrait: Bool {
-        height >= width
-    }
 }

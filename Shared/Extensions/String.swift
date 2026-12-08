@@ -117,19 +117,6 @@ extension String {
         }
     }
 
-    func leftPad(maxWidth width: Int, with character: Character) -> String {
-        guard count < width else { return self }
-
-        let padding = String(repeating: character, count: width - count)
-        return padding + self
-    }
-
-    var initials: String {
-        split(separator: Self.space)
-            .compactMap(\.first)
-            .reduce(Self.empty, +)
-    }
-
     /// --
     static let emptyDash = "--"
     /// --:--
@@ -140,10 +127,6 @@ extension String {
     static let space = " "
 
     static let tab = "\u{0009}"
-    /// —
-    static let emDash = "\u{2014}"
-    /// –
-    static let enDash = "\u{2013}"
     /// -
     static let hyphen = "\u{002D}"
     /// ...

@@ -13,13 +13,6 @@ import SwiftUI
 @MainActor
 extension BaseItemDto {
 
-    /// Indicates whether the item can be downloaded by the current user
-    var canBeDownloaded: Bool {
-        guard let userPolicy = Container.shared.currentUserSession()?.userData.policy else { return false }
-
-        return userPolicy.enableContentDownloading == true && canDownload == true
-    }
-
     /// Indicates whether the item's metadata can be edited by the current user
     var canEditMetadata: Bool {
         guard let userPolicy = Container.shared.currentUserSession()?.userData.policy else { return false }
@@ -31,18 +24,6 @@ extension BaseItemDto {
             return userPolicy.enableCollectionManagement == true || userPolicy.isAdministrator == true
         default:
             return userPolicy.isAdministrator == true
-        }
-    }
-
-    /// Indicates whether the item's lyrics can be edited by the current user
-    var canEditLyrics: Bool {
-        guard let userPolicy = Container.shared.currentUserSession()?.userData.policy else { return false }
-
-        switch type {
-        case .audio:
-            return userPolicy.enableLyricManagement == true || userPolicy.isAdministrator == true
-        default:
-            return false
         }
     }
 
