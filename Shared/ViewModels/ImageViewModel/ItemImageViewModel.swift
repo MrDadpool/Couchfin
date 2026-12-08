@@ -63,6 +63,9 @@ final class ItemImageViewModel: ViewModel {
     init(item: BaseItemDto) {
         self.item = item
         super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.refresh)

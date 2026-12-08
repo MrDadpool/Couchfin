@@ -66,6 +66,9 @@ class ItemEditorViewModel: ViewModel {
     init(item: BaseItemDto) {
         self.item = item
         super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     // MARK: - Actions

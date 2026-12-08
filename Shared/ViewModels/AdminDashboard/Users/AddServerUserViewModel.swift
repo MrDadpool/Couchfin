@@ -13,6 +13,13 @@ import JellyfinAPI
 @Stateful
 final class AddServerUserViewModel: ViewModel {
 
+    override init() {
+        super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
+    }
+
     @CasePathable
     enum Action {
 

@@ -80,6 +80,9 @@ final class SessionViewModel: ViewModel, @preconcurrency Identifiable {
         value.nowPlayingItem = nil
         self.sessionInfo = value
         super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     // MARK: - Remote Playback Session

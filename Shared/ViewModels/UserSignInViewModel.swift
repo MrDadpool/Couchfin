@@ -106,6 +106,9 @@ final class UserSignInViewModel: ObservableObject {
 
     init(server: ServerState) {
         self.server = server
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.getPublicData)

@@ -46,6 +46,9 @@ final class QuickConnectAuthorizeViewModel: ViewModel {
     init(user: UserDto) {
         self.user = user
         super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.authorize)

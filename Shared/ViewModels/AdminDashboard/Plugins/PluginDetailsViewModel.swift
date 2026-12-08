@@ -68,6 +68,10 @@ final class PluginDetailsViewModel: ViewModel, @MainActor Identifiable {
     init(plugin: PluginInfo, package: PackageInfo?) {
         self.plugin = plugin
         self.package = package
+        super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.refresh)

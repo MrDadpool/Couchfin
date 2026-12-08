@@ -35,6 +35,9 @@ class BaseFetchViewModel<Value: Codable>: ViewModel {
     init(initialValue: Value) {
         self.value = initialValue
         super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.refresh)

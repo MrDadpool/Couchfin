@@ -18,6 +18,11 @@ import Pulse
 @Stateful
 final class ServerConnectionManager: ObservableObject {
 
+    init() {
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
+    }
+
     @CasePathable
     enum Action {
 

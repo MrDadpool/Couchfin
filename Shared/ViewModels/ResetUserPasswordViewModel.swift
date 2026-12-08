@@ -46,6 +46,10 @@ final class ResetUserPasswordViewModel: ViewModel {
 
     init(userID: String) {
         self.userID = userID
+        super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.reset)

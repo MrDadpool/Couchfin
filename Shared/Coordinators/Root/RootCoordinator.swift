@@ -18,6 +18,11 @@ enum AppStartupError: Error {
 @Stateful
 final class RootCoordinator: ObservableObject {
 
+    init() {
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
+    }
+
     @CasePathable
     enum Action {
 

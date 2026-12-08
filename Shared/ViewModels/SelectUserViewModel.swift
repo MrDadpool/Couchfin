@@ -62,6 +62,15 @@ final class SelectUserViewModel: ViewModel {
     @Published
     private(set) var servers: OrderedDictionary<ServerState, [UserState]> = [:]
 
+    override init() {
+        super.init()
+
+        // Couchfin: `@Stateful` builds its state core lazily, and building it publishes `state`.
+        // SelectUserView first touches it in `body` (`onReceive(viewModel.events)`), which published
+        // mid view update ("Publishing changes from within view updates"). Build it here instead.
+        _ = core
+    }
+
     @Function(\Action.Cases.deleteUsers)
     private func _deleteUsers(_ users: Set<UserState>) async throws {
         for user in users {

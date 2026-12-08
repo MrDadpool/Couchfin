@@ -53,6 +53,9 @@ final class ServerActivityDetailViewModel: ViewModel {
         self.log = log
         self.userRecord = user.map { SharedUser(wrappedValue: $0).projectedValue }
         super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.refresh)

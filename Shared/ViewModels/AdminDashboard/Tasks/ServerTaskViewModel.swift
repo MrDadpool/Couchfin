@@ -46,6 +46,10 @@ final class ServerTaskViewModel: ViewModel, @MainActor Identifiable {
 
     init(task: TaskInfo) {
         self.task = task
+        super.init()
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.start)

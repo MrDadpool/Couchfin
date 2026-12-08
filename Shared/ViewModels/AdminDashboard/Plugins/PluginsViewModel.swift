@@ -85,6 +85,9 @@ final class PluginsViewModel: ViewModel {
                 self?.refresh()
             }
             .store(in: &cancellables)
+
+        // Build the @Stateful core now: built lazily, it publishes `state` during a view update.
+        _ = core
     }
 
     @Function(\Action.Cases.refresh)
