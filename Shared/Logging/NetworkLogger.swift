@@ -17,6 +17,18 @@ extension NetworkLogger {
     static func couchfin() -> NetworkLogger {
         var configuration = NetworkLogger.Configuration()
 
+        // Couchfin: keep access tokens out of the on-device log, so a shared log export
+        // never carries a working key. Headers match case-insensitively; query items and
+        // JSON fields are case-sensitive, so each spelling the server accepts is listed.
+        configuration.sensitiveHeaders = [
+            "Authorization",
+            "X-Emby-Authorization",
+            "X-Emby-Token",
+            "X-MediaBrowser-Token",
+        ]
+        configuration.sensitiveQueryItems = ["ApiKey", "apiKey", "api_key", "api_Key"]
+        configuration.sensitiveDataFields = ["AccessToken", "Secret"]
+
         configuration.willHandleEvent = { event -> LoggerStore.Event? in
             if case var LoggerStore.Event.networkTaskCompleted(task) = event {
                 guard let url = task.originalRequest.url,

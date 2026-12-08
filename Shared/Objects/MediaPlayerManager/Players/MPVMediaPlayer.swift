@@ -39,6 +39,7 @@ final class MPVMediaPlayer {
 
     @ObservationIgnored
     private var seekTask: Task<Void, Never>?
+    private var decoderLogTask: Task<Void, Never>?
     @ObservationIgnored
     private var pendingSeek: PlaybackTimeline.Seek?
     @ObservationIgnored
@@ -242,6 +243,9 @@ extension MPVMediaPlayer: VideoMediaPlayer {
 
         cancelSeek()
 
+        decoderLogTask?.cancel()
+        decoderLogTask = nil
+
         for task in subtitleLoads.values {
             task.cancel()
         }
@@ -408,9 +412,22 @@ extension MPVMediaPlayer: VideoMediaPlayer {
         information = value
 
         // Couchfin: software decoding runs the CPU flat out and heats the phone. Log which one is in use.
-        if decodingChanged, let codec = value.videoCodec {
-            let decoder = value.hardwareDecoder.flatMap { $0.isEmpty || $0 == "no" ? nil : $0 }
-            Logger.couchfin().info("Video decoding: \(codec), \(decoder.map { "hardware (\($0))" } ?? "software")")
+        // mpv reports "no" while it is still trying the hardware decoder, so log once the value holds.
+        if decodingChanged {
+            decoderLogTask?.cancel()
+            decoderLogTask = nil
+
+            if let codec = value.videoCodec {
+                let decoder = value.hardwareDecoder.flatMap { $0.isEmpty || $0 == "no" ? nil : $0 }
+                let message = "Video decoding: \(codec), \(decoder.map { "hardware (\($0))" } ?? "software")"
+
+                decoderLogTask = Task {
+                    try? await Task.sleep(for: .seconds(3))
+                    guard !Task.isCancelled else { return }
+
+                    Logger.couchfin().info("\(message)")
+                }
+            }
         }
 
         let size = value.presentationDimensions.map { CGSize(width: $0.width, height: $0.height) } ?? .zero
