@@ -208,10 +208,14 @@ extension NSColor {
     }
 
     /// UIKit `getRed` returns whether the color could be converted; AppKit's raises for non-RGB colors.
+    @discardableResult
     func getRed(_ red: inout CGFloat, green: inout CGFloat, blue: inout CGFloat, alpha: inout CGFloat) -> Bool {
         guard let rgb = usingColorSpace(.sRGB) else { return false }
 
-        rgb.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        red = rgb.redComponent
+        green = rgb.greenComponent
+        blue = rgb.blueComponent
+        alpha = rgb.alphaComponent
         return true
     }
 }
@@ -281,13 +285,14 @@ final class UIApplication {
 
     static let shared = UIApplication()
 
-    // Unlike iOS, NSWorkspace will open files and launch apps. URLs can come from the
-    // server (trailers, socket commands), so only web pages and System Settings open.
+    /// Unlike iOS, NSWorkspace will open files and launch apps. URLs can come from the
+    /// server (trailers, socket commands), so only web pages and System Settings open.
     private static let openableSchemes: Set<String> = ["http", "https", "x-apple.systempreferences"]
 
     @discardableResult
     func open(_ url: URL) async -> Bool {
         guard let scheme = url.scheme?.lowercased(), Self.openableSchemes.contains(scheme) else { return false }
+
         return NSWorkspace.shared.open(url)
     }
 
@@ -325,17 +330,17 @@ final class UIApplication {
     // App lifecycle names used by shared code (Shared/Services/Notifications.swift).
     // A Mac app is not backgrounded or suspended like an iPhone app, and video keeps playing
     // when the app is hidden or loses focus (like QuickTime), so the background names are never posted.
-    static let didBecomeActiveNotification = NSApplication.didBecomeActiveNotification
-    static let willResignActiveNotification = NSApplication.willResignActiveNotification
-    static let willTerminateNotification = NSApplication.willTerminateNotification
-    static let didEnterBackgroundNotification = Notification.Name("CouchfinMac.neverBackgrounded")
-    static let willEnterForegroundNotification = Notification.Name("CouchfinMac.neverForegrounded")
+    nonisolated static let didBecomeActiveNotification = NSApplication.didBecomeActiveNotification
+    nonisolated static let willResignActiveNotification = NSApplication.willResignActiveNotification
+    nonisolated static let willTerminateNotification = NSApplication.willTerminateNotification
+    nonisolated static let didEnterBackgroundNotification = Notification.Name("CouchfinMac.neverBackgrounded")
+    nonisolated static let willEnterForegroundNotification = Notification.Name("CouchfinMac.neverForegrounded")
 }
 
 enum UIScene {
 
-    static let didEnterBackgroundNotification = UIApplication.didEnterBackgroundNotification
-    static let willEnterForegroundNotification = UIApplication.willEnterForegroundNotification
+    nonisolated static let didEnterBackgroundNotification = UIApplication.didEnterBackgroundNotification
+    nonisolated static let willEnterForegroundNotification = UIApplication.willEnterForegroundNotification
 }
 
 // MARK: - Gesture state values (shared gesture settings store these)
