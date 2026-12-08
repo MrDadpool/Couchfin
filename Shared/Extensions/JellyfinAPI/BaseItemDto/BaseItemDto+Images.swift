@@ -9,7 +9,7 @@
 import FactoryKit
 import Foundation
 import JellyfinAPI
-import UIKit
+import SwiftUI
 
 @MainActor
 extension BaseItemDto {

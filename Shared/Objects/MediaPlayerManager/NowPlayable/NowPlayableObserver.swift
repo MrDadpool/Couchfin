@@ -11,7 +11,7 @@ import Defaults
 import Foundation
 import Logging
 import MediaPlayer
-import UIKit
+import SwiftUI
 
 @MainActor
 final class NowPlayableObserver: MediaSessionObserver {
@@ -185,6 +185,7 @@ final class NowPlayableObserver: MediaSessionObserver {
             .sink { [weak self] _ in self?.updateRemoteCommands() }
             .store(in: &cancellables)
 
+        // Couchfin: macOS has no AVAudioSession; audio needs no session there.
         #if os(tvOS)
         Notifications[.avAudioSessionInterruption]
             .publisher
@@ -193,7 +194,7 @@ final class NowPlayableObserver: MediaSessionObserver {
                 self?.handleInterruption(type: interruption.0, options: interruption.1)
             }
             .store(in: &cancellables)
-        #else
+        #elseif os(iOS)
         Notifications[.avAudioSessionDidBecomeInactive]
             .publisher
             .receive(on: DispatchQueue.main)
@@ -214,6 +215,7 @@ final class NowPlayableObserver: MediaSessionObserver {
             .store(in: &cancellables)
         #endif
 
+        #if !os(macOS)
         Notifications[.avAudioSessionRouteChange]
             .publisher
             .receive(on: DispatchQueue.main)
@@ -224,6 +226,7 @@ final class NowPlayableObserver: MediaSessionObserver {
                 self?.mediaSession?.setPlaybackRequestStatus(status: .paused)
             }
             .store(in: &cancellables)
+        #endif
 
         updateRemoteCommands()
     }
@@ -562,6 +565,10 @@ final class NowPlayableObserver: MediaSessionObserver {
     private func startSession() throws {
         guard mediaSession?.isRemotePlayback != true else { return }
 
+        #if os(macOS)
+        // Couchfin: macOS has no audio session to configure.
+        ownsAudioSession = true
+        #else
         let session = AVAudioSession.sharedInstance()
         let isAudio = mediaSession?.item.nowPlayableStaticMetadata().mediaType == .audio
 
@@ -575,6 +582,7 @@ final class NowPlayableObserver: MediaSessionObserver {
         }
 
         ownsAudioSession = true
+        #endif
     }
 
     // MARK: - Audio session activation (Couchfin)
@@ -592,6 +600,7 @@ final class NowPlayableObserver: MediaSessionObserver {
         }
     }
 
+    #if !os(macOS)
     @available(tvOS 27.0, *)
     private func activateAudioSession() {
         let logger = logger
@@ -624,4 +633,7 @@ final class NowPlayableObserver: MediaSessionObserver {
             }
         }
     }
+    #else
+    private func deactivateAudioSession() {}
+    #endif
 }

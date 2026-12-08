@@ -651,7 +651,7 @@ extension MPVMediaPlayer {
                 self?.audioOutputNeedsReload = true
             }
             .store(in: &audioOutputObservations)
-        #else
+        #elseif os(iOS)
         Notifications[.avAudioSessionDidBecomeInactive]
             .publisher
             .sink { [weak self] source in

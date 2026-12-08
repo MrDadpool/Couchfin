@@ -8,7 +8,7 @@
 
 import Foundation
 import JellyfinAPI
-import UIKit
+import SwiftUI
 
 /// - Note: Values reflect the FFmpeg decoders and demuxers enabled in the MPVUI Libmpv build
 ///   (`Build/Sources/MPVBuildCore/Recipes/FFmpegFlags.swift`), which is not a full FFmpeg build.

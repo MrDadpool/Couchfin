@@ -173,6 +173,15 @@ Decided 2026-12-04: a **native macOS SwiftUI app** (not Catalyst, not "Designed 
 4. **M3 device files:** shared LocalFiles move, generalized folder tree, background scan, security-scoped folder bookmarks, unavailable state, Finder Open With + folder-access offer, resume and autoplay.
 5. **M4 polish:** main-window restoration, App Store assets and review checklist, mpv PiP if it slipped.
 
+### M0 as built (2026-12-08)
+- Target `Couchfin macOS` compiles `Couchfin macOS/` + `Shared/` + the iOS folder `Swiftfin/` + `Translations/`. Including the iOS SwiftUI folder (128 files, ~10 UIKit-heavy) gives Mac the per-platform pieces shared code needs (view helpers, settings, LocalFiles) without moving files; this replaces the planned LocalFiles move for now.
+- Exclusions live in `Tools/Couchfin/MacExclusions.txt`; run `python3 Tools/Couchfin/sync_mac_exclusions.py .` after editing it (it also re-creates exception sets Xcode drops when it re-saves the project).
+- Instead of `Platform.swift`/`PlatformApp.swift`, the Mac target supplies the UIKit names shared code uses (`Couchfin macOS/Platform/UIKitCompat.swift`: `UIImage`=`NSImage`, `UIColor`, `UIDevice`, traits, `UIApplication` lifecycle names and `open`, accessibility) plus Mac versions of excluded UIKit views (`MacComponents.swift`: BlurView, FastSVGView, ThemePreferencesModifier, HourMinutePicker, SplitLoginWindowView, EPG/log placeholders). Shared files mostly only changed `import UIKit` → `import SwiftUI` (same on iOS); a few got `#if !os(macOS)` (AVAudioSession, zoom transition, external metadata) or `#if !os(tvOS)` (Mac takes the iOS branch).
+- `NavigationInjectionView` has a macOS branch (T1): sheets, and full-screen routes as a large sheet until the M2 player window.
+- `Couchfin macOS/Player/MacVideoPlayer.swift`: M0 player root (video + click/space play-pause, Esc closes) and an AppKit AVPlayer surface. M2 replaces it.
+- Verified: iOS, tvOS and macOS build; Mac app (unsigned, unsandboxed, temp home) launches to the welcome screen and opens server connect. Not verified: sandboxed run, LAN discovery under the sandbox (T4), sign-in.
+- Left in M0: Mac test target (T6); T4 sandbox discovery check (David runs the signed Mac build from Xcode).
+
 ### Xcode / portal (Phase 0.5, David)
 - Create the macOS platform on the existing App Store Connect record (shared bundle ID; once two platforms are approved, universal purchase can't be undone). Check the "iPhone and iPad Apps on Apple Silicon Macs" availability setting. Archive only from Xcode; David uploads via Organizer.
 

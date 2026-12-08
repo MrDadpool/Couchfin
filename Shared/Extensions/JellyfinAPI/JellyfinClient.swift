@@ -9,7 +9,7 @@
 import Foundation
 import Get
 import JellyfinAPI
-import UIKit
+import SwiftUI
 
 extension JellyfinClient.Configuration {
 

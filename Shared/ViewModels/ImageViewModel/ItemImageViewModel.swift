@@ -8,7 +8,7 @@
 
 import Foundation
 import JellyfinAPI
-import UIKit
+import SwiftUI
 
 @MainActor
 @Stateful

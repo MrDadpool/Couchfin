@@ -9,7 +9,7 @@
 import AVFoundation
 import Foundation
 import MediaPlayer
-import UIKit
+import SwiftUI
 
 struct NowPlayableStaticMetadata: Equatable {
 

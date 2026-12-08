@@ -11,7 +11,7 @@ import FactoryKit
 import Logging
 import Nuke
 import PulseLogHandler
-import UIKit
+import SwiftUI
 
 extension SwiftfinApp {
 

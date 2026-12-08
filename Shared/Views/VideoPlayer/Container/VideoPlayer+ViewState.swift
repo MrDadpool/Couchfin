@@ -208,9 +208,12 @@ extension VideoPlayer {
                 $0.makeSupplement(for: item, queue: mediaSession.queue)
             }
 
+            // Couchfin: no live TV guide in the Mac player yet.
+            #if !os(macOS)
             if item.baseItem.isLiveStream, Defaults[.Experimental.videoPlayerEPG] {
                 selected.append(EPGSupplement())
             }
+            #endif
 
             return selected
         }

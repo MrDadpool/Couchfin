@@ -6,7 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import UIKit
+import SwiftUI
 
 extension UIDevice {
 

@@ -8,7 +8,7 @@
 
 import CoreStore
 import Foundation
-import UIKit
+import SwiftUI
 
 extension SwiftfinStore.V2 {
 

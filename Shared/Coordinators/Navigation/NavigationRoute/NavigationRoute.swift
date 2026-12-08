@@ -76,11 +76,16 @@ struct NavigationRoute: Identifiable, Hashable {
 
     @ContentBuilder
     var destination: some View {
+        // Couchfin: the zoom push transition does not exist on macOS.
+        #if !os(macOS)
         if case let .push(.zoom(sourceID, namespace)) = transitionStyle {
             content
                 .navigationTransition(.zoom(sourceID: sourceID, in: namespace))
         } else {
             content
         }
+        #else
+        content
+        #endif
     }
 }

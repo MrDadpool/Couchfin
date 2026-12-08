@@ -10,7 +10,7 @@ import Combine
 import Defaults
 import Foundation
 import JellyfinAPI
-import UIKit
+import SwiftUI
 
 extension UserSessionManager {
 

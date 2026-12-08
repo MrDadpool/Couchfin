@@ -7,7 +7,7 @@
 //
 
 import AVFoundation
-import UIKit
+import SwiftUI
 import VideoToolbox
 
 extension UIDevice {

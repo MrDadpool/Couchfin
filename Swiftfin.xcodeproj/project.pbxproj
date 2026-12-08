@@ -7,6 +7,33 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		46000F0530C631D200CCDE7D /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000064 /* AsyncAlgorithms */; };
+		46000F0630C631D200CCDE7D /* PerceptionCore in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000065 /* PerceptionCore */; };
+		46000F0730C631D200CCDE7D /* CoreStore in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000066 /* CoreStore */; };
+		46000F0830C631D200CCDE7D /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000067 /* Defaults */; };
+		46000F0930C631D200CCDE7D /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000068 /* Algorithms */; };
+		46000F0A30C631D200CCDE7D /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000069 /* Nuke */; };
+		46000F0B30C631D200CCDE7D /* NukeExtensions in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006A /* NukeExtensions */; };
+		46000F0C30C631D200CCDE7D /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006B /* NukeUI */; };
+		46000F0D30C631D200CCDE7D /* BlurHashKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006C /* BlurHashKit */; };
+		46000F0E30C631D200CCDE7D /* Files in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006D /* Files */; };
+		46000F0F30C631D200CCDE7D /* Pulse in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006E /* Pulse */; };
+		46000F1030C631D200CCDE7D /* PulseLogHandler in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000006F /* PulseLogHandler */; };
+		46000F1130C631D200CCDE7D /* PulseUI in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000070 /* PulseUI */; };
+		46000F1230C631D200CCDE7D /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000071 /* OrderedCollections */; };
+		46000F1330C631D200CCDE7D /* SwiftUIIntrospect in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000072 /* SwiftUIIntrospect */; };
+		46000F1430C631D200CCDE7D /* SVGKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000073 /* SVGKit */; };
+		46000F1530C631D200CCDE7D /* KeychainSwift in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000074 /* KeychainSwift */; };
+		46000F1630C631D200CCDE7D /* IdentifiedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000075 /* IdentifiedCollections */; };
+		46000F1730C631D200CCDE7D /* Transmission in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000076 /* Transmission */; };
+		46000F1830C631D200CCDE7D /* JellyfinAPI in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000077 /* JellyfinAPI */; };
+		46000F1930C631D200CCDE7D /* StatefulMacros in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000078 /* StatefulMacros */; };
+		46000F1A30C631D200CCDE7D /* FactoryKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A00000000000000000079 /* FactoryKit */; };
+		46000F1B30C631D200CCDE7D /* CollectionVGrid in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000007A /* CollectionVGrid */; };
+		46000F1C30C631D200CCDE7D /* CollectionHStack in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000007B /* CollectionHStack */; };
+		46000F1D30C631D200CCDE7D /* MediaAccessibilityKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000007C /* MediaAccessibilityKit */; };
+		46000F1E30C631D200CCDE7D /* MPVUI in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000007D /* MPVUI */; };
+		46000F1F30C631D200CCDE7D /* SwiftfinMacros in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A0000000000000000007E /* SwiftfinMacros */; };
 		53ABFDDC267972BF00886593 /* TVServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53ABFDDB267972BF00886593 /* TVServices.framework */; };
 		62666DFD27E5014F00EC0ECD /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5362E4AE267D40B5000E2F71 /* AudioToolbox.framework */; };
 		62666DFE27E5015700EC0ECD /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5362E4AA267D40AD000E2F71 /* AVFoundation.framework */; };
@@ -197,6 +224,7 @@
 		82CD1975F58E4999B9DE8365 /* WriteGitBranch.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = WriteGitBranch.sh; sourceTree = "<group>"; };
 		966A9427F8964C70A70997AB /* Profiles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Profiles.json; sourceTree = "<group>"; };
 		BF8A69DD4C0747F69061EC37 /* Couchfin iOS Screenshots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Couchfin iOS Screenshots.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF0A00000000000000000001 /* Couchfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Couchfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F2CF090E1C194AED9C84DEBA /* Couchfin tvOS Screenshots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Couchfin tvOS Screenshots.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -218,6 +246,189 @@
 				Strings/Strings.swift,
 			);
 			target = 6E22078F6D5C4A179202982B /* Couchfin iOS Screenshots */;
+		};
+		CF0A0000000000000000000A /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Components/BlurView.swift,
+				Components/EPG/Toolbar/EPGDateBar.swift,
+				Components/EPG/Toolbar/EPGDateMenu.swift,
+				Components/EPG/Toolbar/EPGDatePill.swift,
+				Components/EPG/Views/Components/EPGChannelButton.swift,
+				Components/EPG/Views/Components/EPGChannelColumn.swift,
+				Components/EPG/Views/Components/EPGProgramCell.swift,
+				Components/EPG/Views/Components/EPGScrollState.swift,
+				Components/EPG/Views/EPGCollectionView.swift,
+				Components/EPG/Views/EPGGridLayout.swift,
+				Components/EPG/Views/EPGTimeRuler.swift,
+				Components/EmptyHitTestView.swift,
+				Components/FadeContentTransitionView.swift,
+				Components/FastSVGView.swift,
+				Components/HourMinutePicker.swift,
+				Components/PreferencesView/KeyCommandAction.swift,
+				Components/PreferencesView/PreferenceKeys.swift,
+				Components/PreferencesView/PreferencesView.swift,
+				Components/PreferencesView/PressCommandAction.swift,
+				Components/PreferencesView/UIPreferencesHostingController.swift,
+				"Components/PreferencesView/UIViewController+Preferences.swift",
+				Extensions/UIApplication.swift,
+				Extensions/UIGestureRecognizer.swift,
+				Extensions/UIImage.swift,
+				Extensions/UIInterfaceOrientationMask.swift,
+				Extensions/ViewExtensions/Modifiers/ScrollViewOffsetModifier.swift,
+				Extensions/ViewExtensions/Modifiers/ThemePreferencesModifier.swift,
+				Objects/DirectionalPanGestureRecognizer.swift,
+				Objects/EPG/EPGLayout.swift,
+				Objects/EPG/EPGScrollProxy.swift,
+				Objects/EPG/Programming/ClampedProgram.swift,
+				Objects/EPG/Programming/ProgramBlock.swift,
+				Objects/MediaPlayerManager/Supplements/EPGSupplement.swift,
+				ViewModels/EPGViewModel.swift,
+				Views/EPGView/EPGContentView.swift,
+				Views/EPGView/EPGView.swift,
+				Views/ItemView/Components/ActionButtons/EditActionButton.swift,
+				Views/VideoPlayer/Components/AVVideoPlayerView.swift,
+				Views/VideoPlayer/Components/PlaybackProgress/ChapterTrackMask.swift,
+				Views/VideoPlayer/Components/PlaybackProgress/SplitTimestamp.swift,
+				Views/VideoPlayer/Components/PreviewImageView.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/AspectFillActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/AudioActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/AudioOffsetActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/AutoPlayActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/GestureLockActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/NextChapterActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/PictureInPictureActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlayNextItemActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlayPreviousItemActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlaybackRateActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlaybackSettingsActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/PreviousChapterActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/SleepTimerActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/SubtitleActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/SubtitleOffsetActionButton.swift,
+				"Views/VideoPlayer/Components/Toolbar/ActionButtons/VideoPlayer+ActionButtons.swift",
+				Views/VideoPlayer/Components/Toolbar/OverlayButtonStyle.swift,
+				"Views/VideoPlayer/Components/Toolbar/VideoPlayer+Toolbar.swift",
+				"Views/VideoPlayer/Container/VideoPlayer+Container.swift",
+				"Views/VideoPlayer/Container/VideoPlayer+LayoutView.swift",
+				"Views/VideoPlayer/Container/VideoPlayer+Supplements.swift",
+				"Views/VideoPlayer/Container/VideoPlayer+TabletopReflection.swift",
+				Views/VideoPlayer/VideoPlayer.swift,
+			);
+			target = CF0A00000000000000000002 /* Couchfin macOS */;
+		};
+		CF0A0000000000000000000B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				App/SwiftfinApp.swift,
+				Components/GestureView.swift,
+				Components/NotchReader.swift,
+				Components/UnmaskSecureField.swift,
+				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerModifier.swift,
+				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerView.swift,
+				Extensions/View/Modifiers/PhotoPickerModifier.swift,
+				Extensions/View/View-iOS.swift,
+				Resources/Info.plist,
+				Resources/Swiftfin.entitlements,
+				Views/AdminDashboardView/APIKeyView/APIKeysView.swift,
+				Views/AdminDashboardView/APIKeyView/Components/APIKeysRow.swift,
+				Views/AdminDashboardView/ActiveSessions/ActiveSessionDetailsView/ActiveSessionDetailsView.swift,
+				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/ActiveSessionsView.swift,
+				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/ActiveSessionProgressSection.swift,
+				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/ActiveSessionRow.swift,
+				"Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/SessionViewModel+LibraryElement.swift",
+				Views/AdminDashboardView/AdminDashboardView.swift,
+				Views/AdminDashboardView/Components/DeviceSection.swift,
+				Views/AdminDashboardView/Components/UserSection.swift,
+				Views/AdminDashboardView/Plugins/AddPluginRepositoryView/AddPluginRepositoryView.swift,
+				Views/AdminDashboardView/Plugins/PluginDetailsView/PluginDetailsView.swift,
+				Views/AdminDashboardView/Plugins/PluginRepositoriesView/PluginRepositoriesView.swift,
+				Views/AdminDashboardView/Plugins/PluginsView/Components/PluginRow.swift,
+				Views/AdminDashboardView/Plugins/PluginsView/PluginsView.swift,
+				Views/AdminDashboardView/ServerActivity/ServerActivityDetailsView/ServerActivityDetailsView.swift,
+				Views/AdminDashboardView/ServerActivity/ServerActivityFilterView/ServerActivityFilterView.swift,
+				Views/AdminDashboardView/ServerActivity/ServerActivityView/Components/ServerActivityEntry.swift,
+				Views/AdminDashboardView/ServerActivity/ServerActivityView/ServerActivityView.swift,
+				Views/AdminDashboardView/ServerBackup/CreateServerBackupView/CreateServerBackupView.swift,
+				Views/AdminDashboardView/ServerBackup/ServerBackupDetailsView/ServerBackupDetailsView.swift,
+				Views/AdminDashboardView/ServerBackup/ServerBackupView/Components/ServerBackupRow.swift,
+				Views/AdminDashboardView/ServerBackup/ServerBackupView/ServerBackupView.swift,
+				Views/AdminDashboardView/ServerDevices/DeviceDetailsView/Components/Sections/CompatibilitiesSection.swift,
+				Views/AdminDashboardView/ServerDevices/DeviceDetailsView/DeviceDetailsView.swift,
+				Views/AdminDashboardView/ServerDevices/DevicesView/Components/DeviceRow.swift,
+				Views/AdminDashboardView/ServerDevices/DevicesView/DevicesView.swift,
+				Views/AdminDashboardView/ServerLogs/ServerLogsView/ServerLogsView.swift,
+				Views/AdminDashboardView/ServerTasks/Components/ServerTaskRow.swift,
+				Views/AdminDashboardView/ServerTasks/ServerTaskDetailsView/Components/ServerTaskTriggerRow.swift,
+				Views/AdminDashboardView/ServerTasks/ServerTaskDetailsView/ServerTaskDetailsView.swift,
+				Views/AdminDashboardView/ServerTasks/ServerTaskTriggerView/ServerTaskTriggerView.swift,
+				Views/AdminDashboardView/ServerTasks/ServerTasksView.swift,
+				Views/AdminDashboardView/ServerUsers/AddServerUserView/AddServerUserView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserDetailsView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserAccessSchedule/AddAccessScheduleView/AddAccessScheduleView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserAccessSchedule/EditAccessScheduleView/Components/EditAccessScheduleRow.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserAccessSchedule/EditAccessScheduleView/EditAccessScheduleView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserAccessTags/AddServerUserAccessTagsView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserAccessTags/EditServerUserAccessTagsView/Components/EditAccessTagRow.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserAccessTags/EditServerUserAccessTagsView/EditServerUserAccessTagsView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserDeviceAccessView/ServerUserDeviceAccessView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserLiveTVAccessView/ServerUserLiveTVAccessView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserMediaAccessView/ServerUserMediaAccessView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserParentalRatingView/ServerUserParentalRatingView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/Components/Sections/ExternalAccessSection.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/Components/Sections/ManagementSection.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/Components/Sections/MediaPlaybackSection.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/Components/Sections/PermissionSection.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/Components/Sections/RemoteControlSection.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/Components/Sections/SessionsSection.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/Components/Sections/StatusSection.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/Components/Sections/SyncPlaySection.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserPermissionsView/ServerUserPermissionsView.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUsersView/Components/ServerUsersRow.swift,
+				Views/AdminDashboardView/ServerUsers/ServerUsersView/ServerUsersView.swift,
+				Views/AppPermissionsView.swift,
+				Views/ItemEditorView/ItemEditorView.swift,
+				Views/ItemEditorView/ItemIdentification/IdentifyItemResultView.swift,
+				Views/ItemEditorView/ItemIdentification/IdentifyItemView/Components/IdentifyItemViewResultRow.swift,
+				Views/ItemEditorView/ItemIdentification/IdentifyItemView/IdentifyItemView.swift,
+				Views/ItemEditorView/ItemImages/ItemImageDetailView.swift,
+				Views/ItemEditorView/ItemImages/ItemImagesView.swift,
+				Views/ItemEditorView/ItemImages/RemoteImageDetailView.swift,
+				Views/ItemEditorView/ItemImages/RemoteImageSearchView.swift,
+				Views/ItemEditorView/ItemMetadata/AddItemElementView.swift,
+				Views/ItemEditorView/ItemMetadata/EditItemElementView/EditItemElementView.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/DateSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/DisplayOrderSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/EpisodeSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/LocalizationSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/LockMetadataSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/MediaFormatSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/OverviewSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/ParentialRatingsSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/ReviewsSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/SeriesSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/TitleSection.swift,
+				Views/ItemEditorView/ItemMetadata/EditMetadataView/EditMetadataView.swift,
+				Views/ItemEditorView/ItemSubtitles/ItemSubtitleUploadView.swift,
+				Views/ItemEditorView/ItemSubtitles/ItemSubtitlesView/Components/ItemSubtitleButton.swift,
+				Views/ItemEditorView/ItemSubtitles/ItemSubtitlesView/ItemSubtitlesView.swift,
+				Views/JellyfinWebView.swift,
+				Views/PhotoCropView/PhotoCropAspectRatios.swift,
+				Views/PhotoCropView/PhotoCropView.swift,
+				Views/VideoPlayer/Gestures/PanHandlingAction.swift,
+				"Views/VideoPlayer/Gestures/VideoPlayerContainerView+PanGesture.swift",
+				"Views/VideoPlayer/Gestures/VideoPlayerContainerView+PinchGesture.swift",
+				"Views/VideoPlayer/Gestures/VideoPlayerContainerView+TapGesture.swift",
+				Views/VideoPlayer/PlaybackControls/Components/PlaybackButtons.swift,
+				Views/VideoPlayer/PlaybackControls/Components/PlaybackProgress.swift,
+				Views/VideoPlayer/PlaybackControls/PlaybackControls.swift,
+				Views/VideoPlayer/PlaybackControls/VideoPlayerControlsLayout.swift,
+				Views/VideoPlayer/PlaybackDestinationActionButton.swift,
+				Views/VideoPlayer/SupplementTabView.swift,
+				"Views/VideoPlayer/VideoPlayer+KeyCommands.swift",
+				Views/VideoPlayer/VideoZoomBorder.swift,
+			);
+			target = CF0A00000000000000000002 /* Couchfin macOS */;
 		};
 		E14561A22DFCAE51008FF700 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
@@ -277,8 +488,9 @@
 		51949983A343481190C9A370 /* Fonts */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Fonts; sourceTree = "<group>"; };
 		60CEF4B387DC4AC28A90EA68 /* Frames */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Frames; sourceTree = "<group>"; };
 		8FED35935A4B40F4AF02F229 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
-		E14560852DFCAE51008FF700 /* Swiftfin */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (E14561A22DFCAE51008FF700 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Swiftfin; sourceTree = "<group>"; };
-		E14563272DFCAE6E008FF700 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (E14565D92DFCAE6E008FF700 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 3002B5F683E649EFBCF37FED /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 24EBA6499E0C420F8E5B2D33 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Shared; sourceTree = "<group>"; };
+		CF0A00000000000000000009 /* Couchfin macOS */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Couchfin macOS"; sourceTree = "<group>"; };
+		E14560852DFCAE51008FF700 /* Swiftfin */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (E14561A22DFCAE51008FF700 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, CF0A0000000000000000000B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Swiftfin; sourceTree = "<group>"; };
+		E14563272DFCAE6E008FF700 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (E14565D92DFCAE6E008FF700 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, CF0A0000000000000000000A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 3002B5F683E649EFBCF37FED /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 24EBA6499E0C420F8E5B2D33 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Shared; sourceTree = "<group>"; };
 		E145669F2DFCAEFD008FF700 /* Swiftfin tvOS */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (E14567272DFCAEFD008FF700 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "Swiftfin tvOS"; sourceTree = "<group>"; };
 		E1456FC82DFCB323008FF700 /* Translations */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Translations; sourceTree = "<group>"; };
 		E150B7D12DFF2E7C00DC7CF4 /* XcodeConfig */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (E1BE3EDA2FE9DAE800327990 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, E1BE3EDB2FE9DAE800327990 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = XcodeConfig; sourceTree = "<group>"; };
@@ -429,6 +641,40 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CF0A00000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				46000F1F30C631D200CCDE7D /* SwiftfinMacros in Frameworks */,
+				46000F1E30C631D200CCDE7D /* MPVUI in Frameworks */,
+				46000F1D30C631D200CCDE7D /* MediaAccessibilityKit in Frameworks */,
+				46000F1C30C631D200CCDE7D /* CollectionHStack in Frameworks */,
+				46000F1B30C631D200CCDE7D /* CollectionVGrid in Frameworks */,
+				46000F1A30C631D200CCDE7D /* FactoryKit in Frameworks */,
+				46000F1930C631D200CCDE7D /* StatefulMacros in Frameworks */,
+				46000F1830C631D200CCDE7D /* JellyfinAPI in Frameworks */,
+				46000F1730C631D200CCDE7D /* Transmission in Frameworks */,
+				46000F1630C631D200CCDE7D /* IdentifiedCollections in Frameworks */,
+				46000F1530C631D200CCDE7D /* KeychainSwift in Frameworks */,
+				46000F1430C631D200CCDE7D /* SVGKit in Frameworks */,
+				46000F1330C631D200CCDE7D /* SwiftUIIntrospect in Frameworks */,
+				46000F1230C631D200CCDE7D /* OrderedCollections in Frameworks */,
+				46000F1130C631D200CCDE7D /* PulseUI in Frameworks */,
+				46000F1030C631D200CCDE7D /* PulseLogHandler in Frameworks */,
+				46000F0F30C631D200CCDE7D /* Pulse in Frameworks */,
+				46000F0E30C631D200CCDE7D /* Files in Frameworks */,
+				46000F0D30C631D200CCDE7D /* BlurHashKit in Frameworks */,
+				46000F0C30C631D200CCDE7D /* NukeUI in Frameworks */,
+				46000F0B30C631D200CCDE7D /* NukeExtensions in Frameworks */,
+				46000F0A30C631D200CCDE7D /* Nuke in Frameworks */,
+				46000F0930C631D200CCDE7D /* Algorithms in Frameworks */,
+				46000F0830C631D200CCDE7D /* Defaults in Frameworks */,
+				46000F0730C631D200CCDE7D /* CoreStore in Frameworks */,
+				46000F0630C631D200CCDE7D /* PerceptionCore in Frameworks */,
+				46000F0530C631D200CCDE7D /* AsyncAlgorithms in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -437,6 +683,7 @@
 			children = (
 				E14560852DFCAE51008FF700 /* Swiftfin */,
 				E145669F2DFCAEFD008FF700 /* Swiftfin tvOS */,
+				CF0A00000000000000000009 /* Couchfin macOS */,
 				E14563272DFCAE6E008FF700 /* Shared */,
 				E1456FC82DFCB323008FF700 /* Translations */,
 				5377CBF2263B596A003A4E83 /* Products */,
@@ -451,6 +698,7 @@
 			children = (
 				5377CBF1263B596A003A4E83 /* Couchfin.app */,
 				535870602669D21600D05A09 /* Couchfin.app */,
+				CF0A00000000000000000001 /* Couchfin.app */,
 				BF8A69DD4C0747F69061EC37 /* Couchfin iOS Screenshots.xctest */,
 				F2CF090E1C194AED9C84DEBA /* Couchfin tvOS Screenshots.xctest */,
 			);
@@ -726,6 +974,58 @@
 			productReference = BF8A69DD4C0747F69061EC37 /* Couchfin iOS Screenshots.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		CF0A00000000000000000002 /* Couchfin macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CF0A00000000000000000003 /* Build configuration list for PBXNativeTarget "Couchfin macOS" */;
+			buildPhases = (
+				CF0A00000000000000000006 /* Sources */,
+				CF0A00000000000000000007 /* Frameworks */,
+				CF0A00000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CF0A00000000000000000009 /* Couchfin macOS */,
+				E14560852DFCAE51008FF700 /* Swiftfin */,
+				E14563272DFCAE6E008FF700 /* Shared */,
+				E1456FC82DFCB323008FF700 /* Translations */,
+			);
+			name = "Couchfin macOS";
+			packageProductDependencies = (
+				CF0A00000000000000000064 /* AsyncAlgorithms */,
+				CF0A00000000000000000065 /* PerceptionCore */,
+				CF0A00000000000000000066 /* CoreStore */,
+				CF0A00000000000000000067 /* Defaults */,
+				CF0A00000000000000000068 /* Algorithms */,
+				CF0A00000000000000000069 /* Nuke */,
+				CF0A0000000000000000006A /* NukeExtensions */,
+				CF0A0000000000000000006B /* NukeUI */,
+				CF0A0000000000000000006C /* BlurHashKit */,
+				CF0A0000000000000000006D /* Files */,
+				CF0A0000000000000000006E /* Pulse */,
+				CF0A0000000000000000006F /* PulseLogHandler */,
+				CF0A00000000000000000070 /* PulseUI */,
+				CF0A00000000000000000071 /* OrderedCollections */,
+				CF0A00000000000000000072 /* SwiftUIIntrospect */,
+				CF0A00000000000000000073 /* SVGKit */,
+				CF0A00000000000000000074 /* KeychainSwift */,
+				CF0A00000000000000000075 /* IdentifiedCollections */,
+				CF0A00000000000000000076 /* Transmission */,
+				CF0A00000000000000000077 /* JellyfinAPI */,
+				CF0A00000000000000000078 /* StatefulMacros */,
+				CF0A00000000000000000079 /* FactoryKit */,
+				CF0A0000000000000000007A /* CollectionVGrid */,
+				CF0A0000000000000000007B /* CollectionHStack */,
+				CF0A0000000000000000007C /* MediaAccessibilityKit */,
+				CF0A0000000000000000007D /* MPVUI */,
+				CF0A0000000000000000007E /* SwiftfinMacros */,
+			);
+			productName = Couchfin;
+			productReference = CF0A00000000000000000001 /* Couchfin.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -752,6 +1052,9 @@
 					6E22078F6D5C4A179202982B = {
 						CreatedOnToolsVersion = 26.3;
 						TestTargetID = 5377CBF0263B596A003A4E83;
+					};
+					CF0A00000000000000000002 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -857,6 +1160,7 @@
 			targets = (
 				5377CBF0263B596A003A4E83 /* Couchfin iOS */,
 				5358705F2669D21600D05A09 /* Couchfin tvOS */,
+				CF0A00000000000000000002 /* Couchfin macOS */,
 				6E22078F6D5C4A179202982B /* Couchfin iOS Screenshots */,
 				0558DEDC63B5442F9F6D7D72 /* Couchfin tvOS Screenshots */,
 			);
@@ -879,6 +1183,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		67F76E9836064440A92E18B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CF0A00000000000000000008 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1072,6 +1383,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		80256475C72144CFB335414E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CF0A00000000000000000006 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1436,6 +1754,74 @@
 			};
 			name = Debug;
 		};
+		CF0A00000000000000000004 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = E150B7D12DFF2E7C00DC7CF4 /* XcodeConfig */;
+			baseConfigurationReferenceRelativePath = Shared.xcconfig;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-couchfin";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Couchfin;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = Couchfin;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		CF0A00000000000000000005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = E150B7D12DFF2E7C00DC7CF4 /* XcodeConfig */;
+			baseConfigurationReferenceRelativePath = Shared.xcconfig;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-couchfin";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Couchfin;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = Couchfin;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1480,6 +1866,15 @@
 			buildConfigurations = (
 				A2525D94DF2C452889218492 /* Debug */,
 				8B15529463764FCD87973DFF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CF0A00000000000000000003 /* Build configuration list for PBXNativeTarget "Couchfin macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF0A00000000000000000004 /* Debug */,
+				CF0A00000000000000000005 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -1721,6 +2116,141 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BD88CB402D77E6A0006BB5E3 /* XCRemoteSwiftPackageReference "TVOSPicker" */;
 			productName = TVOSPicker;
+		};
+		CF0A00000000000000000064 /* AsyncAlgorithms */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19011170000000000000001 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */;
+			productName = AsyncAlgorithms;
+		};
+		CF0A00000000000000000065 /* PerceptionCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19011170000000000000002 /* XCRemoteSwiftPackageReference "swift-perception" */;
+			productName = PerceptionCore;
+		};
+		CF0A00000000000000000066 /* CoreStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E13DD3C42716499E009D4DAF /* XCRemoteSwiftPackageReference "CoreStore" */;
+			productName = CoreStore;
+		};
+		CF0A00000000000000000067 /* Defaults */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E13DD3D127168E65009D4DAF /* XCRemoteSwiftPackageReference "Defaults" */;
+			productName = Defaults;
+		};
+		CF0A00000000000000000068 /* Algorithms */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E1002B662793CFBA00E47059 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
+			productName = Algorithms;
+		};
+		CF0A00000000000000000069 /* Nuke */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = Nuke;
+		};
+		CF0A0000000000000000006A /* NukeExtensions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeExtensions;
+		};
+		CF0A0000000000000000006B /* NukeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19E6E0328A0B958005C10C8 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeUI;
+		};
+		CF0A0000000000000000006C /* BlurHashKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19E6E0828A0BEFF005C10C8 /* XCRemoteSwiftPackageReference "BlurHashKit" */;
+			productName = BlurHashKit;
+		};
+		CF0A0000000000000000006D /* Files */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E1575E3A293C6B15001665B1 /* XCRemoteSwiftPackageReference "Files" */;
+			productName = Files;
+		};
+		CF0A0000000000000000006E /* Pulse */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E15210522946DF1B00375CC2 /* XCRemoteSwiftPackageReference "Pulse" */;
+			productName = Pulse;
+		};
+		CF0A0000000000000000006F /* PulseLogHandler */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E1DC9812296DC06200982F06 /* XCRemoteSwiftPackageReference "PulseLogHandler" */;
+			productName = PulseLogHandler;
+		};
+		CF0A00000000000000000070 /* PulseUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E15210522946DF1B00375CC2 /* XCRemoteSwiftPackageReference "Pulse" */;
+			productName = PulseUI;
+		};
+		CF0A00000000000000000071 /* OrderedCollections */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19DDEC52948EF9900954E10 /* XCRemoteSwiftPackageReference "swift-collections" */;
+			productName = OrderedCollections;
+		};
+		CF0A00000000000000000072 /* SwiftUIIntrospect */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5335256F265EA0A0006CCA86 /* XCRemoteSwiftPackageReference "SwiftUI-Introspect" */;
+			productName = SwiftUIIntrospect;
+		};
+		CF0A00000000000000000073 /* SVGKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E1153DCE2BBB634F00424D36 /* XCRemoteSwiftPackageReference "SVGKit" */;
+			productName = SVGKit;
+		};
+		CF0A00000000000000000074 /* KeychainSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E145EB492BE16849003BF6F3 /* XCRemoteSwiftPackageReference "keychain-swift" */;
+			productName = KeychainSwift;
+		};
+		CF0A00000000000000000075 /* IdentifiedCollections */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E176EBDC2D050067009F4CF1 /* XCRemoteSwiftPackageReference "swift-identified-collections" */;
+			productName = IdentifiedCollections;
+		};
+		CF0A00000000000000000076 /* Transmission */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E164308A2E3AA9710028D4E8 /* XCRemoteSwiftPackageReference "Transmission" */;
+			productName = Transmission;
+		};
+		CF0A00000000000000000077 /* JellyfinAPI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E1BD95B02FBE8E44001CDA57 /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */;
+			productName = JellyfinAPI;
+		};
+		CF0A00000000000000000078 /* StatefulMacros */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E1240A272FEA4F69004E6588 /* XCRemoteSwiftPackageReference "StatefulMacro" */;
+			productName = StatefulMacros;
+		};
+		CF0A00000000000000000079 /* FactoryKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E192608128D2D0DB002314B4 /* XCRemoteSwiftPackageReference "Factory" */;
+			productName = FactoryKit;
+		};
+		CF0A0000000000000000007A /* CollectionVGrid */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E12CDBBD2FFB592A00828742 /* XCRemoteSwiftPackageReference "CollectionVGrid" */;
+			productName = CollectionVGrid;
+		};
+		CF0A0000000000000000007B /* CollectionHStack */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E16C08F5305A385900895062 /* XCRemoteSwiftPackageReference "CollectionHStack" */;
+			productName = CollectionHStack;
+		};
+		CF0A0000000000000000007C /* MediaAccessibilityKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E17E76BC30A0F39F00DE148E /* XCRemoteSwiftPackageReference "MediaAccessibilityKit" */;
+			productName = MediaAccessibilityKit;
+		};
+		CF0A0000000000000000007D /* MPVUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19005010000000000000005 /* XCLocalSwiftPackageReference "Vendor/MPVUI" */;
+			productName = MPVUI;
+		};
+		CF0A0000000000000000007E /* SwiftfinMacros */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E19009260000000000000005 /* XCLocalSwiftPackageReference "SwiftfinMacros" */;
+			productName = SwiftfinMacros;
 		};
 		E1002B672793CFBA00E47059 /* Algorithms */ = {
 			isa = XCSwiftPackageProductDependency;

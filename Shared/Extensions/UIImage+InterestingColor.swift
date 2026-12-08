@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-import UIKit
 
 extension UIImage {
 
@@ -27,8 +26,17 @@ extension UIImage {
         )
     }
 
+    /// Couchfin: `NSImage` has no `cgImage` property on macOS.
+    private var sampledCGImage: CGImage? {
+        #if os(macOS)
+        cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #else
+        cgImage
+        #endif
+    }
+
     private func quantizedColorSample() -> ColorSample? {
-        guard let cgImage else { return nil }
+        guard let cgImage = sampledCGImage else { return nil }
 
         let maximumSampleDimension = 48
         let aspectRatio = Double(cgImage.width) / Double(cgImage.height)

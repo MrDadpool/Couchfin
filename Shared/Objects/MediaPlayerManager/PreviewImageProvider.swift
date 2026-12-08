@@ -7,7 +7,7 @@
 //
 
 import JellyfinAPI
-import UIKit
+import SwiftUI
 
 @MainActor
 final class PreviewImageProvider {

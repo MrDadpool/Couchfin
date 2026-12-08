@@ -10,7 +10,7 @@ import FactoryKit
 import Foundation
 import Nuke
 import Pulse
-import UIKit
+import SwiftUI
 
 extension ImagePipeline {
 

@@ -111,7 +111,9 @@ final class AVMediaPlayer: NSObject, MediaPlayer, MediaPlayerMetadataProviding {
         playerItem.add(output)
         subtitleOutput = output
 
+        #if !os(macOS)
         playerItem.externalMetadata = item.baseItem.avMetadata
+        #endif
         player.replaceCurrentItem(with: playerItem)
         observePlayback(of: playerItem, item: item, generation: generation)
 
@@ -125,7 +127,9 @@ final class AVMediaPlayer: NSObject, MediaPlayer, MediaPlayerMetadataProviding {
     func updateMetadata(for item: MediaPlayerItem, artwork: UIImage?) {
         guard loadedItem === item, let playerItem = player.currentItem else { return }
 
+        #if !os(macOS)
         playerItem.externalMetadata = item.baseItem.nowPlayableStaticMetadata().avMetadata(artwork: artwork)
+        #endif
     }
 
     func play() {

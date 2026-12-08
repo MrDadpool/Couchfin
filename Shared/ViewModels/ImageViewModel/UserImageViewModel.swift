@@ -9,7 +9,7 @@
 import Foundation
 import JellyfinAPI
 import Nuke
-import UIKit
+import SwiftUI
 
 @MainActor
 @Stateful

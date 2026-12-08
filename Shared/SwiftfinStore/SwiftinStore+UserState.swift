@@ -11,7 +11,7 @@ import FactoryKit
 import Foundation
 import JellyfinAPI
 import KeychainSwift
-import UIKit
+import SwiftUI
 
 extension SwiftfinStore.State {
 

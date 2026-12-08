@@ -7,7 +7,7 @@
 //
 
 import Files
-import UIKit
+import SwiftUI
 
 @MainActor
 final class PlaybackTemporaryFiles {

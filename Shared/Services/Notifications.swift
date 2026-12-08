@@ -11,7 +11,7 @@ import Combine
 import FactoryKit
 import Foundation
 import JellyfinAPI
-import UIKit
+import SwiftUI
 
 extension Container {
 
@@ -150,9 +150,11 @@ extension Notifications.Key {
         Key("didStartPlayback")
     }
 
+    #if !os(macOS)
     static var interruption: Key<Void> {
         Key(AVAudioSession.interruptionNotification)
     }
+    #endif
 
     // MARK: - UIAccessibility
 
@@ -192,6 +194,7 @@ extension Notifications.Key {
         Key(UIScene.willEnterForegroundNotification)
     }
 
+    // Couchfin: macOS has no AVAudioSession.
     #if os(tvOS)
     static var avAudioSessionInterruption: Key<(AVAudioSession.InterruptionType, AVAudioSession.InterruptionOptions)> {
         Key(AVAudioSession.interruptionNotification) { userInfo in
@@ -207,7 +210,7 @@ extension Notifications.Key {
             return (type, options)
         }
     }
-    #else
+    #elseif os(iOS)
     /// Couchfin: iOS 27 replaces the interruption notification. Sent when the audio session stops being active;
     /// `.system` means another app or the system took it (an interruption), `.app` means we deactivated it.
     static var avAudioSessionDidBecomeInactive: Key<AVAudioSession.DeactivationSource> {
@@ -224,9 +227,11 @@ extension Notifications.Key {
     }
     #endif
 
+    #if !os(macOS)
     static var avAudioSessionRouteChange: Key<AVAudioSession.RouteChangeReason> {
         Key(AVAudioSession.routeChangeNotification) { userInfo in
             (userInfo[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
         }
     }
+    #endif
 }

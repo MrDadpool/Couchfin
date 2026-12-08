@@ -10,7 +10,6 @@ import Defaults
 import FactoryKit
 import Foundation
 import SwiftUI
-import UIKit
 
 // TODO: organize
 // TODO: all user settings could be moved to `StoredValues`?

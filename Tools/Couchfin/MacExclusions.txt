@@ -1,0 +1,51 @@
+# Files the Couchfin macOS target does NOT compile (PLAN.md §3b).
+# Folders expand to every file inside. After editing, run:
+#   python3 Tools/Couchfin/sync_mac_exclusions.py .
+# Mac stand-ins for excluded types live in "Couchfin macOS/".
+
+# --- Shared: UIKit-only code ---
+Shared/Components/EPG                      # live TV guide: UICollectionView layout
+Shared/Objects/EPG
+Shared/Components/PreferencesView           # UIViewController hosting (orientation, key/press commands)
+Shared/Components/BlurView.swift            # Mac version in Couchfin macOS/Platform
+Shared/Components/EmptyHitTestView.swift
+Shared/Components/FadeContentTransitionView.swift
+Shared/Objects/DirectionalPanGestureRecognizer.swift
+Shared/Extensions/ViewExtensions/Modifiers/ThemePreferencesModifier.swift
+Shared/Extensions/ViewExtensions/Modifiers/ScrollViewOffsetModifier.swift
+Shared/Views/VideoPlayer/Container/VideoPlayer+Container.swift   # iOS/tvOS player container (UIViewController); Mac player is M2
+Shared/Views/VideoPlayer/Container/VideoPlayer+TabletopReflection.swift
+Shared/Views/VideoPlayer/Container/VideoPlayer+LayoutView.swift
+Shared/Components/FastSVGView.swift
+Shared/ViewModels/EPGViewModel.swift         # live TV guide
+Shared/Views/ItemView/Components/ActionButtons/EditActionButton.swift   # item editing is iPhone/iPad only (also excluded on tvOS)
+
+# --- iOS folder ---
+Swiftfin/App/SwiftfinApp.swift              # Mac has its own @main
+Swiftfin/Resources/Info.plist
+Swiftfin/Resources/Swiftfin.entitlements
+Swiftfin/Views/VideoPlayer
+Swiftfin/Views/PhotoCropView                # Mantis is iOS only
+Swiftfin/Views/JellyfinWebView.swift
+Swiftfin/Components/GestureView.swift
+Swiftfin/Components/NotchReader.swift
+Swiftfin/Extensions/View/Modifiers/PhotoPickerModifier.swift
+Swiftfin/Extensions/View/Modifiers/NavigationBarDrawerButtons
+Swiftfin/Extensions/View/View-iOS.swift     # Mac version: Couchfin macOS/Extensions/View-macOS.swift
+Swiftfin/Views/AdminDashboardView           # admin is not on Mac v1 (PLAN.md §3b)
+Swiftfin/Views/ItemEditorView               # item metadata editing: iPhone/iPad only
+Swiftfin/Components/UnmaskSecureField.swift # shared SecureField helper only uses it on iOS
+Shared/Extensions/UIImage.swift             # Mac version: Couchfin macOS/Extensions/NSImage+Shared.swift
+Shared/Extensions/UIApplication.swift       # Mac: UIKitCompat.swift
+Shared/Extensions/UIGestureRecognizer.swift
+Shared/Extensions/UIInterfaceOrientationMask.swift
+Shared/Components/HourMinutePicker.swift    # Mac version in MacComponents.swift
+Shared/Views/EPGView                        # live TV guide grid; Mac placeholder in MacComponents.swift
+Shared/Views/VideoPlayer/Components/Toolbar             # iOS/tvOS player controls (need per-platform PlaybackControls); Mac controls are M2
+Shared/Views/VideoPlayer/Components/PlaybackProgress
+Shared/Objects/MediaPlayerManager/Supplements/EPGSupplement.swift   # live TV guide in the player
+Shared/Views/VideoPlayer/VideoPlayer.swift                      # player root uses the iOS container; Mac root in Couchfin macOS/Player
+Shared/Views/VideoPlayer/Container/VideoPlayer+Supplements.swift
+Shared/Views/VideoPlayer/Components/AVVideoPlayerView.swift     # UIView surface; Mac version in Couchfin macOS/Player
+Shared/Views/VideoPlayer/Components/PreviewImageView.swift      # needs iOS PlaybackControls
+Swiftfin/Views/AppPermissionsView.swift      # iOS permissions screen (route is iOS only)

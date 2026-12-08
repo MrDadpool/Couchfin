@@ -7,7 +7,7 @@
 //
 
 import Accessibility
-import UIKit
+import SwiftUI
 
 @MainActor
 enum SystemSettings {

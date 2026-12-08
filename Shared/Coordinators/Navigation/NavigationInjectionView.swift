@@ -90,6 +90,32 @@ struct NavigationInjectionView: View {
             }
             .transformEnvironment(\.frameForParentView) { $0[.tabView] = nil }
         }
+        #elseif os(macOS)
+        // Couchfin macOS (PLAN.md §3b T1): sheets are sheets. Full-screen routes (the player) open
+        // as a large sheet until the player window lands in M2 (`openWindow`).
+        .sheet(
+            item: $coordinator.presentedSheet
+        ) {
+            coordinator.presentedSheet = nil
+        } content: { presentedRoute in
+            NavigationInjectionView(coordinator: presentedRoute.coordinator) {
+                presentedRoute.route
+                    .destination
+                    .removingViewContext(.isTabRoot)
+            }
+            .frame(minWidth: 520, minHeight: 480)
+        }
+        .sheet(
+            item: $coordinator.presentedFullScreen
+        ) { presentedRoute in
+            NavigationInjectionView(coordinator: presentedRoute.coordinator) {
+                presentedRoute.route
+                    .destination
+                    .removingViewContext(.isTabRoot)
+            }
+            .frame(minWidth: 900, minHeight: 600)
+            .background(.black)
+        }
         #else
         .sheet(
             item: $coordinator.presentedSheet
