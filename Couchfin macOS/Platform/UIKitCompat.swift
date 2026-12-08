@@ -281,13 +281,21 @@ final class UIApplication {
 
     static let shared = UIApplication()
 
+    // Unlike iOS, NSWorkspace will open files and launch apps. URLs can come from the
+    // server (trailers, socket commands), so only web pages and System Settings open.
+    private static let openableSchemes: Set<String> = ["http", "https", "x-apple.systempreferences"]
+
     @discardableResult
     func open(_ url: URL) async -> Bool {
-        NSWorkspace.shared.open(url)
+        guard let scheme = url.scheme?.lowercased(), Self.openableSchemes.contains(scheme) else { return false }
+        return NSWorkspace.shared.open(url)
     }
 
     func open(_ url: URL, options: [AnyHashable: Any] = [:], completionHandler: ((Bool) -> Void)? = nil) {
-        completionHandler?(NSWorkspace.shared.open(url))
+        Task { @MainActor in
+            let opened = await open(url)
+            completionHandler?(opened)
+        }
     }
 
     static var appVersion: String? {
