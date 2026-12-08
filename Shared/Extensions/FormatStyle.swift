@@ -10,7 +10,6 @@ import Foundation
 
 // TODO: break into separate files
 
-@available(*, deprecated, message: "Use `Duration` instead.")
 extension FormatStyle where Self == Duration.UnitsFormatStyle {
 
     static var spokenRuntime: Duration.UnitsFormatStyle {
