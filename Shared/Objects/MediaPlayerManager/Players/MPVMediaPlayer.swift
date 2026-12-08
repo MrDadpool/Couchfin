@@ -404,7 +404,14 @@ extension MPVMediaPlayer: VideoMediaPlayer {
 
     private func updateMediaInformation(_ value: MPVMediaInformation, for item: MediaPlayerItem) {
         let tracksChanged = information.tracks != value.tracks
+        let decodingChanged = information.videoCodec != value.videoCodec || information.hardwareDecoder != value.hardwareDecoder
         information = value
+
+        // Couchfin: software decoding runs the CPU flat out and heats the phone. Log which one is in use.
+        if decodingChanged, let codec = value.videoCodec {
+            let decoder = value.hardwareDecoder.flatMap { $0.isEmpty || $0 == "no" ? nil : $0 }
+            Logger.couchfin().info("Video decoding: \(codec), \(decoder.map { "hardware (\($0))" } ?? "software")")
+        }
 
         let size = value.presentationDimensions.map { CGSize(width: $0.width, height: $0.height) } ?? .zero
 

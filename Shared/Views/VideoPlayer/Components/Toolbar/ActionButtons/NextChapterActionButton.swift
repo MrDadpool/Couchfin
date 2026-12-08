@@ -29,7 +29,8 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
                     mediaSession.seek(to: start)
                     mediaSession.setPlaybackRequestStatus(status: .playing)
                 }
-                .disabled(supplement.nextChapterStart(after: mediaSession.seconds) == nil)
+                // Couchfin: `playbackSeconds` holds still while controls are hidden; the live time changes every frame.
+                .disabled(supplement.nextChapterStart(after: viewState.playbackSeconds) == nil)
             }
         }
     }

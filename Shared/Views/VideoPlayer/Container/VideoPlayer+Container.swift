@@ -142,6 +142,9 @@ extension VideoPlayer {
 
             @State
             private var announcedSeconds: Duration = .zero
+
+            @Environment(\.accessibilityVoiceOverEnabled)
+            private var isVoiceOverRunning
             #endif
 
             let player: (VideoLayout) -> AnyView
@@ -232,14 +235,45 @@ extension VideoPlayer {
 
                     isAccessibilityFocused = true
                 }
-                .onChange(of: mediaSession.seconds, initial: true) {
-                    guard !isAccessibilityFocused else { return }
-
-                    announcedSeconds = mediaSession.seconds
+                .background {
+                    // Couchfin: read the live position in a small child, and only for VoiceOver. Reading it
+                    // here rebuilt this view, and the video surface inside it, on every video frame.
+                    if isVoiceOverRunning {
+                        AnnouncedPositionTracker(
+                            announcedSeconds: $announcedSeconds,
+                            isPaused: isAccessibilityFocused
+                        )
+                    }
                 }
                 #endif
             }
         }
+
+        #if os(iOS)
+        /// Couchfin: keeps the video's spoken position current, once a second.
+        private struct AnnouncedPositionTracker: View {
+
+            @Environment(MediaSession.self)
+            private var mediaSession
+
+            @Binding
+            var announcedSeconds: Duration
+
+            /// While VoiceOver focus is on the video, the value holds still so it is not re-read mid-sentence.
+            let isPaused: Bool
+
+            @ContentBuilder
+            var body: some View {
+                Color.clear
+                    .accessibilityHidden(true)
+                    .onChange(of: mediaSession.seconds.components.seconds, initial: true) {
+                        guard !isPaused else { return }
+
+                        announcedSeconds = mediaSession.seconds
+                    }
+            }
+        }
+        #endif
 
         private struct PlaybackControlsContainerView: View {
 
