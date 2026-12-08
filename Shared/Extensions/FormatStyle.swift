@@ -103,13 +103,6 @@ struct VerbatimFormatStyle<Value: CustomStringConvertible>: FormatStyle {
     }
 }
 
-struct DisplayableFormatStyle<Value: Displayable>: FormatStyle {
-
-    func format(_ value: Value) -> String {
-        value.displayTitle
-    }
-}
-
 extension FormatStyle where Self == PlaybackRateStyle {
 
     static var playbackRate: PlaybackRateStyle {

@@ -18,13 +18,6 @@ extension View {
     }
 
     @ContentBuilder
-    func assign<P: Publisher>(_ publisher: P, to binding: Binding<P.Output>) -> some View where P.Failure == Never {
-        onReceive(publisher) { output in
-            binding.wrappedValue = output
-        }
-    }
-
-    @ContentBuilder
     func blurred(style: UIBlurEffect.Style = .regular) -> some View {
         overlay {
             BlurView(style: style)
@@ -261,32 +254,6 @@ extension View {
         modifier(MaskGradientModifier(style: gradient, stops: stops()))
     }
 
-    @ContentBuilder
-    func onAppDidEnterBackground(_ action: @escaping () -> Void) -> some View {
-        onNotification(.applicationDidEnterBackground, perform: action)
-    }
-
-    @ContentBuilder
-    func onAppWillEnterForeground(_ action: @escaping () -> Void) -> some View {
-        onNotification(.applicationWillEnterForeground, perform: action)
-    }
-
-    @ContentBuilder
-    func onAppWillResignActive(_ action: @escaping () -> Void) -> some View {
-        onNotification(.applicationWillResignActive, perform: action)
-    }
-
-    @ContentBuilder
-    func onAppWillTerminate(_ action: @escaping () -> Void) -> some View {
-        onNotification(.applicationWillTerminate, perform: action)
-    }
-
-    /// Perform an action on the final disappearance of a `View`.
-    @ContentBuilder
-    func onFinalDisappear(perform action: @escaping () -> Void) -> some View {
-        modifier(OnFinalDisappearModifier(action: action))
-    }
-
     /// Perform an action on the first appearance of a `View`.
     @ContentBuilder
     func onFirstAppear(perform action: @escaping () -> Void) -> some View {
@@ -301,16 +268,6 @@ extension View {
                 onReceive: action
             )
         )
-    }
-
-    @ContentBuilder
-    func onSceneDidEnterBackground(_ action: @escaping () -> Void) -> some View {
-        onNotification(.sceneDidEnterBackground, perform: action)
-    }
-
-    @ContentBuilder
-    func onScenePhase(_ phase: ScenePhase, _ action: @escaping () -> Void) -> some View {
-        modifier(OnScenePhaseChangedModifier(phase: phase, action: action))
     }
 
     @ContentBuilder

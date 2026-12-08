@@ -18,10 +18,6 @@ extension View {
     #endif
 
     #if os(tvOS)
-    @ContentBuilder
-    func pressCommands(@ArrayBuilder<PressCommandAction> _ commands: () -> [PressCommandAction]) -> some View {
-        preference(key: PressCommandsPreferenceKey.self, value: commands())
-    }
     #endif
 
     /// - Important: This does nothing on tvOS.

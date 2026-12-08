@@ -44,11 +44,6 @@ final class UserSessionManager: ObservableObject {
         case accountUnavailable
     }
 
-    enum AuthenticationError: Error {
-
-        case missingAuthenticationAction
-    }
-
     @Injected(\.keychainService)
     private var keychain: KeychainSwift
 

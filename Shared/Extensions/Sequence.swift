@@ -10,15 +10,6 @@ import Foundation
 
 extension Sequence {
 
-    func coalesced<Value>(property keyPath: WritableKeyPath<Element, Value?>, with value: Value) -> [Element] {
-        map { element in
-            var element = element
-            element[keyPath: keyPath] = element[keyPath: keyPath] ?? value
-
-            return element
-        }
-    }
-
     func compacted(using keyPath: KeyPath<Element, some Any?>) -> [Element] {
         filter { $0[keyPath: keyPath] != nil }
     }
@@ -66,10 +57,6 @@ extension Sequence {
 
     func subtracting<Value: Equatable>(_ other: some Sequence<Value>, using keyPath: KeyPath<Element, Value>) -> [Element] {
         filter { !other.contains($0[keyPath: keyPath]) }
-    }
-
-    func zipped<Value>(map mapToOther: (Element) throws -> Value) rethrows -> [(Element, Value)] {
-        try map { try ($0, mapToOther($0)) }
     }
 }
 

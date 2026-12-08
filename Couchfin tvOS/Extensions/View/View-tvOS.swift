@@ -27,22 +27,10 @@ extension View {
 
     /// - Important: This does nothing on tvOS.
     @ContentBuilder
-    func navigationBarTitleDisplayMode(_ mode: NavigationBarItem.TitleDisplayMode) -> some View {
-        self
-    }
-
-    /// - Important: This does nothing on tvOS.
-    @ContentBuilder
     func navigationBarCloseButton(
         disabled: Bool = false,
         _ action: @escaping () -> Void
     ) -> some View {
-        self
-    }
-
-    /// - Important: This does nothing on tvOS.
-    @ContentBuilder
-    func statusBarHidden() -> some View {
         self
     }
 

@@ -8,8 +8,6 @@
 
 import SwiftUI
 
-typealias MenuContentGroupBuilder = ArrayBuilder<MenuContentGroup>
-
 @MainActor
 struct MenuContentGroup: Identifiable, Equatable {
 

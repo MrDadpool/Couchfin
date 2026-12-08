@@ -64,22 +64,6 @@ extension Int {
     }
 }
 
-struct MilliseondFormatter: FormatStyle {
-
-    func format(_ value: Int) -> String {
-        let isNegative = value < 0
-        let value = abs(value)
-        let seconds = "\(value / 1000)"
-        let milliseconds = "\(value % 1000)".first ?? "0"
-
-        return seconds
-            .appending(".")
-            .appending(milliseconds)
-            .appending("s")
-            .prepending("-", if: isNegative)
-    }
-}
-
 struct SecondFormatter: FormatStyle {
 
     func format(_ value: Int) -> String {

@@ -117,14 +117,6 @@ extension String {
         }
     }
 
-    func removeRegexMatches(pattern: String, replaceWith: String = "") -> String {
-        do {
-            let regex = try NSRegularExpression(pattern: pattern, options: .caseInsensitive)
-            let range = NSRange(location: 0, length: count)
-            return regex.stringByReplacingMatches(in: self, options: [], range: range, withTemplate: replaceWith)
-        } catch { return self }
-    }
-
     func leftPad(maxWidth width: Int, with character: Character) -> String {
         guard count < width else { return self }
 

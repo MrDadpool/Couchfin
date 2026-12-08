@@ -27,7 +27,6 @@ import SwiftUI
 @Stateful
 final class UserSignInViewModel: ObservableObject {
 
-    typealias AccessPolicyPair = (policy: LocalUserAccessPolicy, evaluated: any EvaluatedLocalUserAccessPolicy)
     typealias UserStateDataPair = (state: (state: UserState, accessToken: String), data: UserDto)
 
     struct EvaluatedPolicyMap {

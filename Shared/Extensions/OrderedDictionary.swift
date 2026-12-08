@@ -14,14 +14,6 @@ extension OrderedDictionary {
         !isEmpty
     }
 
-    func compactKeys<WrappedKey: Hashable>() -> OrderedDictionary<WrappedKey, Value> where Key == WrappedKey? {
-        reduce(into: OrderedDictionary<WrappedKey, Value>()) { result, pair in
-            if let unwrappedKey = pair.key {
-                result[unwrappedKey] = pair.value
-            }
-        }
-    }
-
     func sortedKeys(by areInIncreasingOrder: (Key, Key) -> Bool) -> Self {
         let sortedKeys = keys.sorted(by: areInIncreasingOrder)
 

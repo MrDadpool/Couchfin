@@ -16,12 +16,6 @@ extension Dictionary {
         return copy
     }
 
-    func removingValue(for key: Key) -> Self {
-        var copy = self
-        copy.removeValue(forKey: key)
-        return copy
-    }
-
     subscript(key: Key?) -> Value? {
         guard let key else { return nil }
 
