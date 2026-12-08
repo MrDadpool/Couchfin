@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -17,7 +17,7 @@ import SwiftUI
 final class NowPlayableObserver: MediaSessionObserver {
 
     private var isActive = false
-    private let logger = Logger.swiftfin()
+    private let logger = Logger.couchfin()
     private weak var mediaSession: MediaSession?
     private weak var observedItem: MediaPlayerItem?
     private var ownsAudioSession = false

@@ -2,6 +2,18 @@
 
 What Phase 0 changed from "Swiftfin" / Jellyfin branding to Couchfin, and what was left alone on purpose. Internal names stay "Swiftfin" so upstream rebases stay clean.
 
+## Full rename (2026-12-08)
+
+Everything below "Left alone on purpose" was renamed in one commit, at David's request:
+
+- Folders: `Swiftfin/` → `Couchfin/`, `Swiftfin tvOS/` → `Couchfin tvOS/`, `SwiftfinMacros/` → `CouchfinMacros/`, `Shared/SwiftfinStore/` → `Shared/CouchfinStore/`, `Swiftfin.xcodeproj` → `Couchfin.xcodeproj`.
+- Swift names (`CouchfinStore`, `CouchfinApp`, `CouchfinDefaults`, `ImagePipeline.Couchfin`, `Logger.couchfin()`, `L10n.couchfin`…), docs, CI, templates, license headers ("Couchfin is subject to the terms of the Mozilla Public License"; the Jellyfin copyright line is unchanged).
+- Saved-data names: `Couchfin.sqlite`, the `couchfinApp` defaults suite and keychain owner, `couchfin-all`. **Installs from before this change start signed out with default settings.**
+
+Still "Swiftfin" because they name the upstream project: URLs and the `jellyfin/Swiftfin` slug, the About "Based on Swiftfin" row (`L10n.basedOnSwiftfin`), `NOTICE.md`, the upstream part of `README.md`, and this history file and `PLAN.md`.
+
+Upstream merges now need rename-aware merging (`git merge -X find-renames`); every upstream file's header line differs.
+
 ## Changed
 
 | Area | Where | Change |

@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -64,7 +64,7 @@ struct AppSettingsView: View {
     @ContentBuilder
     var body: some View {
         Form(image: .couchfinLogo) {
-            Section(L10n.swiftfin) {
+            Section(L10n.couchfin) {
                 ChevronButton(L10n.aboutApp) {
                     router.route(to: .aboutApp)
                 }

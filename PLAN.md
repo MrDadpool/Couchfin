@@ -1,5 +1,7 @@
 # Couchfin v1 plan
 
+> 2026-12-08: the codebase was renamed Swiftfin → Couchfin (folders, project, types). Paths below written before that say `Swiftfin/`; read them as `Couchfin/`. See Documentation/couchfin-rebrand-inventory.md.
+
 Status: draft, waiting for David's approval. Nothing implemented yet.
 Mapped against upstream jellyfin/Swiftfin `main` @ f73445d (2026-12-01), read from a scratch clone.
 

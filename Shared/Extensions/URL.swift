@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -16,13 +16,13 @@ extension URL {
         self.init(string: string)
     }
 
-    static let swiftfinGithub: URL = URL(string: "https://github.com/MrDadpool/Couchfin")!
+    static let couchfinGithub: URL = URL(string: "https://github.com/MrDadpool/Couchfin")!
 
-    static let swiftfinGithubLicense: URL = URL(string: "https://github.com/MrDadpool/Couchfin/blob/main/LICENSE.md")!
+    static let couchfinGithubLicense: URL = URL(string: "https://github.com/MrDadpool/Couchfin/blob/main/LICENSE.md")!
 
-    static let swiftfinGithubIssues: URL = URL(string: "https://github.com/MrDadpool/Couchfin/issues")!
+    static let couchfinGithubIssues: URL = URL(string: "https://github.com/MrDadpool/Couchfin/issues")!
 
-    static let swiftfinUpstreamGithub: URL = URL(string: "https://github.com/jellyfin/Swiftfin")!
+    static let couchfinUpstreamGithub: URL = URL(string: "https://github.com/jellyfin/Swiftfin")!
 
     static let jellyfinDocsBackup: URL = URL(string: "https://jellyfin.org/docs/general/administration/backup-and-restore/")!
 

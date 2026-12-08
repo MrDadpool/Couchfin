@@ -1,6 +1,6 @@
 # Player Differences
 
-Swiftfin offers two player engines: **MPV** and **AVPlayer**. MPV is the default and is recommended for the broadest compatibility.
+Couchfin offers two player engines: **MPV** and **AVPlayer**. MPV is the default and is recommended for the broadest compatibility.
 
 - Formats listed below are supported for direct playback but may be repackaged based on container.
 - Some popular/modern formats are tracked below but an engine's device profile may define more formats. If your media cannot play and isn't listed below, either check the device profile or transcode.
@@ -88,7 +88,7 @@ Swiftfin offers two player engines: **MPV** and **AVPlayer**. MPV is the default
 
 - [1] AV1 requires A17 Pro, M3, or newer for acceptable performance. Older devices that do not report AV1 capabilities have AV1 disabled by default.
 - [2] MPV only direct plays SDR H.264 (Baseline, Main, High, and High 10). Anamorphic video is transcoded.
-- [3] HEVC requires A8X Pro, M1, or newer for acceptable performance. Older devices that do not report HEVC capabilities have HEVC disabled by default. All devices supported by Swiftfin should have HEVC available.
+- [3] HEVC requires A8X Pro, M1, or newer for acceptable performance. Older devices that do not report HEVC capabilities have HEVC disabled by default. All devices supported by Couchfin should have HEVC available.
 - [4] Apple devices do not currently report hardware VP9 decoding, so AVPlayer will normally transcode VP9.
 - Unsupported codecs will require transcoding to play.
 
@@ -132,7 +132,7 @@ Swiftfin offers two player engines: **MPV** and **AVPlayer**. MPV is the default
 
 **Notes:**
 
-- [1] MPV presents Dolby Vision natively on supported hardware for HEVC Profile 5 and Profile 8 content. Subtitles are limited in this mode: text subtitles are shown by Swiftfin's own overlay, while image-based or styled (ASS) subtitles require server-side burn-in.
+- [1] MPV presents Dolby Vision natively on supported hardware for HEVC Profile 5 and Profile 8 content. Subtitles are limited in this mode: text subtitles are shown by Couchfin's own overlay, while image-based or styled (ASS) subtitles require server-side burn-in.
 - [2] MPV does not advertise these profiles as directly playable, so the server will tone map them.
 - [3] AVPlayer plays the base layer only and ignores the enhancement layer.
 - [4] HDR10+ plays as HDR10 and dynamic metadata is ignored.
@@ -159,8 +159,8 @@ These examples assume English language preferences, available tracks, and no rem
 | **Default**               | Jellyfin's choice based on track flags | Same Jellyfin choice            | Full English captions    |
 
 - Jellyfin **Always** prefers full subtitles in your account's language, then suitable forced subtitles, then Off.
-- With **Closed Captions + SDH** on, Swiftfin prefers your caption languages and captions with sound descriptions. If no full subtitles exist, tries forced subtitles matching the audio language, then Off.
-- With **Closed Captions + SDH** off, Swiftfin keeps Jellyfin's choice, including Off.
+- With **Closed Captions + SDH** on, Couchfin prefers your caption languages and captions with sound descriptions. If no full subtitles exist, tries forced subtitles matching the audio language, then Off.
+- With **Closed Captions + SDH** off, Couchfin keeps Jellyfin's choice, including Off.
 - **When Languages Don’t Match** only tries another suitable track when Jellyfin's chosen track is unavailable.
 
 - **Audio Descriptions** are selected automatically when a track is clearly labeled as described audio.

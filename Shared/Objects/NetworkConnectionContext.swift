@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -41,7 +41,7 @@ struct NetworkConnectionContext: Equatable {
 
     static func current() async -> NetworkConnectionContext {
         let monitor = NWPathMonitor()
-        let queue = DispatchQueue(label: "Swiftfin.NetworkConnectionContext")
+        let queue = DispatchQueue(label: "Couchfin.NetworkConnectionContext")
         let resumeState = ContinuationResumeState()
 
         return await withCheckedContinuation { continuation in

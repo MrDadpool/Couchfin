@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -274,7 +274,7 @@ extension CollectionVGrid {
     }
 }
 
-// MARK: - SplitLoginWindowView (Swiftfin tvOS/Components/SplitLoginWindowView.swift)
+// MARK: - SplitLoginWindowView (Couchfin tvOS/Components/SplitLoginWindowView.swift)
 
 /// Connect and sign-in screens take their non-iOS layout on Mac: two grouped forms side by side.
 struct SplitLoginWindowView<Leading: View, Trailing: View>: View {

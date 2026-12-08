@@ -21,20 +21,20 @@ Shared/ViewModels/EPGViewModel.swift         # live TV guide
 Shared/Views/ItemView/Components/ActionButtons/EditActionButton.swift   # item editing is iPhone/iPad only (also excluded on tvOS)
 
 # --- iOS folder ---
-Swiftfin/App/SwiftfinApp.swift              # Mac has its own @main
-Swiftfin/Resources/Info.plist
-Swiftfin/Resources/Swiftfin.entitlements
-Swiftfin/Views/VideoPlayer
-Swiftfin/Views/PhotoCropView                # Mantis is iOS only
-Swiftfin/Views/JellyfinWebView.swift
-Swiftfin/Components/GestureView.swift
-Swiftfin/Components/NotchReader.swift
-Swiftfin/Extensions/View/Modifiers/PhotoPickerModifier.swift
-Swiftfin/Extensions/View/Modifiers/NavigationBarDrawerButtons
-Swiftfin/Extensions/View/View-iOS.swift     # Mac version: Couchfin macOS/Extensions/View-macOS.swift
-Swiftfin/Views/AdminDashboardView           # admin is not on Mac v1 (PLAN.md §3b)
-Swiftfin/Views/ItemEditorView               # item metadata editing: iPhone/iPad only
-Swiftfin/Components/UnmaskSecureField.swift # shared SecureField helper only uses it on iOS
+Couchfin/App/CouchfinApp.swift              # Mac has its own @main
+Couchfin/Resources/Info.plist
+Couchfin/Resources/Couchfin.entitlements
+Couchfin/Views/VideoPlayer
+Couchfin/Views/PhotoCropView                # Mantis is iOS only
+Couchfin/Views/JellyfinWebView.swift
+Couchfin/Components/GestureView.swift
+Couchfin/Components/NotchReader.swift
+Couchfin/Extensions/View/Modifiers/PhotoPickerModifier.swift
+Couchfin/Extensions/View/Modifiers/NavigationBarDrawerButtons
+Couchfin/Extensions/View/View-iOS.swift     # Mac version: Couchfin macOS/Extensions/View-macOS.swift
+Couchfin/Views/AdminDashboardView           # admin is not on Mac v1 (PLAN.md §3b)
+Couchfin/Views/ItemEditorView               # item metadata editing: iPhone/iPad only
+Couchfin/Components/UnmaskSecureField.swift # shared SecureField helper only uses it on iOS
 Shared/Extensions/UIImage.swift             # Mac version: Couchfin macOS/Extensions/NSImage+Shared.swift
 Shared/Extensions/UIApplication.swift       # Mac: UIKitCompat.swift
 Shared/Extensions/UIGestureRecognizer.swift
@@ -48,4 +48,4 @@ Shared/Views/VideoPlayer/VideoPlayer.swift                      # player root us
 Shared/Views/VideoPlayer/Container/VideoPlayer+Supplements.swift
 Shared/Views/VideoPlayer/Components/AVVideoPlayerView.swift     # UIView surface; Mac version in Couchfin macOS/Player
 Shared/Views/VideoPlayer/Components/PreviewImageView.swift      # needs iOS PlaybackControls
-Swiftfin/Views/AppPermissionsView.swift      # iOS permissions screen (route is iOS only)
+Couchfin/Views/AppPermissionsView.swift      # iOS permissions screen (route is iOS only)

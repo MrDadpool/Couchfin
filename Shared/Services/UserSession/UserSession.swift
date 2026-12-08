@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -56,9 +56,9 @@ final class UserSession {
         // Connection changes replace only the transport, never the user session
         // or the item store retained by views and playback.
         let client = JellyfinClient(
-            configuration: .swiftfinConfiguration(url: url, accessToken: user.accessToken),
-            sessionConfiguration: .swiftfin,
-            sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.swiftfin())
+            configuration: .couchfinConfiguration(url: url, accessToken: user.accessToken),
+            sessionConfiguration: .couchfin,
+            sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.couchfin())
         )
 
         cachedClient = client

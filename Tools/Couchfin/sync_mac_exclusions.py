@@ -1,9 +1,9 @@
 # Writes Mac membership exceptions from Tools/Couchfin/MacExclusions.txt
-# Lines: "Shared/<path>" or "Swiftfin/<path>"; a folder path expands to every file under it. '#' comments.
+# Lines: "Shared/<path>" or "Couchfin/<path>"; a folder path expands to every file under it. '#' comments.
 import os, re, sys
 root = sys.argv[1]
-P = os.path.join(root, "Swiftfin.xcodeproj/project.pbxproj")
-sets = {"Shared": "CF0A0000000000000000000A", "Swiftfin": "CF0A0000000000000000000B"}
+P = os.path.join(root, "Couchfin.xcodeproj/project.pbxproj")
+sets = {"Shared": "CF0A0000000000000000000A", "Couchfin": "CF0A0000000000000000000B"}
 lists = {k: set() for k in sets}
 for line in open(os.path.join(root, "Tools/Couchfin/MacExclusions.txt")):
     line = line.split("#")[0].strip()
@@ -24,7 +24,7 @@ for line in open(os.path.join(root, "Tools/Couchfin/MacExclusions.txt")):
     else:
         print("missing:", line)
 s = open(P).read()
-groups = {"Shared": "E14563272DFCAE6E008FF700", "Swiftfin": "E14560852DFCAE51008FF700"}
+groups = {"Shared": "E14563272DFCAE6E008FF700", "Couchfin": "E14560852DFCAE51008FF700"}
 for top, sid in sets.items():
     # Xcode drops empty exception sets when it re-saves the project; recreate and attach if missing.
     if f"\t\t{sid} /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {{" not in s:

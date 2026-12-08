@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -49,7 +49,7 @@ final class ConnectToServerViewModel {
         case initial
     }
 
-    let logger = Logger.swiftfin()
+    let logger = Logger.couchfin()
 
     private(set) var localServers: OrderedSet<ServerState> = []
 
@@ -72,8 +72,8 @@ final class ConnectToServerViewModel {
         }
 
         let client = JellyfinClient(
-            configuration: .swiftfinConfiguration(url: url),
-            sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.swiftfin())
+            configuration: .couchfinConfiguration(url: url),
+            sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.couchfin())
         )
 
         let response = try await client.send(Paths.getPublicSystemInfo)

@@ -1,7 +1,7 @@
 <div align="center">
-  <img alt="Swiftfin" src="./Resources/primary-wide.svg">
+  <img alt="Couchfin" src="./Resources/primary-wide.svg">
 
-  <h1>Swiftfin</h1>
+  <h1>Couchfin</h1>
   <img src="https://img.shields.io/badge/iOS-18+-red"/>
   <img src="https://img.shields.io/badge/tvOS-26+-red"/>
   <img src="https://img.shields.io/badge/Jellyfin-12.0-9962be"/>
@@ -18,7 +18,7 @@
 </div>
 
 <p align="center">
-  <b>Swiftfin</b> is a modern video client for the <a href="https://github.com/jellyfin/jellyfin">Jellyfin</a> media server.
+  <b>Couchfin</b> is a modern video client for the <a href="https://github.com/jellyfin/jellyfin">Jellyfin</a> media server.
 </p>
 
 ## 🛋️ About this fork

@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-/// Mac counterparts of `Swiftfin/Extensions/View/View-iOS.swift` (excluded on Mac: it imports Mantis).
+/// Mac counterparts of `Couchfin/Extensions/View/View-iOS.swift` (excluded on Mac: it imports Mantis).
 extension View {
 
     // TODO: (Mac M1): filter menu in the toolbar. The iOS drawer is UIKit-based.

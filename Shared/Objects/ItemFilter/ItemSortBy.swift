@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -76,7 +76,7 @@ extension ItemSortBy: Displayable, SupportedCaseIterable {
         }
     }
 
-    /// All `ItemSortBy` cases supported in Swiftfin
+    /// All `ItemSortBy` cases supported in Couchfin
     /// - This is the order displayed in `FilterView`s so order matters!
     static var supportedCases: [ItemSortBy] {
         [

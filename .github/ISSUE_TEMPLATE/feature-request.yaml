@@ -37,6 +37,6 @@ body:
       label: Describe the feature you'd like to see
       description: Please provide a clear and detailed description of the feature you're requesting.
       placeholder: |
-        I am looking for Swiftfin to support Music Libraries and Playlists. Ideally, this would use a folder structure so I would be able to see Artist > Album > Song.
+        I am looking for Couchfin to support Music Libraries and Playlists. Ideally, this would use a folder structure so I would be able to see Artist > Album > Song.
     validations:
       required: true

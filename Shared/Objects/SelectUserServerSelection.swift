@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -14,7 +14,7 @@ enum SelectUserServerSelection: RawRepresentable, Hashable, Storable {
     var rawValue: String {
         switch self {
         case .all:
-            "swiftfin-all"
+            "couchfin-all"
         case let .server(id):
             id
         }
@@ -22,7 +22,7 @@ enum SelectUserServerSelection: RawRepresentable, Hashable, Storable {
 
     init?(rawValue: String) {
         switch rawValue {
-        case "swiftfin-all":
+        case "couchfin-all":
             self = .all
         default:
             self = .server(id: rawValue)

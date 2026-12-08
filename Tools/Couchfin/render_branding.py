@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Couchfin is a fork of Swiftfin and is subject to the terms of the
+# Couchfin is a fork of Couchfin and is subject to the terms of the
 # Mozilla Public License, v2.0. If a copy of the MPL was not distributed
 # with this file, you can obtain one at https://mozilla.org/MPL/2.0/.
 #
@@ -26,9 +26,9 @@ GLYPH = SRC / "couchfin-glyph.svg"
 BACKGROUND = SRC / "couchfin-background.svg"
 LOGO = SRC / "couchfin-logo.svg"
 
-IOS_ICON = ROOT / "Swiftfin/Resources/AppIcons/AppIcon-couchfin.icon"
+IOS_ICON = ROOT / "Couchfin/Resources/AppIcons/AppIcon-couchfin.icon"
 LOGO_SET = ROOT / "Shared/Couchfin/CouchfinBranding.xcassets/couchfin-logo.imageset"
-TV = ROOT / "Swiftfin tvOS/Resources/Assets.xcassets/App Icon & Top Shelf Image.brandassets"
+TV = ROOT / "Couchfin tvOS/Resources/Assets.xcassets/App Icon & Top Shelf Image.brandassets"
 
 # Icon Composer background gradient for the iOS icon (top, bottom), display-p3 RGBA
 IOS_ICON_GRADIENT = ["display-p3:0.115,0.120,0.130,1.00000", "display-p3:0.055,0.058,0.065,1.00000"]

@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -59,7 +59,7 @@ extension SelectUserView {
                                 source: item.user.profileImageSource(
                                     client: item.server.client
                                 ),
-                                pipeline: .Swiftfin.local
+                                pipeline: .Couchfin.local
                             )
                             .subtleShadow()
                             .frame(width: viewLayout.value(standard: viewLayout.value(compact: 50, regular: 80), large: 120))

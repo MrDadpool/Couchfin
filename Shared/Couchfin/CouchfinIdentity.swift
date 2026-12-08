@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -22,7 +22,7 @@ enum CouchfinIdentity {
     }
 
     /// `DeviceId` field. Generated once and kept in the Keychain, so it survives
-    /// app updates and reinstalls and never collides with Swiftfin on the same device.
+    /// app updates and reinstalls and never collides with Couchfin on the same device.
     static let deviceID: String = loadOrCreateDeviceID(
         keychain: Container.shared.keychainService()
     )

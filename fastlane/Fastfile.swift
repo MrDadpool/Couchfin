@@ -89,7 +89,7 @@ class Fastfile: LaneFile {
     }
 
     private let bundleIdentifier = "com.dadmadeanapp.couchfin"
-    private let xcodeProject = "Swiftfin.xcodeproj"
+    private let xcodeProject = "Couchfin.xcodeproj"
     private let sourcePackagesPath = "build/SourcePackages"
 
     private var statusBarTime: String {

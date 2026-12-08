@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -93,8 +93,8 @@ final class UserImageViewModel: ViewModel {
 
         for width: CGFloat in [60, 120, 150] {
             if let url = user.profileImageSource(client: userSession.client, maxWidth: width).url {
-                await ImagePipeline.Swiftfin.local.removeItem(for: url)
-                await ImagePipeline.Swiftfin.posters.removeItem(for: url)
+                await ImagePipeline.Couchfin.local.removeItem(for: url)
+                await ImagePipeline.Couchfin.posters.removeItem(for: url)
             }
         }
     }

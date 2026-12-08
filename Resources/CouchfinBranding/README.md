@@ -19,7 +19,7 @@ python3 Tools/Couchfin/render_branding.py
 
 The script writes:
 
-- `Swiftfin/Resources/AppIcons/AppIcon-couchfin.icon` (Icon Composer bundle; background gradient set in the script)
+- `Couchfin/Resources/AppIcons/AppIcon-couchfin.icon` (Icon Composer bundle; background gradient set in the script)
 - `Shared/Couchfin/CouchfinBranding.xcassets/couchfin-logo.imageset/couchfin-logo.svg`
 - tvOS `App Icon & Top Shelf Image.brandassets` PNGs at their existing sizes
 

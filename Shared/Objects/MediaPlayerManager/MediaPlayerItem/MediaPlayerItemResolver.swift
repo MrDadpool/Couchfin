@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -30,7 +30,7 @@ enum MediaPlayerItemResolver {
             initialItem = channel
         }
 
-        let logger = Logger.swiftfin()
+        let logger = Logger.couchfin()
 
         guard let itemID = initialItem.id else {
             logger.critical("No item ID!")

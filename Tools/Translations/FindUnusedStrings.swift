@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -9,7 +9,7 @@
 import Foundation
 
 let localizationFile = "./Translations/en.lproj/Localizable.strings"
-let directoriesToScan = ["./Shared", "./Swiftfin", "./Swiftfin tvOS", "./Tools/Screenshots"]
+let directoriesToScan = ["./Shared", "./Couchfin", "./Couchfin tvOS", "./Tools/Screenshots"]
 let excludedFile = "./Shared/Strings/Strings.swift"
 let keyRegex = #/^\s*"(?<key>[^"\n]+)"\s*=/#
 let usageRegex = #/L10n\.`?(?<key>[a-zA-Z0-9_]+)`?/#

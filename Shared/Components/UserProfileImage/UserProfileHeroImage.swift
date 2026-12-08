@@ -1,5 +1,5 @@
 //
-// Swiftfin is subject to the terms of the Mozilla Public
+// Couchfin is subject to the terms of the Mozilla Public
 // License, v2.0. If a copy of the MPL was not distributed with this
 // file, you can obtain one at https://mozilla.org/MPL/2.0/.
 //
@@ -26,7 +26,7 @@ struct UserProfileHeroImage: View {
     var user: UserDto
 
     let source: ImageSource
-    var pipeline: ImagePipeline = .Swiftfin.posters
+    var pipeline: ImagePipeline = .Couchfin.posters
     let onUpdate: () -> Void
     let onDelete: () -> Void
 
@@ -41,7 +41,7 @@ struct UserProfileHeroImage: View {
                         UserProfileImage(
                             userID: user.id,
                             source: source,
-                            pipeline: userSession?.user.id == user.id ? .Swiftfin.local : .Swiftfin.posters
+                            pipeline: userSession?.user.id == user.id ? .Couchfin.local : .Couchfin.posters
                         )
                         .frame(width: 150, height: 150)
 
