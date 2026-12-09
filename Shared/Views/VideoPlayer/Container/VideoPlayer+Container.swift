@@ -787,7 +787,42 @@ extension VideoPlayer {
             if viewState.systemInsets != system {
                 viewState.systemInsets = system
             }
+
+            #if os(iOS)
+            updateProgressTrailingInset(system: system)
+            #endif
         }
+
+        #if os(iOS)
+        /// The status bar's last visible frame in this view; it keeps its place while hidden.
+        private var lastStatusBarFrame: CGRect?
+
+        /// Couchfin: on the open iPhone Duo the whole right edge is reserved for the side status bar, which
+        /// kept the playback bar short of that edge. Let the bar match the leading side when the status bar
+        /// stays clear of the bottom of the screen.
+        private func updateProgressTrailingInset(system: EdgeInsets) {
+            if let frame = view.window?.windowScene?.statusBarManager?.statusBarFrame, !frame.isEmpty {
+                lastStatusBarFrame = view.convert(frame, from: nil)
+            }
+
+            let bottomBand = CGRect(x: 0, y: view.bounds.height * 0.7, width: view.bounds.width, height: view.bounds.height * 0.3)
+            let isClear = system.trailing > system.leading && !(lastStatusBarFrame?.intersects(bottomBand) ?? false)
+            let inset: CGFloat? = isClear ? system.leading : nil
+
+            if viewState.progressTrailingInset != inset {
+                viewState.progressTrailingInset = inset
+                logger.info(
+                    "Playback bar trailing inset",
+                    metadata: [
+                        "safeArea": .string("\(system)"),
+                        "statusBar": .string(lastStatusBarFrame.map { "\($0)" } ?? "none"),
+                        "bounds": .string("\(view.bounds.size)"),
+                        "inset": .string(inset.map { "\($0)" } ?? "system"),
+                    ]
+                )
+            }
+        }
+        #endif
 
         private func adjustConstraints(isCompact: Bool) {
             let tabletop = tabletopRegion

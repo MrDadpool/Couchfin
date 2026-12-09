@@ -25,6 +25,8 @@ struct VideoPlayerControlsLayout<
     }
 
     let systemInsets: EdgeInsets
+    /// Couchfin: replaces the trailing system inset for the playback bar when set.
+    var progressTrailingInset: CGFloat?
     let edgePadding: CGFloat
     let showsProgress: Bool
     let showsSupplements: Bool
@@ -55,6 +57,13 @@ struct VideoPlayerControlsLayout<
             bottom: systemInsets.bottom,
             trailing: max(systemInsets.trailing, edgePadding)
         )
+    }
+
+    /// With the trailing system inset ignored, keep the leading side's margin on the trailing side.
+    private var progressTrailingPadding: CGFloat {
+        guard let progressTrailingInset else { return 0 }
+
+        return max(progressTrailingInset, edgePadding)
     }
 
     private var actionRegions: Set<Region> {
@@ -113,9 +122,10 @@ struct VideoPlayerControlsLayout<
 
             SafeRegionInset(edge: .bottom, id: Region.progress, clipsContent: false) {
                 progress
+                    .padding(.trailing, progressTrailingPadding)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { progressHeight = $0 }
             }
-            .ignoresSystemSafeRegion(edges: .top)
+            .ignoresSystemSafeRegion(edges: progressTrailingInset == nil ? .top : [.top, .trailing])
 
             SafeRegionItem(alignment: .top, clipsContent: false) {
                 toast

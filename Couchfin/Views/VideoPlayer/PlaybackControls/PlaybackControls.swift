@@ -47,6 +47,7 @@ extension VideoPlayer {
         var body: some View {
             VideoPlayerControlsLayout(
                 systemInsets: viewState.systemInsets,
+                progressTrailingInset: viewState.progressTrailingInset,
                 edgePadding: viewLayout.edgePadding,
                 showsProgress: viewState.isPresentingProgress,
                 showsSupplements: viewState.visibleElements.contains(.supplements),

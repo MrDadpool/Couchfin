@@ -33,6 +33,10 @@ extension VideoPlayer {
         var supplementHeight: CGFloat = 0
         var supplementVisibleHeight: CGFloat = 0
         var playbackButtonsInsets: EdgeInsets = .zero
+        /// Couchfin: trailing inset for the playback bar when the side status bar is clear of it (open iPhone
+        /// Duo, where the whole right edge is reserved but the status bar uses only part of it). Nil uses
+        /// the system inset.
+        var progressTrailingInset: CGFloat?
         #endif
 
         enum Presentation: Equatable {
