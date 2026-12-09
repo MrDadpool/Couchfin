@@ -48,6 +48,14 @@ final class MPVMediaPlayer {
     @ObservationIgnored
     private var subtitleLoads: [Int: Task<Bool, Never>] = [:]
 
+    /// Couchfin: start-up timing in the log, so a slow start shows where its time goes.
+    @ObservationIgnored
+    private let startupLogger = Logger.couchfin()
+    @ObservationIgnored
+    private var loadStartedAt: ContinuousClock.Instant?
+    @ObservationIgnored
+    private var loggedStartupEvents: Set<String> = []
+
     @ObservationIgnored
     private var observedState: MPVPlaybackState = .idle
     @ObservationIgnored
@@ -119,6 +127,11 @@ extension MPVMediaPlayer: VideoMediaPlayer {
         if audioLanguages.isNotEmpty {
             player.setProperty("alang", to: audioLanguages)
         }
+
+        loadStartedAt = .now
+        loggedStartupEvents = []
+        let resumeSeconds = item.baseItem.isLiveStream ? 0 : Int(item.baseItem.startSeconds?.seconds ?? 0)
+        startupLogger.info("Startup: loading \(item.url.isFileURL ? "file" : "stream"), resume at \(resumeSeconds)s")
 
         player.load(
             item.url,
@@ -332,6 +345,9 @@ extension MPVMediaPlayer: VideoMediaPlayer {
 
         case let .readinessChanged(ready):
             observedPlayback.isReady = ready
+            if ready {
+                logStartup("ready")
+            }
             publishPlaybackState()
 
             if ready, loadedItem === item {
@@ -341,6 +357,10 @@ extension MPVMediaPlayer: VideoMediaPlayer {
         case let .stateChanged(state):
             observedState = state
             publishPlaybackState()
+
+            if case .failed = state {} else {
+                logStartup("state \(state)")
+            }
 
             guard loadedItem === item else {
                 return
@@ -376,8 +396,22 @@ extension MPVMediaPlayer: VideoMediaPlayer {
         }
     }
 
+    /// Logs each start-up milestone once per load.
+    private func logStartup(_ event: String, detail: String = "") {
+        guard let loadStartedAt, loggedStartupEvents.insert(event).inserted else { return }
+
+        let elapsed = loadStartedAt.duration(to: .now).seconds
+        startupLogger.info("Startup: \(event)\(detail) after \(String(format: "%.2f", elapsed))s")
+    }
+
     private func updateTiming(position: Duration, duration: Duration, seekable: Bool, buffering: Bool) {
         mediaSession?.playerDidUpdatePosition(position, from: self)
+
+        if buffering {
+            logStartup("buffering")
+        } else if position > .zero, observedState == .playing {
+            logStartup("playing", detail: " at \(Int(position.seconds))s")
+        }
 
         let previous = observedPlayback
 

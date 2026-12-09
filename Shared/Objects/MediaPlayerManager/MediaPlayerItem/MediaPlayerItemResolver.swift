@@ -183,7 +183,40 @@ enum MediaPlayerItemResolver {
     ) async throws -> Int {
         guard configuration.requestedBitrate == .auto else { return configuration.requestedBitrate.rawValue }
 
-        let testSize = configuration.bitrateTestSize
+        // Couchfin: the speed test took 3-8 s over Tailscale and ran before every play. Measure once per
+        // server address, then reuse the result at once and refresh it in the background when it is old.
+        let key = "\(userSession.server.id)|\(userSession.client.configuration.url.absoluteString)"
+
+        if let cached = measuredBitrates[key] {
+            if cached.measuredAt.duration(to: .now) > bitrateRefreshInterval, !refreshingBitrateKeys.contains(key) {
+                refreshingBitrateKeys.insert(key)
+
+                Task {
+                    defer { refreshingBitrateKeys.remove(key) }
+
+                    if let bitrate = try? await measureBitrate(testSize: configuration.bitrateTestSize, userSession: userSession) {
+                        measuredBitrates[key] = (bitrate, .now)
+                    }
+                }
+            }
+
+            return cached.bitrate
+        }
+
+        let bitrate = try await measureBitrate(testSize: configuration.bitrateTestSize, userSession: userSession)
+        measuredBitrates[key] = (bitrate, .now)
+        return bitrate
+    }
+
+    /// Last measured bitrate per server and address.
+    private static var measuredBitrates: [String: (bitrate: Int, measuredAt: ContinuousClock.Instant)] = [:]
+    private static var refreshingBitrateKeys: Set<String> = []
+    private static let bitrateRefreshInterval: Duration = .seconds(300)
+
+    private static func measureBitrate(
+        testSize: PlaybackBitrateTestSize,
+        userSession: UserSession
+    ) async throws -> Int {
         let start = ContinuousClock.now
         _ = try await userSession.send(Paths.getBitrateTestBytes(size: testSize.rawValue))
 
