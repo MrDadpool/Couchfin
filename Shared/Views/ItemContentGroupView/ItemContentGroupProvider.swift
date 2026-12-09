@@ -31,6 +31,10 @@ final class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
 
     let id: String
 
+    /// Couchfin: tags the light refresh below so its own store writes don't ask for a rebuild.
+    private let playbackRefreshSource = UUID()
+    private var playbackRefreshTask: Task<Void, Never>?
+
     var displayTitle: String {
         item.displayTitle
     }
@@ -44,6 +48,9 @@ final class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
             .compactMap { [weak self, weak store] change -> ContentGroupRefreshRequest? in
                 guard let self, case let .updated(update) = change else { return nil }
 
+                // Couchfin: writes from the light refresh below never trigger another refresh.
+                guard ContentGroupRefreshRequest.currentSource != self.playbackRefreshSource else { return nil }
+
                 if update.itemID == self.id, update.metadataChanged {
                     return ContentGroupRefreshRequest()
                 }
@@ -54,9 +61,15 @@ final class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
 
                 let changedItem = store?[update.itemID]?.value
 
-                if update.itemID == self.id || changedItem?.seriesID == self.id || changedItem?.seasonID == self.id ||
-                    changedItem?.type == nil {
+                if update.itemID == self.id || changedItem?.type == nil {
                     return ContentGroupRefreshRequest()
+                }
+
+                // Couchfin: an episode's watched state or progress changed. Its card already shows the
+                // change from the shared store; rebuilding every section would replace the episode row
+                // (placeholders, reload, scroll back to Next Up), so only refresh the play button.
+                if changedItem?.seriesID == self.id || changedItem?.seasonID == self.id {
+                    self.schedulePlaybackRefresh()
                 }
 
                 return nil
@@ -302,6 +315,36 @@ final class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
             try await session.setFavorite($item, to: item.userData?.isFavorite != true)
         } catch {
             actionError = error
+        }
+    }
+
+    /// Couchfin: re-reads this series or season and its Next Up item once child changes settle.
+    private func schedulePlaybackRefresh() {
+        playbackRefreshTask?.cancel()
+        playbackRefreshTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard let self, !Task.isCancelled else { return }
+
+            await self.refreshPlayback()
+        }
+    }
+
+    private func refreshPlayback() async {
+        guard let userSession else { return }
+
+        await ContentGroupRefreshRequest.$currentSource.withValue(playbackRefreshSource) {
+            do {
+                let entry = try await userSession.getFullItem(item)
+                let newIntent = try await resolvePlaybackIntent(for: entry.snapshot, userSession: userSession)
+                try Task.checkCancellation()
+
+                guard $item.value != nil, entry.value != nil else { return }
+
+                $item = entry
+                playbackIntent = newIntent
+            } catch {
+                logger.debug("Playback refresh failed: \(error.localizedDescription)")
+            }
         }
     }
 
