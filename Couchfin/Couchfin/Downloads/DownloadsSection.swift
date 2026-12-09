@@ -38,6 +38,9 @@ struct DownloadsSection: View {
     @State
     private var recordToDelete: DownloadRecord?
 
+    @PlayMedia
+    private var playMedia
+
     private var records: [DownloadRecord] {
         manager.currentRecords
     }
@@ -73,7 +76,7 @@ struct DownloadsSection: View {
         if records.isNotEmpty {
             Section {
                 ForEach(records) { record in
-                    DownloadRow(record: record, manager: manager)
+                    row(for: record)
                         .listRowBackground(AppTheme.cinemaBackground)
                         .swipeActions(edge: .trailing) {
                             Button(L10n.delete, systemImage: "trash", role: .destructive) {
@@ -118,8 +121,36 @@ struct DownloadsSection: View {
         }
     }
 
+    /// A finished download plays from this device when tapped.
+    @ContentBuilder
+    private func row(for record: DownloadRecord) -> some View {
+        if record.isCompleted {
+            Button {
+                play(record)
+            } label: {
+                DownloadRow(record: record, manager: manager)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        } else {
+            DownloadRow(record: record, manager: manager)
+        }
+    }
+
+    private func play(_ record: DownloadRecord) {
+        guard let intent = DownloadPlayback.intent(for: record) else { return }
+
+        playMedia(intent: intent)
+    }
+
     @ContentBuilder
     private func actions(for record: DownloadRecord) -> some View {
+        if record.isCompleted {
+            Button(L10n.play, systemImage: "play.fill") {
+                play(record)
+            }
+        }
+
         if record.isActive {
             Button(L10n.pause, systemImage: "pause") {
                 manager.pause(record.id)

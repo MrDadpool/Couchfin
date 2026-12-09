@@ -340,6 +340,10 @@ final class DownloadManager: ObservableObject {
         )
 
         if newConditions != conditions {
+            // Back online: send positions saved while offline.
+            if newConditions.isOnline, !conditions.isOnline {
+                DownloadPlayback.syncProgress()
+            }
             conditions = newConditions
         }
 

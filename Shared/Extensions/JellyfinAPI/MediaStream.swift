@@ -21,8 +21,15 @@ extension MediaStream {
         type == .subtitle && deliveryMethod == .external && deliveryURL != nil && isTextSubtitleStream == true
     }
 
-    func url(with client: JellyfinClient) -> URL? {
+    func url(with client: JellyfinClient?) -> URL? {
         guard let deliveryURL else { return nil }
+
+        // Couchfin: a subtitle file saved with a download.
+        if deliveryURL.hasPrefix("file://") {
+            return URL(string: deliveryURL)
+        }
+
+        guard let client else { return nil }
 
         let deliveryPath = deliveryURL.removingFirst(if: client.configuration.url.absoluteString.last == "/")
 

@@ -71,7 +71,14 @@ struct VideoPlayer: View {
         }
         .onAppear {
             if mediaSession.player == nil, mediaSession.state != .stopped {
-                mediaSession.attach(player: Defaults[.VideoPlayer.mediaPlayerType].makePlayer())
+                var playerType = Defaults[.VideoPlayer.mediaPlayerType]
+                #if os(iOS)
+                // Couchfin: downloads use mpv, which plays any container and loads the saved subtitle files.
+                if DownloadPlayback.hasDownload(mediaSession.intent.item) {
+                    playerType = .mpv
+                }
+                #endif
+                mediaSession.attach(player: playerType.makePlayer())
             }
         }
         .prefersStatusBarHidden(UIDevice.isPad || !viewState.isPresentingControls)

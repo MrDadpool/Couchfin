@@ -14,7 +14,14 @@ import Foundation
 extension Container {
 
     var mediaPlayerManager: Factory<MediaPlayerManager> {
-        self { MainActor.assumeIsolated { MediaPlayerManager() } }.singleton
+        self { MainActor.assumeIsolated {
+            #if os(iOS)
+            // Couchfin: finished downloads play from the file on this device.
+            MediaPlayerManager(resolveItem: DownloadPlayback.resolver)
+            #else
+            MediaPlayerManager()
+            #endif
+        } }.singleton
     }
 }
 
@@ -92,6 +99,16 @@ final class MediaPlayerManager {
         if intent.queue == nil, intent.item.type == .episode {
             intent.queue = EpisodeMediaPlayerQueue()
         }
+
+        var progressReporter = progressReporter
+        #if os(iOS)
+        // Couchfin: downloads also save their position on the device, for offline viewing.
+        if progressReporter == nil {
+            progressReporter = DownloadProgressReporter(
+                server: userSession.map { MediaProgressReporter(userSession: $0, reportQueue: reportQueue) }
+            )
+        }
+        #endif
 
         let session = MediaSession(
             intent: intent,
