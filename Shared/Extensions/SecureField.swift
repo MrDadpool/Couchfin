@@ -35,10 +35,14 @@ func SecureField(
         }
     }
     #else
+    // Couchfin: Return (Mac) or Done (Apple TV keyboard) submits, as on iOS.
     SecureField(
         title,
         text: text
     )
+    .onSubmit {
+        onSubmit?()
+    }
     #endif
 }
 
