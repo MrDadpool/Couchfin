@@ -464,6 +464,9 @@ struct SelectUserView: View {
                     do {
                         try await userSessionManager.signIn(userID: user.id)
                         UIDevice.feedback(.success)
+                    } catch UserSessionError.missingAccessToken {
+                        // Couchfin: this user signed out with Sign Out, so there is no saved login. Not an
+                        // error: the reauthentication request already opens password sign-in.
                     } catch {
                         await viewModel.error(error)
                     }

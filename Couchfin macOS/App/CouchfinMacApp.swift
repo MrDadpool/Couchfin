@@ -9,7 +9,7 @@
 import FactoryKit
 import SwiftUI
 
-/// App menu: Sign Out, under where Settings would be, while someone is signed in.
+/// App menu: Switch User and Sign Out, under where Settings would be, while someone is signed in.
 struct AccountCommands: Commands {
 
     @ObservedObject
@@ -18,6 +18,13 @@ struct AccountCommands: Commands {
     @ContentBuilder
     var body: some Commands {
         CommandGroup(after: .appSettings) {
+            Button(L10n.switchUser) {
+                Task { @MainActor in
+                    await userSessionManager.signOut(reason: .explicit)
+                }
+            }
+            .disabled(userSessionManager.currentSession == nil)
+
             Button(L10n.signOut) {
                 Task { @MainActor in
                     await userSessionManager.signOutAndForgetLogin()

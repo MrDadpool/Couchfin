@@ -104,25 +104,37 @@ struct SettingsView: View {
             }
         }
 
+        // Couchfin: both on every platform. Switch user keeps the saved login; Sign Out forgets it.
         Section {
             Button {
                 Task { @MainActor in
                     UIDevice.impact(.medium)
-                    #if os(macOS)
-                    await userSessionManager.signOutAndForgetLogin()
-                    #else
                     await userSessionManager.signOut(reason: .explicit)
-                    #endif
+                    #if !os(macOS)
+                    // Closes Settings when it is a sheet. On Mac, Settings is a sidebar item and
+                    // dismissing there closes the whole window.
                     router.dismiss()
+                    #endif
                 }
             } label: {
-                #if os(macOS)
-                // Couchfin: Mac users look for "Sign Out" (also in the app menu).
-                Text(L10n.signOut)
-                #else
                 Text(L10n.switchUser)
-                #endif
             }
+
+            Button(role: .destructive) {
+                Task { @MainActor in
+                    UIDevice.impact(.medium)
+                    await userSessionManager.signOutAndForgetLogin()
+                    #if !os(macOS)
+                    // Closes Settings when it is a sheet. On Mac, Settings is a sidebar item and
+                    // dismissing there closes the whole window.
+                    router.dismiss()
+                    #endif
+                }
+            } label: {
+                Text(L10n.signOut)
+            }
+        } footer: {
+            Text(L10n.signOutDescription)
         }
     }
 

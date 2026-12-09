@@ -1952,6 +1952,8 @@ internal enum L10n {
   internal static let signoutClose = L10n.tr("Localizable", "signoutClose", fallback: "Sign out on close")
   /// Signs out the last user when Couchfin has been force closed.
   internal static let signoutCloseFooter = L10n.tr("Localizable", "signoutCloseFooter", fallback: "Signs out the last user when Couchfin has been force closed.")
+  /// Switch user keeps you signed in on this device. Sign Out forgets your login here, so you'll need your password to sign back in. - Couchfin: Settings footer under Switch user and Sign Out
+  internal static let signOutDescription = L10n.tr("Localizable", "signOutDescription", fallback: "Switch user keeps you signed in on this device. Sign Out forgets your login here, so you\'ll need your password to sign back in.")
   /// Simple
   internal static let simple = L10n.tr("Localizable", "simple", fallback: "Simple")
   /// Size
