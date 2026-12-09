@@ -99,11 +99,13 @@ final class ConnectToServerViewModel {
             userIDs: []
         )
 
-        let isDuplicateServer = StoredValues[.Server.servers]
-            .contains { $0.id == newServerState.id }
-
-        guard !isDuplicateServer else {
-            events.send(.duplicateServer(newServerState))
+        // Couchfin: the same server reached at another address (LAN vs Tailscale) used to stop at a
+        // sheet and keep using the old saved URL, which fails off the LAN. Add the address that
+        // just answered, make it active and continue to sign-in.
+        if let existingServer = StoredValues[.Server.servers].first(where: { $0.id == newServerState.id }) {
+            try _addConnection(newServerState)
+            logger.info("Added connection \(connectionURL.absoluteString) to existing server \(existingServer.name)")
+            events.send(.connected(existingServer))
             return
         }
 
