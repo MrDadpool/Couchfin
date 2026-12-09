@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you: pair Apple TV with Xcode at home
-Next action: Downloads section: group finished downloads by show then season, storage used vs free bar, delete season and delete all (PLAN.md §4)
+Waiting on: you: test auto-download on the Duo (build already installed); pair Apple TV with Xcode at home
+Next action: Check out branch phase-2-autodownload, have David run the auto-download test on the Duo, then merge to main
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
