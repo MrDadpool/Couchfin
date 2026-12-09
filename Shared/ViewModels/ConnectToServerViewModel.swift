@@ -109,8 +109,7 @@ final class ConnectToServerViewModel {
             return
         }
 
-        try await save(server: newServerState)
-        try Task.checkCancellation()
+        save(server: newServerState, publicInfo: response.value)
 
         events.send(.connected(newServerState))
     }
@@ -131,9 +130,13 @@ final class ConnectToServerViewModel {
         return normalizedURL
     }
 
-    private func save(server: ServerState) async throws {
-        let publicInfo = try await server.getPublicSystemInfo()
-        try Task.checkCancellation()
+    private func save(server: ServerState, publicInfo: PublicSystemInfo) {
+        // Couchfin: connection data stored under this server ID by an earlier session (for example
+        // a LAN address) outlived the server entry. Re-fetching public info through it went to the
+        // old address and waited for a 20 s timeout. Start clean from the address that just
+        // answered, and reuse the info it already returned.
+        StoredValues[.Server.connections(id: server.id)] = []
+        StoredValues[.Server.activeConnectionID(id: server.id)] = .empty
 
         let newServers = StoredValues[.Server.servers]
             .appending(server)
