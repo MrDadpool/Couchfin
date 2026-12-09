@@ -136,7 +136,13 @@ final class ConnectToServerViewModel {
         // old address and waited for a 20 s timeout. Start clean from the address that just
         // answered, and reuse the info it already returned.
         // The server is not saved yet, so everything under its ID is a leftover: wipe it all.
-        UserDefaults.userSuite(id: server.id).removeAll()
+        // The ID comes from the server, so only wipe a well-formed Jellyfin server ID (32 hex
+        // digits, optionally dashed) that is not a saved user's ID; never an app or system suite.
+        if Self.isWellFormedServerID(server.id),
+           !StoredValues[.User.users].contains(where: { $0.id == server.id }),
+           let suite = UserDefaults(suiteName: server.id) {
+            suite.removeAll()
+        }
         StoredValues[.Server.connections(id: server.id)] = []
         StoredValues[.Server.activeConnectionID(id: server.id)] = .empty
 
@@ -145,6 +151,11 @@ final class ConnectToServerViewModel {
 
         StoredValues[.Server.servers] = newServers
         StoredValues[.Server.publicInfo(id: server.id)] = publicInfo
+    }
+
+    private static func isWellFormedServerID(_ id: String) -> Bool {
+        let hex = id.replacing("-", with: "")
+        return hex.count == 32 && hex.allSatisfy(\.isHexDigit)
     }
 
     @Function(\Action.Cases.addConnection)
