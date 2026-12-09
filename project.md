@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you: run signed sandboxed Mac build (LAN discovery); test Split View on real Duo; pair Apple TV with Xcode at home
-Next action: Start Phase 1 offline downloads (iOS) per PLAN.md §4, or finish Phase 1b device test
+Waiting on: you: resume a stream on the Duo so the startup timing log can be read; test Split View on real Duo; pair Apple TV with Xcode at home
+Next action: Pull Duo log after David resumes a stream; read the Startup timing lines and fix the slow player start
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
