@@ -85,34 +85,6 @@ extension VideoPlayer {
                 height: size.height
             )
         }
-
-        #if os(iOS)
-        static func padding(
-            notch: NotchMeasurement?,
-            behavior: ViewState.AspectFillBehavior,
-            videoSize: CGSize,
-            viewportSize: CGSize
-        ) -> EdgeInsets {
-            guard behavior == .fit, let notch, let cutout = notch.cutout else { return .init() }
-
-            // Couchfin: only make room when the fitted video would run under the cutout. The padding is
-            // applied to both sides, so on the open iPhone Duo, where the camera and status bar sit on one
-            // edge, it shrank every video and left black bars on all four sides.
-            let viewport = CGRect(origin: .zero, size: viewportSize)
-            let fitted = VideoLayout(videoSize: videoSize, viewportSize: viewportSize, behavior: .fit).videoFrame(in: viewport)
-            guard fitted.intersects(cutout) else { return .init() }
-
-            let insets = notch.insets
-            let horizontalInset = max(insets.leading, insets.trailing)
-
-            return EdgeInsets(
-                top: insets.top,
-                leading: horizontalInset,
-                bottom: insets.bottom,
-                trailing: horizontalInset
-            )
-        }
-        #endif
     }
 
     struct VideoViewport<Content: View>: View {
@@ -149,26 +121,15 @@ extension VideoPlayer {
             #if os(iOS)
             NotchReader { notchMeasurement in
                 GeometryReader { geometry in
-                    let fitInsets = VideoLayout.padding(
-                        notch: notchMeasurement,
-                        behavior: .fit,
-                        videoSize: videoSize(),
-                        viewportSize: geometry.size
-                    )
-
+                    // Couchfin: video runs under the camera cutout and status bar, as the Home Screen does,
+                    // instead of shrinking to keep clear of them (that left black bars on the open iPhone Duo).
                     let zoomGeometry = VideoZoom.Geometry(
                         videoSize: videoSize(),
                         viewportSize: geometry.size,
-                        fitViewport: CGRect(
-                            x: fitInsets.leading,
-                            y: fitInsets.top,
-                            width: geometry.size.width - fitInsets.leading - fitInsets.trailing,
-                            height: geometry.size.height - fitInsets.top - fitInsets.bottom
-                        )
+                        fitViewport: CGRect(origin: .zero, size: geometry.size)
                     )
 
                     viewport
-                        .padding(viewState.zoom.transform == nil && viewState.aspectFillBehavior == .fit ? fitInsets : .init())
                         .opacity(viewState.aspectFillBehavior == .fill || notchMeasurement != nil ? 1 : 0)
                         .animation(.easeInOut(duration: 0.2), value: viewState.aspectFillBehavior)
                         .onChange(of: zoomGeometry, initial: true) { _, value in
