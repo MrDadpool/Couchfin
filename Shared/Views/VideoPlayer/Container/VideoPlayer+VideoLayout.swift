@@ -89,9 +89,18 @@ extension VideoPlayer {
         #if os(iOS)
         static func padding(
             notch: NotchMeasurement?,
-            behavior: ViewState.AspectFillBehavior
+            behavior: ViewState.AspectFillBehavior,
+            videoSize: CGSize,
+            viewportSize: CGSize
         ) -> EdgeInsets {
-            guard behavior == .fit, let notch, notch.cutout != nil else { return .init() }
+            guard behavior == .fit, let notch, let cutout = notch.cutout else { return .init() }
+
+            // Couchfin: only make room when the fitted video would run under the cutout. The padding is
+            // applied to both sides, so on the open iPhone Duo, where the camera and status bar sit on one
+            // edge, it shrank every video and left black bars on all four sides.
+            let viewport = CGRect(origin: .zero, size: viewportSize)
+            let fitted = VideoLayout(videoSize: videoSize, viewportSize: viewportSize, behavior: .fit).videoFrame(in: viewport)
+            guard fitted.intersects(cutout) else { return .init() }
 
             let insets = notch.insets
             let horizontalInset = max(insets.leading, insets.trailing)
@@ -140,7 +149,12 @@ extension VideoPlayer {
             #if os(iOS)
             NotchReader { notchMeasurement in
                 GeometryReader { geometry in
-                    let fitInsets = VideoLayout.padding(notch: notchMeasurement, behavior: .fit)
+                    let fitInsets = VideoLayout.padding(
+                        notch: notchMeasurement,
+                        behavior: .fit,
+                        videoSize: videoSize(),
+                        viewportSize: geometry.size
+                    )
 
                     let zoomGeometry = VideoZoom.Geometry(
                         videoSize: videoSize(),
