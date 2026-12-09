@@ -120,6 +120,25 @@ final class UserSessionManager: ObservableObject {
         }
     }
 
+    /// Couchfin: a real sign out. `signOut(reason:)` only switches users: the saved login stays and tapping
+    /// the user signs straight back in. This ends the session on the server, forgets the login on this
+    /// device and returns to user selection, so signing back in asks for the password.
+    @MainActor
+    func signOutAndForgetLogin() async {
+        guard let session = currentSession else { return }
+
+        let userID = session.user.id
+        let client = session.client
+
+        // Best effort and off the critical path: an unreachable server must not hold up signing out.
+        Task {
+            try? await client.send(Paths.reportSessionEnded)
+        }
+
+        keychain.delete("\(userID)-accessToken")
+        await signOut(reason: .explicit)
+    }
+
     @MainActor
     func signOut(reason: SignOutReason) async {
         guard currentSession != nil || sessionTransition != nil else { return }

@@ -20,7 +20,7 @@ struct AccountCommands: Commands {
         CommandGroup(after: .appSettings) {
             Button(L10n.signOut) {
                 Task { @MainActor in
-                    await userSessionManager.signOut(reason: .explicit)
+                    await userSessionManager.signOutAndForgetLogin()
                 }
             }
             .disabled(userSessionManager.currentSession == nil)

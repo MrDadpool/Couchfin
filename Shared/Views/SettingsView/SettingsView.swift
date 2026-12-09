@@ -108,7 +108,11 @@ struct SettingsView: View {
             Button {
                 Task { @MainActor in
                     UIDevice.impact(.medium)
+                    #if os(macOS)
+                    await userSessionManager.signOutAndForgetLogin()
+                    #else
                     await userSessionManager.signOut(reason: .explicit)
+                    #endif
                     router.dismiss()
                 }
             } label: {
