@@ -21,12 +21,22 @@ extension MediaStream {
         type == .subtitle && deliveryMethod == .external && deliveryURL != nil && isTextSubtitleStream == true
     }
 
-    func url(with client: JellyfinClient?) -> URL? {
+    /// - Parameter localMediaURL: the file being played, when playback is from a file. A `file://` subtitle is
+    ///   accepted only then, and only from that file's own folder (Couchfin: subtitles saved with a download).
+    ///   A `file://` address in a server response is never loaded.
+    func url(with client: JellyfinClient?, localMediaURL: URL? = nil) -> URL? {
         guard let deliveryURL else { return nil }
 
-        // Couchfin: a subtitle file saved with a download.
-        if deliveryURL.hasPrefix("file://") {
-            return URL(string: deliveryURL)
+        if deliveryURL.lowercased().hasPrefix("file:") {
+            guard let localMediaURL,
+                  localMediaURL.isFileURL,
+                  let fileURL = URL(string: deliveryURL),
+                  fileURL.isFileURL,
+                  fileURL.standardizedFileURL.deletingLastPathComponent().path
+                  == localMediaURL.standardizedFileURL.deletingLastPathComponent().path
+            else { return nil }
+
+            return fileURL
         }
 
         guard let client else { return nil }

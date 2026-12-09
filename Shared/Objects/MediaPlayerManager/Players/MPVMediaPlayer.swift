@@ -563,7 +563,7 @@ extension MPVMediaPlayer: MediaPlayerExternalSubtitleProviding {
             return await pending.value
         }
 
-        guard let url = stream.url(with: mediaSession?.userSession?.client) else {
+        guard let url = stream.url(with: mediaSession?.userSession?.client, localMediaURL: item.url.isFileURL ? item.url : nil) else {
             return false
         }
 
