@@ -32,6 +32,18 @@ enum DownloadAvailability {
         let policy = Container.shared.currentUserSession()?.user.data.policy
         return policy?.enableContentDownloading != false
     }
+
+    /// For a poster's menu, where the item's versions are not loaded yet: the sheet loads them.
+    @MainActor
+    static func isOffered(item: BaseItemDto) -> Bool {
+        guard let type = item.type,
+              item.isLiveStream != true,
+              downloadableTypes.contains(type) || seasonTypes.contains(type)
+        else { return false }
+
+        let policy = Container.shared.currentUserSession()?.user.data.policy
+        return policy?.enableContentDownloading != false
+    }
 }
 
 extension DownloadRecord {

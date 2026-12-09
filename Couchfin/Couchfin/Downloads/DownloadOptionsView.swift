@@ -41,8 +41,9 @@ extension DownloadQuality {
 /// converted copy) for a new download, or shows progress with pause, resume and delete for an existing one.
 struct DownloadOptionsView: View {
 
-    @ObservedObject
-    var provider: ItemContentGroupProvider
+    let item: BaseItemDto
+    /// The version to download; the one playback would use.
+    let mediaSource: MediaSourceInfo?
 
     @ObservedObject
     private var manager = Container.shared.downloadManager()
@@ -59,14 +60,6 @@ struct DownloadOptionsView: View {
     private var audioIndex: Int?
     @State
     private var error: Error?
-
-    private var item: BaseItemDto {
-        provider.item
-    }
-
-    private var mediaSource: MediaSourceInfo? {
-        provider.playbackIntent?.mediaSource
-    }
 
     private var record: DownloadRecord? {
         item.id.flatMap { manager.record(itemID: $0) }
@@ -289,6 +282,55 @@ extension DownloadState {
             true
         } else {
             false
+        }
+    }
+}
+
+// MARK: - From a poster's menu
+
+/// Couchfin: the download sheet for an item chosen from a poster's or episode card's long-press menu, away from
+/// its page. Loads the full item (its versions and tracks) first; a series or season opens the season picker.
+struct ItemDownloadSheet: View {
+
+    let item: BaseItemDto
+
+    @State
+    private var fullItem: BaseItemDto?
+    @State
+    private var error: Error?
+
+    @ContentBuilder
+    var body: some View {
+        if let type = item.type, DownloadAvailability.seasonTypes.contains(type) {
+            SeasonDownloadView(item: item)
+        } else if let fullItem {
+            DownloadOptionsView(item: fullItem, mediaSource: PlaybackIntent(item: fullItem).mediaSource)
+        } else {
+            NavigationStack {
+                Group {
+                    if let error {
+                        ContentUnavailableView(
+                            L10n.downloadFailed,
+                            systemImage: "exclamationmark.triangle",
+                            description: Text(error.localizedDescription)
+                        )
+                    } else {
+                        ProgressView()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .navigationTitle(item.displayTitle)
+                .navigationBarTitleDisplayMode(.inline)
+            }
+            .task {
+                do {
+                    guard let session = Container.shared.currentUserSession() else { throw ErrorMessage(L10n.unknownError) }
+
+                    fullItem = try await session.getFullItem(item).snapshot
+                } catch {
+                    self.error = error
+                }
+            }
         }
     }
 }

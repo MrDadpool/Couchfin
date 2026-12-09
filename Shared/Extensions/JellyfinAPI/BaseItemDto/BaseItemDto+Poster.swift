@@ -264,6 +264,20 @@ private struct BaseItemDtoPosterContextMenu: View {
                 }
             }
         }
+
+        #if os(iOS)
+        // Couchfin: download without opening the item first.
+        if DownloadAvailability.isOffered(item: item) {
+            let record = item.id.flatMap { Container.shared.downloadManager().record(itemID: $0) }
+
+            Button(
+                record?.statusTitle ?? ItemActionButton.download.displayTitle,
+                systemImage: record?.statusSystemImage ?? ItemActionButton.download.systemImage
+            ) {
+                router.route(to: .downloadOptions(item: item))
+            }
+        }
+        #endif
     }
 
     @MainActor

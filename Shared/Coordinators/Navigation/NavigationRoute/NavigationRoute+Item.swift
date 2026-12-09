@@ -87,6 +87,19 @@ extension NavigationRoute {
         }
     }
 
+    #if os(iOS)
+    /// Couchfin: the download sheet, from a poster's or episode card's long-press menu.
+    @MainActor
+    static func downloadOptions(item: BaseItemDto) -> NavigationRoute {
+        NavigationRoute(
+            id: "downloadOptions-\(item.id ?? "Unknown")",
+            style: .sheet
+        ) {
+            ItemDownloadSheet(item: item)
+        }
+    }
+    #endif
+
     static func editSubtitles(item: BaseItemDto) -> NavigationRoute {
         NavigationRoute(
             id: "editSubtitles",

@@ -183,7 +183,7 @@ struct ItemView: View {
             if let type = provider.item.type, DownloadAvailability.seasonTypes.contains(type) {
                 SeasonDownloadView(item: provider.item)
             } else {
-                DownloadOptionsView(provider: provider)
+                DownloadOptionsView(item: provider.item, mediaSource: provider.playbackIntent?.mediaSource)
             }
         }
         #endif
