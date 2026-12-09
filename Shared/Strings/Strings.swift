@@ -1942,6 +1942,8 @@ internal enum L10n {
   internal static func signInToServer(_ p1: UnsafePointer<CChar>) -> String {
     return L10n.tr("Localizable", "signInToServer", p1, fallback: "Sign in to %s")
   }
+  /// Sign Out - Couchfin: signs the current user out (Mac menu and Settings)
+  internal static let signOut = L10n.tr("Localizable", "signOut", fallback: "Sign Out")
   /// Sign out on background
   internal static let signoutBackground = L10n.tr("Localizable", "signoutBackground", fallback: "Sign out on background")
   /// Signs out the last user when Couchfin has been in the background without media playback after some time.

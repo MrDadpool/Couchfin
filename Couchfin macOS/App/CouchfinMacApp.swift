@@ -6,7 +6,27 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import FactoryKit
 import SwiftUI
+
+/// App menu: Sign Out, under where Settings would be, while someone is signed in.
+struct AccountCommands: Commands {
+
+    @ObservedObject
+    private var userSessionManager = Container.shared.userSessionManager()
+
+    @ContentBuilder
+    var body: some Commands {
+        CommandGroup(after: .appSettings) {
+            Button(L10n.signOut) {
+                Task { @MainActor in
+                    await userSessionManager.signOut(reason: .explicit)
+                }
+            }
+            .disabled(userSessionManager.currentSession == nil)
+        }
+    }
+}
 
 /// Couchfin for Mac. M0: launches to server connect and sign in (PLAN.md §3b).
 @main
@@ -22,6 +42,9 @@ struct CouchfinApp: App {
                 .frame(minWidth: 720, minHeight: 480)
                 // Videos opened from Finder go to this window instead of opening another one.
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+        }
+        .commands {
+            AccountCommands()
         }
 
         Window(Text(verbatim: "Couchfin"), id: MacPlayerWindow.windowID) {

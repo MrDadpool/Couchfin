@@ -112,7 +112,12 @@ struct SettingsView: View {
                     router.dismiss()
                 }
             } label: {
+                #if os(macOS)
+                // Couchfin: Mac users look for "Sign Out" (also in the app menu).
+                Text(L10n.signOut)
+                #else
                 Text(L10n.switchUser)
+                #endif
             }
         }
     }
