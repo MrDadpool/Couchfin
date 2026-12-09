@@ -259,7 +259,8 @@ final class DownloadManager: ObservableObject {
         mediaSource: MediaSourceInfo,
         quality: DownloadQuality,
         audioStreamIndex: Int?,
-        userSession: UserSession
+        userSession: UserSession,
+        isAutomatic: Bool = false
     ) throws {
         guard let itemID = item.id else { throw DownloadError.missingItem }
 
@@ -285,7 +286,8 @@ final class DownloadManager: ObservableObject {
             episodeNumber: item.indexNumber,
             runtimeSeconds: runtimeSeconds,
             itemSnapshot: JSONEncoder().encode(item),
-            mediaSourceSnapshot: JSONEncoder().encode(mediaSource)
+            mediaSourceSnapshot: JSONEncoder().encode(mediaSource),
+            isAutomatic: isAutomatic ? true : nil
         )
 
         var queue = queues[owner] ?? DownloadQueue()

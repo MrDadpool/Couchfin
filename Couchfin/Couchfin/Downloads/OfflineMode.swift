@@ -91,6 +91,10 @@ final class OfflineStatus: ObservableObject {
             }
             isChecking = false
             update(isOffline: !reachable)
+
+            if reachable {
+                AutoDownloadManager.shared.scheduleRun(reason: "server reachable", after: .seconds(2))
+            }
         }
     }
 

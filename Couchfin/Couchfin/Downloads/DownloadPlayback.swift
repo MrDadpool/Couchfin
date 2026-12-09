@@ -318,6 +318,9 @@ final class DownloadProgressReporter: MediaProgressReporting {
         stopSaving()
         record = nil
         server?.stop()
+
+        // The server marks the episode watched from the stop report; auto-download then moves its window on.
+        AutoDownloadManager.shared.scheduleRun(reason: "playback stopped", after: .seconds(8))
     }
 
     func reportNow() {

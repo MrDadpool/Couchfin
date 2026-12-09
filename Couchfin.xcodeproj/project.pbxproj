@@ -317,6 +317,7 @@
 				Components/GestureView.swift,
 				Components/NotchReader.swift,
 				Components/UnmaskSecureField.swift,
+				Couchfin/Downloads/AutoDownloadManager.swift,
 				Couchfin/Downloads/CouchfinAppDelegate.swift,
 				Couchfin/Downloads/DownloadActionButton.swift,
 				Couchfin/Downloads/DownloadDefaults.swift,
