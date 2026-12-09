@@ -43,8 +43,9 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
             L10n.pictureInPicture
         case .playbackSpeed:
             L10n.playbackSpeed
+        // Couchfin: this menu holds quality and resolution, so name it for that.
         case .playbackSettings:
-            L10n.playback
+            L10n.quality
         case .playNextItem:
             L10n.playNextItem
         case .playPreviousItem:
@@ -82,7 +83,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         case .autoPlay: "play.square.stack.fill"
         case .pictureInPicture: "pip.enter"
         case .playbackSpeed: "speedometer"
-        case .playbackSettings: "tv"
+        case .playbackSettings: "slider.horizontal.3"
         case .playNextItem: "forward.end.fill"
         case .playPreviousItem: "backward.end.fill"
         case .nextChapter: "forward.frame.fill"
@@ -125,7 +126,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
         #endif
         case .pictureInPicture: "pip.enter"
         case .playbackSpeed: "speedometer"
-        case .playbackSettings: usesLiquidGlassSymbols ? "tv" : "tv.circle.fill"
+        case .playbackSettings: "slider.horizontal.3"
         case .playNextItem: usesLiquidGlassSymbols ? "forward.end.fill" : "forward.end.circle.fill"
         case .playPreviousItem: usesLiquidGlassSymbols ? "backward.end.fill" : "backward.end.circle.fill"
         case .nextChapter: usesLiquidGlassSymbols ? "forward.frame.fill" : "forward.frame"
@@ -172,6 +173,8 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
 
     static let defaultBarActionButtons: [VideoPlayerActionButton] = {
         var buttons: [VideoPlayerActionButton] = [
+            // Couchfin: quality and resolution on the toolbar, not in the overflow menu.
+            .playbackSettings,
             .aspectFill,
             .autoPlay,
             .playPreviousItem,

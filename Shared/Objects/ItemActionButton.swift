@@ -14,6 +14,8 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
     case favorited
     case trailers
     case playback
+    /// Couchfin: streaming quality and resolution for the Play button.
+    case quality
     case shuffle
     case record
     case subtitles
@@ -35,6 +37,8 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
             L10n.trailers
         case .playback:
             L10n.playback
+        case .quality:
+            L10n.quality
         case .shuffle:
             L10n.shuffle
         case .record:
@@ -68,6 +72,8 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
             "movieclapper"
         case .playback:
             "list.and.film"
+        case .quality:
+            "slider.horizontal.3"
         case .shuffle:
             "shuffle"
         case .record:
@@ -118,6 +124,8 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
     static let defaultBarActionButtons: [ItemActionButton] = [
         .played,
         .favorited,
+        // Couchfin: Quality up front, so it shows without opening the overflow menu.
+        .quality,
         .shuffle,
         .record,
         .trailers,

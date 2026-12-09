@@ -363,6 +363,8 @@ final class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
         case audioStreamIndex(Int?)
         case subtitleStreamIndex(Int?)
         case bitrate(PlaybackBitrate)
+        /// Couchfin: maximum resolution, from the Quality button.
+        case resolution(PlaybackResolution)
     }
 
     func select(_ selection: PlaybackSelection) {
@@ -377,6 +379,8 @@ final class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
             intent.configuration.selectTracks(subtitle: index ?? -1)
         case let .bitrate(bitrate):
             intent.configuration.requestedBitrate = bitrate
+        case let .resolution(resolution):
+            intent.configuration.maxResolution = resolution
         }
 
         playbackIntent = intent

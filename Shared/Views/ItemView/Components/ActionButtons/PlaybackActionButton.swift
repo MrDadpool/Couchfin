@@ -20,9 +20,6 @@ extension ItemActionButtons {
         @EnvironmentObject
         private var provider: ItemContentGroupProvider
 
-        @Default(.VideoPlayer.Playback.appMaximumBitrate)
-        private var appMaximumBitrate
-
         @ViewContextContains(.isInMenu)
         private var isInMenu
 
@@ -37,10 +34,6 @@ extension ItemActionButtons {
 
         private var subtitleStreams: [MediaStream] {
             provider.playbackIntent?.mediaSource?.subtitleStreams ?? []
-        }
-
-        private var supportedBitrates: [PlaybackBitrate] {
-            provider.playbackIntent?.mediaSource?.supportedBitrates ?? []
         }
 
         private var audioStreamSelection: Binding<Int?> {
@@ -86,25 +79,6 @@ extension ItemActionButtons {
         }
 
         @ContentBuilder
-        private var qualityPicker: some View {
-            Picker(
-                selection: Binding(
-                    get: { provider.playbackIntent?.configuration.requestedBitrate ?? appMaximumBitrate },
-                    set: { provider.select(.bitrate($0)) }
-                )
-            ) {
-                ForEach(supportedBitrates, id: \.rawValue) { bitrate in
-                    Text(bitrate.displayTitle)
-                        .tag(bitrate)
-                }
-            } label: {
-                Text(L10n.playbackQuality)
-                Text(provider.playbackIntent?.configuration.requestedBitrate.displayTitle)
-            }
-            .pickerStyle(.menu)
-        }
-
-        @ContentBuilder
         private func trackPicker(
             _ title: String,
             streams: [MediaStream],
@@ -131,12 +105,11 @@ extension ItemActionButtons {
                 ItemActionButton.playback.displayTitle,
                 systemImage: ItemActionButton.playback.systemImage
             ) {
-                Section(L10n.source) {
-                    if mediaSources.count > 1 {
+                // Couchfin: quality and resolution live in the Quality button.
+                if mediaSources.count > 1 {
+                    Section(L10n.source) {
                         versionPicker
                     }
-
-                    qualityPicker
                 }
 
                 if audioStreams.isNotEmpty || subtitleStreams.isNotEmpty {

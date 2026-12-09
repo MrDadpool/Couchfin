@@ -105,6 +105,8 @@ struct ItemActionButtons: View {
             hasTrailers(for: provider, enabledTrailers: enabledTrailers)
         case .playback:
             provider.item.presentPlayButton && provider.playbackIntent?.mediaSource != nil
+        case .quality:
+            provider.item.presentPlayButton && provider.playbackIntent?.mediaSource != nil
         case .shuffle:
             provider.item.canShuffle
         case .record:
@@ -166,6 +168,8 @@ struct ItemActionButtons: View {
                 Trailers()
             case .playback:
                 Playback()
+            case .quality:
+                Quality()
             case .shuffle:
                 Shuffle()
             case .record:
