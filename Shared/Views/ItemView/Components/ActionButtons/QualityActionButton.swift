@@ -55,12 +55,12 @@ extension ItemActionButtons {
                         )
                     ) {
                         ForEach(supportedBitrates, id: \.rawValue) { bitrate in
-                            Text(bitrate.displayTitle)
+                            Text(bitrate.displayTitle(isVideo: isVideo))
                                 .tag(bitrate)
                         }
                     } label: {
                         Text(L10n.playbackQuality)
-                        Text(bitrate.displayTitle)
+                        Text(bitrate.displayTitle(isVideo: isVideo))
                     }
                     .pickerStyle(.menu)
                 }

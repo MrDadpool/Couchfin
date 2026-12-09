@@ -19,8 +19,17 @@ extension DownloadQuality {
         case .original:
             L10n.original
         case let .transcoded(bitrate):
-            L10n.bitrateMbps((Double(bitrate) / 1_000_000).formatted(.number.precision(.fractionLength(0 ... 1))))
+            transcodedTitle(bitrate: bitrate)
         }
+    }
+
+    /// The speed, plus the picture size it roughly gives when it is one of the player's speeds.
+    private func transcodedTitle(bitrate: Int) -> String {
+        let speed = L10n.bitrateMbps((Double(bitrate) / 1_000_000).formatted(.number.precision(.fractionLength(0 ... 1))))
+
+        guard let resolution = PlaybackBitrate(rawValue: bitrate)?.approximateResolution else { return speed }
+
+        return L10n.bitrateAboutResolution(speed, resolution.displayTitle)
     }
 
     static var allChoices: [DownloadQuality] {

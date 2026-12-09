@@ -250,6 +250,10 @@ internal enum L10n {
   internal static let bitDepth = L10n.tr("Localizable", "bitDepth", fallback: "Bit depth")
   /// Bitrate
   internal static let bitrate = L10n.tr("Localizable", "bitrate", fallback: "Bitrate")
+  /// %1$@ · about %2$@ - Couchfin: a streaming speed and the picture size it roughly gives, e.g. 720 kbps · about 480p
+  internal static func bitrateAboutResolution(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "bitrateAboutResolution", String(describing: p1), String(describing: p2), fallback: "%1$@ · about %2$@")
+  }
   /// Maximizes bandwidth usage, up to %@, for each playback stream to ensure the highest quality.
   internal static func bitrateMaxDescription(_ p1: Any) -> String {
     return L10n.tr("Localizable", "bitrateMaxDescription", String(describing: p1), fallback: "Maximizes bandwidth usage, up to %@, for each playback stream to ensure the highest quality.")

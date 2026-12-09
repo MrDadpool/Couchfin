@@ -77,12 +77,16 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
                             )
                         ) {
                             ForEach(bitrates, id: \.rawValue) { bitrate in
-                                Text(bitrate.displayTitle)
+                                Text(bitrate.displayTitle(isVideo: playbackItem.baseItem.mediaType == .video))
                                     .tag(bitrate)
                             }
                         } label: {
                             Text(L10n.playbackQuality)
-                            Text(playbackItem.configuration.requestedBitrate.displayTitle)
+                            Text(
+                                playbackItem.configuration
+                                    .requestedBitrate
+                                    .displayTitle(isVideo: playbackItem.baseItem.mediaType == .video)
+                            )
                         }
                         .pickerStyle(.menu)
                     }

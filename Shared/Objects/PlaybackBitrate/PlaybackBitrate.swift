@@ -36,7 +36,16 @@ enum PlaybackBitrate: Int, CaseIterable, Displayable, Storable {
     case kbps96 = 96000
     case kbps64 = 64000
 
+    /// The speed with the picture size it roughly gives, such as "720 kbps · about 480p", so speeds aren't
+    /// mistaken for resolutions. Audio choices use ``plainDisplayTitle``.
     var displayTitle: String {
+        guard let approximateResolution else { return plainDisplayTitle }
+
+        return L10n.bitrateAboutResolution(plainDisplayTitle, approximateResolution.displayTitle)
+    }
+
+    /// The speed alone, such as "320 kbps".
+    var plainDisplayTitle: String {
         switch self {
         case .auto:
             L10n.auto
@@ -45,6 +54,31 @@ enum PlaybackBitrate: Int, CaseIterable, Displayable, Storable {
         default:
             rawValue.formatted(.bitRate)
         }
+    }
+
+    /// Couchfin: the picture height a video speed roughly allows, as Jellyfin's web client pairs them.
+    var approximateResolution: PlaybackResolution? {
+        switch self {
+        case .mbps120, .mbps80, .mbps60, .mbps40, .mbps20:
+            .p2160
+        case .mbps15, .mbps10:
+            .p1440
+        case .mbps8, .mbps6:
+            .p1080
+        case .mbps4, .mbps3, .kbps1500:
+            .p720
+        case .kbps720:
+            .p480
+        case .kbps420:
+            .p360
+        default:
+            nil
+        }
+    }
+
+    /// The label for a picker: with the picture size for video, the speed alone for audio.
+    func displayTitle(isVideo: Bool) -> String {
+        isVideo ? displayTitle : plainDisplayTitle
     }
 
     /// Bitrates for audio files
