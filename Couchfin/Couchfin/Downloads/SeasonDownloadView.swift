@@ -1,0 +1,261 @@
+//
+// Couchfin is subject to the terms of the Mozilla Public
+// License, v2.0. If a copy of the MPL was not distributed with this
+// file, you can obtain one at https://mozilla.org/MPL/2.0/.
+//
+// Copyright (c) 2026 Jellyfin & Jellyfin Contributors
+//
+
+import CouchfinKit
+import Defaults
+import FactoryKit
+import JellyfinAPI
+import SwiftUI
+
+/// Couchfin: the Download sheet for a series or a season. Pick seasons and a quality; every episode in
+/// them is queued (episodes already downloaded are skipped). Converted copies pick each episode's audio
+/// track with the same language rule as playback.
+struct SeasonDownloadView: View {
+
+    /// A series or a season.
+    let item: BaseItemDto
+
+    @ObservedObject
+    private var manager = Container.shared.downloadManager()
+
+    @Default(.Downloads.lastQuality)
+    private var lastQuality
+
+    @Environment(\.dismiss)
+    private var dismiss
+
+    @State
+    private var quality: DownloadQuality = .original
+    @State
+    private var seasons: [BaseItemDto] = []
+    @State
+    private var selectedSeasons: Set<String> = []
+    @State
+    private var episodes: [String: [BaseItemDto]] = [:]
+    @State
+    private var isLoading = true
+    @State
+    private var error: Error?
+
+    private var seriesID: String? {
+        item.type == .series ? item.id : item.seriesID
+    }
+
+    private var selectedEpisodes: [BaseItemDto] {
+        seasons
+            .filter { $0.id.map(selectedSeasons.contains) == true }
+            .flatMap { $0.id.flatMap { episodes[$0] } ?? [] }
+    }
+
+    private var newEpisodes: [BaseItemDto] {
+        selectedEpisodes.filter { episode in
+            episode.id.flatMap { manager.record(itemID: $0) } == nil
+        }
+    }
+
+    private func estimatedBytes(_ quality: DownloadQuality) -> Int64? {
+        let sizes = newEpisodes.map { episode in
+            quality.estimatedBytes(
+                runtimeSeconds: episode.runtime.map { Double($0.components.seconds) },
+                originalSize: episode.mediaSources?.first?.size.map(Int64.init)
+            )
+        }
+
+        guard sizes.isNotEmpty, !sizes.contains(nil) else { return nil }
+
+        return sizes.compactMap(\.self).reduce(0, +)
+    }
+
+    @ContentBuilder
+    var body: some View {
+        NavigationStack {
+            Form {
+                if isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                } else {
+                    seasonsSection
+                    qualitySection
+                    summarySection
+                }
+            }
+            .navigationTitle(item.displayTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.close, systemImage: "xmark") {
+                        dismiss()
+                    }
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.download, systemImage: "arrow.down.circle", action: startDownloads)
+                        .disabled(newEpisodes.isEmpty)
+                }
+            }
+            .errorMessage($error)
+        }
+        .presentationDetents([.medium, .large])
+        .onAppear {
+            quality = lastQuality
+        }
+        .task {
+            await load()
+        }
+    }
+
+    @ContentBuilder
+    private var seasonsSection: some View {
+        Section(L10n.seasons) {
+            ForEach(seasons, id: \.id) { season in
+                let seasonID = season.id ?? ""
+                let isSelected = selectedSeasons.contains(seasonID)
+
+                Button {
+                    if isSelected {
+                        selectedSeasons.remove(seasonID)
+                    } else {
+                        selectedSeasons.insert(seasonID)
+                    }
+                } label: {
+                    LabeledContent {
+                        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                            .accessibilityHidden(true)
+                    } label: {
+                        Text(season.displayTitle)
+                        Text(L10n.episodeCount(episodes[seasonID]?.count ?? 0))
+                    }
+                }
+                .foregroundStyle(.primary)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+
+    @ContentBuilder
+    private var qualitySection: some View {
+        Section {
+            Picker(L10n.quality, selection: $quality) {
+                ForEach(DownloadQuality.allChoices, id: \.self) { choice in
+                    Text(choice.displayTitle)
+                        .tag(choice)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } header: {
+            Text(L10n.quality)
+        } footer: {
+            Text(L10n.downloadQualityDescription)
+        }
+    }
+
+    @ContentBuilder
+    private var summarySection: some View {
+        Section {} footer: {
+            VStack(alignment: .leading, spacing: 4) {
+                if newEpisodes.isNotEmpty {
+                    let count = L10n.episodeCount(newEpisodes.count)
+                    if let bytes = estimatedBytes(quality) {
+                        Text("\(count) · \(L10n.downloadAboutSize(bytes.formatted(.byteCount(style: .file))))")
+                    } else {
+                        Text(count)
+                    }
+                }
+
+                if manager.conditions.freeBytes != .max {
+                    Text(L10n.downloadFreeSpace(manager.conditions.freeBytes.formatted(.byteCount(style: .file))))
+                }
+
+                if manager.blockingReason == .waitingForWiFi {
+                    Text(L10n.downloadWillWaitForWiFi)
+                }
+            }
+        }
+    }
+
+    private func load() async {
+        defer { isLoading = false }
+
+        guard let userSession = Container.shared.currentUserSession(), let seriesID else {
+            error = DownloadManager.DownloadError.notSignedIn
+            return
+        }
+
+        do {
+            if item.type == .season {
+                seasons = [item]
+            } else {
+                var parameters = Paths.GetSeasonsParameters()
+                parameters.userID = userSession.user.id
+                seasons = try await userSession.client
+                    .send(Paths.getSeasons(seriesID: seriesID, parameters: parameters))
+                    .value
+                    .items ?? []
+            }
+
+            for season in seasons {
+                guard let seasonID = season.id else { continue }
+
+                var parameters = Paths.GetEpisodesParameters()
+                parameters.userID = userSession.user.id
+                parameters.seasonID = seasonID
+                parameters.fields = [.mediaSources, .mediaStreams]
+                parameters.isMissing = false
+
+                episodes[seasonID] = try await userSession.client
+                    .send(Paths.getEpisodes(seriesID: seriesID, parameters: parameters))
+                    .value
+                    .items?
+                    .filter { $0.mediaSources?.isNotEmpty == true } ?? []
+            }
+
+            if item.type == .season, let id = item.id {
+                selectedSeasons = [id]
+            }
+        } catch {
+            self.error = error
+        }
+    }
+
+    private func startDownloads() {
+        guard let userSession = Container.shared.currentUserSession() else {
+            error = DownloadManager.DownloadError.notSignedIn
+            return
+        }
+
+        let preferences = MediaPlaybackPreferences.current
+
+        do {
+            for episode in newEpisodes {
+                guard let mediaSource = episode.mediaSources?.first else { continue }
+
+                let audio: Int? = if case .transcoded = quality {
+                    preferences.selection(in: mediaSource).audio
+                } else {
+                    nil
+                }
+
+                try manager.enqueue(
+                    item: episode,
+                    mediaSource: mediaSource,
+                    quality: quality,
+                    audioStreamIndex: audio,
+                    userSession: userSession
+                )
+            }
+
+            lastQuality = quality
+            UIDevice.feedback(.success)
+            dismiss()
+        } catch {
+            self.error = error
+        }
+    }
+}

@@ -23,6 +23,9 @@ final class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
 
     @Published
     var isPresentingDeleteConfirmation = false
+    /// Couchfin: the Download sheet (iPhone/iPad).
+    @Published
+    var isPresentingDownloadOptions = false
     @Published
     private(set) var playbackIntent: PlaybackIntent?
 

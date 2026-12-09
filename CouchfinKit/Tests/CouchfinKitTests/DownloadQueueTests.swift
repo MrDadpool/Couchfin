@@ -279,3 +279,27 @@ struct DownloadQueueTests {
         }
     }
 }
+
+@Test
+func `update metadata keeps key and state`() {
+    var queue = DownloadQueue()
+    let record = DownloadRecord(
+        id: DownloadKey(serverID: "s", userID: "u", itemID: "i"),
+        quality: .original,
+        createdAt: Date(timeIntervalSince1970: 0),
+        title: "T",
+        itemSnapshot: Data()
+    )
+    queue.enqueue(record)
+
+    let changed = queue.updateMetadata(record.id) {
+        $0.artworkRelativePaths["primary"] = "i/primary.jpg"
+        $0.state = .completed
+        $0.id = DownloadKey(serverID: "x", userID: "y", itemID: "z")
+    }
+
+    #expect(changed)
+    #expect(queue[record.id]?.artworkRelativePaths["primary"] == "i/primary.jpg")
+    #expect(queue[record.id]?.state == .queued)
+    #expect(queue[record.id]?.id == record.id)
+}

@@ -21,6 +21,8 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
     case delete
     #if os(iOS)
     case editMetadata
+    /// Couchfin: offline download (iPhone/iPad).
+    case download
     #endif
 
     var displayTitle: String {
@@ -46,6 +48,8 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
         #if os(iOS)
         case .editMetadata:
             L10n.edit
+        case .download:
+            L10n.download
         #endif
         }
     }
@@ -77,6 +81,8 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
         #if os(iOS)
         case .editMetadata:
             "pencil"
+        case .download:
+            "arrow.down.circle"
         #endif
         }
     }
@@ -100,6 +106,10 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
             .pink
         case .record:
             .red
+        #if os(iOS)
+        case .download:
+            .accentColor
+        #endif
         default:
             nil
         }
@@ -113,6 +123,10 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
         .trailers,
         .playback
     ]
+        #if os(iOS)
+        // Couchfin: Download right after Favorite, so it stays among the first four buttons.
+            .inserting(.download, at: 2)
+        #endif
 
     static let defaultMenuActionButtons: [ItemActionButton] = [
         .refresh,

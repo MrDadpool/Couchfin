@@ -254,6 +254,10 @@ internal enum L10n {
   internal static func bitrateMaxDescription(_ p1: Any) -> String {
     return L10n.tr("Localizable", "bitrateMaxDescription", String(describing: p1), fallback: "Maximizes bandwidth usage, up to %@, for each playback stream to ensure the highest quality.")
   }
+  /// %@ Mbps - Couchfin: a bitrate in megabits per second, e.g. 8 Mbps
+  internal static func bitrateMbps(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "bitrateMbps", String(describing: p1), fallback: "%@ Mbps")
+  }
   /// Bitrate test
   internal static let bitrateTest = L10n.tr("Localizable", "bitrateTest", fallback: "Bitrate test")
   /// Longer tests are more accurate but may result in a delayed playback.
@@ -290,6 +294,8 @@ internal enum L10n {
   internal static let buttons = L10n.tr("Localizable", "buttons", fallback: "Buttons")
   /// Cancel
   internal static let cancel = L10n.tr("Localizable", "cancel", fallback: "Cancel")
+  /// Cancel Download - Couchfin: stops a download in progress and removes it
+  internal static let cancelDownload = L10n.tr("Localizable", "cancelDownload", fallback: "Cancel Download")
   /// Cancelling...
   internal static let cancelling = L10n.tr("Localizable", "cancelling", fallback: "Cancelling...")
   /// Cancel Recording
@@ -556,6 +562,8 @@ internal enum L10n {
   }
   /// Are you sure you wish to delete this device? This session will be logged out.
   internal static let deleteDeviceWarning = L10n.tr("Localizable", "deleteDeviceWarning", fallback: "Are you sure you wish to delete this device? This session will be logged out.")
+  /// Delete Download - Couchfin: removes a finished download from the device
+  internal static let deleteDownload = L10n.tr("Localizable", "deleteDownload", fallback: "Delete Download")
   /// Deleted Scene
   internal static let deletedScene = L10n.tr("Localizable", "deletedScene", fallback: "Deleted Scene")
   /// Are you sure you want to delete this item?
@@ -654,8 +662,54 @@ internal enum L10n {
   internal static let doubleTouch = L10n.tr("Localizable", "doubleTouch", fallback: "Double touch")
   /// Download
   internal static let download = L10n.tr("Localizable", "download", fallback: "Download")
+  /// About %@ - Couchfin: estimated size of a converted download
+  internal static func downloadAboutSize(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "downloadAboutSize", String(describing: p1), fallback: "About %@")
+  }
+  /// Downloaded - Couchfin: download status
+  internal static let downloaded = L10n.tr("Localizable", "downloaded", fallback: "Downloaded")
+  /// This item can't be downloaded. - Couchfin: download error
+  internal static let downloadErrorMissingItem = L10n.tr("Localizable", "downloadErrorMissingItem", fallback: "This item can\'t be downloaded.")
+  /// Sign in to download. - Couchfin: download error
+  internal static let downloadErrorNotSignedIn = L10n.tr("Localizable", "downloadErrorNotSignedIn", fallback: "Sign in to download.")
+  /// Download failed - Couchfin: download status
+  internal static let downloadFailed = L10n.tr("Localizable", "downloadFailed", fallback: "Download failed")
+  /// %@ free. Couchfin always keeps 5 GB free on this device. - Couchfin: free space under the download quality choices
+  internal static func downloadFreeSpace(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "downloadFreeSpace", String(describing: p1), fallback: "%@ free. Couchfin always keeps 5 GB free on this device.")
+  }
+  /// Downloading %@ - Couchfin: download status with percent, e.g. Downloading 45%
+  internal static func downloadingProgress(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "downloadingProgress", String(describing: p1), fallback: "Downloading %@")
+  }
+  /// The download was interrupted. - Couchfin: download error
+  internal static let downloadInterrupted = L10n.tr("Localizable", "downloadInterrupted", fallback: "The download was interrupted.")
+  /// Not enough space - Couchfin: download status when the device is nearly full
+  internal static let downloadNotEnoughSpace = L10n.tr("Localizable", "downloadNotEnoughSpace", fallback: "Not enough space")
+  /// Download over cellular - Couchfin: settings toggle
+  internal static let downloadOverCellular = L10n.tr("Localizable", "downloadOverCellular", fallback: "Download over cellular")
+  /// When off, downloads wait for Wi-Fi. Couchfin always keeps 5 GB free on this device. - Couchfin: footer for the cellular downloads toggle
+  internal static let downloadOverCellularDescription = L10n.tr("Localizable", "downloadOverCellularDescription", fallback: "When off, downloads wait for Wi-Fi. Couchfin always keeps 5 GB free on this device.")
+  /// Paused - Couchfin: download status
+  internal static let downloadPaused = L10n.tr("Localizable", "downloadPaused", fallback: "Paused")
+  /// Original is the full file with every audio and subtitle track. The smaller sizes are converted by your server and keep one audio track. - Couchfin: footer for download quality
+  internal static let downloadQualityDescription = L10n.tr("Localizable", "downloadQualityDescription", fallback: "Original is the full file with every audio and subtitle track. The smaller sizes are converted by your server and keep one audio track.")
+  /// Queued - Couchfin: download status
+  internal static let downloadQueued = L10n.tr("Localizable", "downloadQueued", fallback: "Queued")
+  /// Removed from server - Couchfin: download status when the item no longer exists on the server
+  internal static let downloadRemovedFromServer = L10n.tr("Localizable", "downloadRemovedFromServer", fallback: "Removed from server")
+  /// This item is no longer on your server. The downloaded copy still plays until you delete it. - Couchfin: explanation for a download removed from the server
+  internal static let downloadRemovedFromServerDescription = L10n.tr("Localizable", "downloadRemovedFromServerDescription", fallback: "This item is no longer on your server. The downloaded copy still plays until you delete it.")
+  /// Retrying soon - Couchfin: download status while waiting to retry
+  internal static let downloadRetrying = L10n.tr("Localizable", "downloadRetrying", fallback: "Retrying soon")
   /// Downloads
   internal static let downloads = L10n.tr("Localizable", "downloads", fallback: "Downloads")
+  /// Waiting for a connection - Couchfin: download status
+  internal static let downloadWaitingForConnection = L10n.tr("Localizable", "downloadWaitingForConnection", fallback: "Waiting for a connection")
+  /// Waiting for Wi-Fi - Couchfin: download status
+  internal static let downloadWaitingForWiFi = L10n.tr("Localizable", "downloadWaitingForWiFi", fallback: "Waiting for Wi-Fi")
+  /// You're on cellular, so this download will wait for Wi-Fi. You can change this in Settings. - Couchfin: note in the download sheet
+  internal static let downloadWillWaitForWiFi = L10n.tr("Localizable", "downloadWillWaitForWiFi", fallback: "You\'re on cellular, so this download will wait for Wi-Fi. You can change this in Settings.")
   /// Dropped frames
   internal static let droppedFrames = L10n.tr("Localizable", "droppedFrames", fallback: "Dropped frames")
   /// This saves the URL as another connection for the existing server and makes it active.
@@ -728,6 +782,10 @@ internal enum L10n {
   internal static let episode = L10n.tr("Localizable", "episode", fallback: "Episode")
   /// Episodes will be compared using season and episode numbers, when available.
   internal static let episodeComparisonDescription = L10n.tr("Localizable", "episodeComparisonDescription", fallback: "Episodes will be compared using season and episode numbers, when available.")
+  /// Episodes: %@ - Couchfin: number of episodes in a season, in the download sheet
+  internal static func episodeCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "episodeCount", String(describing: p1), fallback: "Episodes: %@")
+  }
   /// Episode %1$@
   internal static func episodeNumber(_ p1: Any) -> String {
     return L10n.tr("Localizable", "episodeNumber", String(describing: p1), fallback: "Episode %1$@")

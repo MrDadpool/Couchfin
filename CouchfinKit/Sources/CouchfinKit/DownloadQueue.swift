@@ -92,6 +92,21 @@ public struct DownloadQueue: Sendable, Equatable {
         storage[key]
     }
 
+    /// Edits a record's files and metadata (sidecars, artwork). Its key and state are kept, so
+    /// state changes still go through the transition methods.
+    @discardableResult
+    public mutating func updateMetadata(_ key: DownloadKey, _ body: (inout DownloadRecord) -> Void) -> Bool {
+        guard var record = storage[key] else { return false }
+
+        let id = record.id
+        let state = record.state
+        body(&record)
+        record.id = id
+        record.state = state
+        storage[key] = record
+        return true
+    }
+
     // MARK: Enqueue
 
     /// Adds a record as queued. A failed record with the same key is replaced and re-queued.

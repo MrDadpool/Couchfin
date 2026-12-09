@@ -32,6 +32,8 @@ struct AppSettingsView: View {
     private var tabletopReflection
     @Default(.VideoPlayer.localAutoPlay)
     private var localAutoPlay
+    @Default(.Downloads.allowCellular)
+    private var downloadsAllowCellular
     #endif
 
     @Router
@@ -100,6 +102,14 @@ struct AppSettingsView: View {
                 Toggle(L10n.localAutoPlay, isOn: $localAutoPlay)
             } footer: {
                 Text(L10n.localAutoPlayDescription)
+            }
+
+            Section {
+                Toggle(L10n.downloadOverCellular, isOn: $downloadsAllowCellular)
+            } header: {
+                Text(L10n.downloads)
+            } footer: {
+                Text(L10n.downloadOverCellularDescription)
             }
             #endif
 

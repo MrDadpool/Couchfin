@@ -118,6 +118,8 @@ struct ItemActionButtons: View {
         #if os(iOS)
         case .editMetadata:
             provider.item.canEditMetadata
+        case .download:
+            DownloadAvailability.isAvailable(item: provider.item, mediaSource: provider.playbackIntent?.mediaSource)
         #endif
         }
     }
@@ -177,6 +179,8 @@ struct ItemActionButtons: View {
             #if os(iOS)
             case .editMetadata:
                 Edit()
+            case .download:
+                Download()
             #endif
             }
         }

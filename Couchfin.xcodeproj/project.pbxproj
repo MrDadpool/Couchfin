@@ -114,6 +114,7 @@
 		E18F9AFC30A0F3F4005C2EA3 /* MediaAccessibilityKit in Frameworks */ = {isa = PBXBuildFile; productRef = E18F9AFB30A0F3F4005C2EA3 /* MediaAccessibilityKit */; };
 		E19005010000000000000001 /* MPVUI in Frameworks */ = {isa = PBXBuildFile; productRef = E19005010000000000000003 /* MPVUI */; };
 		E19005010000000000000002 /* MPVUI in Frameworks */ = {isa = PBXBuildFile; productRef = E19005010000000000000004 /* MPVUI */; };
+		CF0B00000000000000000001 /* CouchfinKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000002 /* CouchfinKit */; };
 		E19009260000000000000001 /* CouchfinMacros in Frameworks */ = {isa = PBXBuildFile; productRef = E19009260000000000000003 /* CouchfinMacros */; };
 		E19009260000000000000002 /* CouchfinMacros in Frameworks */ = {isa = PBXBuildFile; productRef = E19009260000000000000004 /* CouchfinMacros */; };
 		E19010180000000000000001 /* GoogleCastDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = E19010180000000000000002 /* GoogleCastDynamic */; };
@@ -242,7 +243,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Components/BlurView.swift,
-				Components/EmptyHitTestView.swift,
 				Components/EPG/Toolbar/EPGDateBar.swift,
 				Components/EPG/Toolbar/EPGDateMenu.swift,
 				Components/EPG/Toolbar/EPGDatePill.swift,
@@ -253,6 +253,7 @@
 				Components/EPG/Views/EPGCollectionView.swift,
 				Components/EPG/Views/EPGGridLayout.swift,
 				Components/EPG/Views/EPGTimeRuler.swift,
+				Components/EmptyHitTestView.swift,
 				Components/FadeContentTransitionView.swift,
 				Components/FastSVGView.swift,
 				Components/HourMinutePicker.swift,
@@ -289,10 +290,10 @@
 				Views/VideoPlayer/Components/Toolbar/ActionButtons/GestureLockActionButton.swift,
 				Views/VideoPlayer/Components/Toolbar/ActionButtons/NextChapterActionButton.swift,
 				Views/VideoPlayer/Components/Toolbar/ActionButtons/PictureInPictureActionButton.swift,
-				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlaybackRateActionButton.swift,
-				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlaybackSettingsActionButton.swift,
 				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlayNextItemActionButton.swift,
 				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlayPreviousItemActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlaybackRateActionButton.swift,
+				Views/VideoPlayer/Components/Toolbar/ActionButtons/PlaybackSettingsActionButton.swift,
 				Views/VideoPlayer/Components/Toolbar/ActionButtons/PreviousChapterActionButton.swift,
 				Views/VideoPlayer/Components/Toolbar/ActionButtons/SleepTimerActionButton.swift,
 				Views/VideoPlayer/Components/Toolbar/ActionButtons/SubtitleActionButton.swift,
@@ -316,19 +317,28 @@
 				Components/GestureView.swift,
 				Components/NotchReader.swift,
 				Components/UnmaskSecureField.swift,
+				Couchfin/Downloads/CouchfinAppDelegate.swift,
+				Couchfin/Downloads/DownloadActionButton.swift,
+				Couchfin/Downloads/DownloadDefaults.swift,
+				Couchfin/Downloads/DownloadManager.swift,
+				Couchfin/Downloads/DownloadOptionsView.swift,
+				Couchfin/Downloads/DownloadRequests.swift,
+				Couchfin/Downloads/DownloadSessionDelegate.swift,
+				Couchfin/Downloads/SeasonDownloadView.swift,
 				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerModifier.swift,
 				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerView.swift,
 				Extensions/View/Modifiers/PhotoPickerModifier.swift,
-				"Extensions/View/View-iOS.swift",
+				Extensions/View/View-iOS.swift,
+				Resources/Couchfin.entitlements,
 				Resources/Info.plist,
+				Views/AdminDashboardView/APIKeyView/APIKeysView.swift,
+				Views/AdminDashboardView/APIKeyView/Components/APIKeysRow.swift,
 				Views/AdminDashboardView/ActiveSessions/ActiveSessionDetailsView/ActiveSessionDetailsView.swift,
 				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/ActiveSessionsView.swift,
 				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/ActiveSessionProgressSection.swift,
 				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/ActiveSessionRow.swift,
 				"Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/SessionViewModel+LibraryElement.swift",
 				Views/AdminDashboardView/AdminDashboardView.swift,
-				Views/AdminDashboardView/APIKeyView/APIKeysView.swift,
-				Views/AdminDashboardView/APIKeyView/Components/APIKeysRow.swift,
 				Views/AdminDashboardView/Components/DeviceSection.swift,
 				Views/AdminDashboardView/Components/UserSection.swift,
 				Views/AdminDashboardView/Plugins/AddPluginRepositoryView/AddPluginRepositoryView.swift,
@@ -352,8 +362,8 @@
 				Views/AdminDashboardView/ServerTasks/Components/ServerTaskRow.swift,
 				Views/AdminDashboardView/ServerTasks/ServerTaskDetailsView/Components/ServerTaskTriggerRow.swift,
 				Views/AdminDashboardView/ServerTasks/ServerTaskDetailsView/ServerTaskDetailsView.swift,
-				Views/AdminDashboardView/ServerTasks/ServerTasksView.swift,
 				Views/AdminDashboardView/ServerTasks/ServerTaskTriggerView/ServerTaskTriggerView.swift,
+				Views/AdminDashboardView/ServerTasks/ServerTasksView.swift,
 				Views/AdminDashboardView/ServerUsers/AddServerUserView/AddServerUserView.swift,
 				Views/AdminDashboardView/ServerUsers/ServerUserDetailsView.swift,
 				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserAccessSchedule/AddAccessScheduleView/AddAccessScheduleView.swift,
@@ -399,9 +409,9 @@
 				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/SeriesSection.swift,
 				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/TitleSection.swift,
 				Views/ItemEditorView/ItemMetadata/EditMetadataView/EditMetadataView.swift,
+				Views/ItemEditorView/ItemSubtitles/ItemSubtitleUploadView.swift,
 				Views/ItemEditorView/ItemSubtitles/ItemSubtitlesView/Components/ItemSubtitleButton.swift,
 				Views/ItemEditorView/ItemSubtitles/ItemSubtitlesView/ItemSubtitlesView.swift,
-				Views/ItemEditorView/ItemSubtitles/ItemSubtitleUploadView.swift,
 				Views/JellyfinWebView.swift,
 				Views/PhotoCropView/PhotoCropAspectRatios.swift,
 				Views/PhotoCropView/PhotoCropView.swift,
@@ -617,6 +627,7 @@
 				62666E0D27E501AA00EC0ECD /* QuartzCore.framework in Frameworks */,
 				E19010180000000000000001 /* GoogleCastDynamic in Frameworks */,
 				E19009260000000000000001 /* CouchfinMacros in Frameworks */,
+				CF0B00000000000000000001 /* CouchfinKit in Frameworks */,
 				E19E6E0728A0B958005C10C8 /* NukeUI in Frameworks */,
 				E134DD2C2E7F4DC300AED027 /* StatefulMacros in Frameworks */,
 				E1A76F1A2E8369A500A5F2C1 /* StatefulMacros in Frameworks */,
@@ -892,6 +903,7 @@
 				E114DB322B1944FA00B75FB3 /* CollectionVGrid */,
 				E19010180000000000000002 /* GoogleCastDynamic */,
 				E19009260000000000000003 /* CouchfinMacros */,
+				CF0B00000000000000000002 /* CouchfinKit */,
 				E113A2A62B5A178D009CAAAA /* CollectionHStack */,
 				E113A2A92B5A179A009CAAAA /* CollectionVGrid */,
 				E15EFA832BA167350080E926 /* CollectionHStack */,
@@ -1117,6 +1129,7 @@
 				E1DC9812296DC06200982F06 /* XCRemoteSwiftPackageReference "PulseLogHandler" */,
 				E19010180000000000000003 /* XCLocalSwiftPackageReference "Vendor/GoogleCast" */,
 				E19009260000000000000005 /* XCLocalSwiftPackageReference "CouchfinMacros" */,
+				CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */,
 				E1153DCE2BBB634F00424D36 /* XCRemoteSwiftPackageReference "SVGKit" */,
 				E145EB492BE16849003BF6F3 /* XCRemoteSwiftPackageReference "keychain-swift" */,
 				E14EA1632BF70A8E00DE757A /* XCRemoteSwiftPackageReference "Mantis" */,
@@ -1874,6 +1887,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = CouchfinMacros;
 		};
+		CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CouchfinKit;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -2438,6 +2455,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E19005010000000000000005 /* XCLocalSwiftPackageReference "Vendor/MPVUI" */;
 			productName = MPVUI;
+		};
+		CF0B00000000000000000002 /* CouchfinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
+			productName = CouchfinKit;
 		};
 		E19009260000000000000003 /* CouchfinMacros */ = {
 			isa = XCSwiftPackageProductDependency;

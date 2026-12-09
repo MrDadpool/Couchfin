@@ -16,6 +16,7 @@ Shared/Extensions/ViewExtensions/Modifiers/ScrollViewOffsetModifier.swift
 Shared/Views/VideoPlayer/Container/VideoPlayer+Container.swift   # iOS/tvOS player container (UIViewController); Mac player is M2
 Shared/Views/VideoPlayer/Container/VideoPlayer+TabletopReflection.swift
 Shared/Views/VideoPlayer/Container/VideoPlayer+LayoutView.swift
+Shared/Views/VideoPlayer/Container/VideoPlayer+ContainerViews.swift   # SwiftUI views of the iOS/tvOS container (split out 2026-12-08)
 Shared/Components/FastSVGView.swift
 Shared/ViewModels/EPGViewModel.swift         # live TV guide
 Shared/Views/ItemView/Components/ActionButtons/EditActionButton.swift   # item editing is iPhone/iPad only (also excluded on tvOS)
@@ -28,6 +29,7 @@ Couchfin/Views/VideoPlayer
 Couchfin/Views/PhotoCropView                # Mantis is iOS only
 Couchfin/Views/JellyfinWebView.swift
 Couchfin/Components/GestureView.swift
+Couchfin/Couchfin/Downloads              # offline downloads: iPhone/iPad first; Mac after its player (PLAN.md §4)
 Couchfin/Components/NotchReader.swift
 Couchfin/Extensions/View/Modifiers/PhotoPickerModifier.swift
 Couchfin/Extensions/View/Modifiers/NavigationBarDrawerButtons

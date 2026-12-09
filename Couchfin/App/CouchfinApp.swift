@@ -6,14 +6,22 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import FactoryKit
 import SwiftUI
 import UIKit
 
 @main
 struct CouchfinApp: App {
 
+    // Couchfin: background download events (`handleEventsForBackgroundURLSession`).
+    @UIApplicationDelegateAdaptor(CouchfinAppDelegate.self)
+    private var appDelegate
+
     init() {
         Self.configure()
+
+        // Couchfin: reconnect background downloads that ran while the app was closed.
+        _ = Container.shared.downloadManager()
 
         // Couchfin: Files only lists "On My iPhone › Couchfin" when the folder has something in it.
         LocalMediaLibrary.prepareDocumentsFolder()

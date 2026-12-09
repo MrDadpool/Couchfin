@@ -178,6 +178,15 @@ struct ItemView: View {
                 router.dismiss()
             }
         }
+        #if os(iOS)
+        .sheet(isPresented: $provider.isPresentingDownloadOptions) {
+            if let type = provider.item.type, DownloadAvailability.seasonTypes.contains(type) {
+                SeasonDownloadView(item: provider.item)
+            } else {
+                DownloadOptionsView(provider: provider)
+            }
+        }
+        #endif
         .errorMessage($deleteViewModel.error)
         .errorMessage($provider.actionError)
         #if os(tvOS)
