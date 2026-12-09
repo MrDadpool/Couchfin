@@ -523,14 +523,13 @@ extension VideoPlayer {
 
                 for await activity in activities {
                     guard !Task.isCancelled else { return }
-                    guard activity == (mediaSession?.activity, mediaSession?.canSeek == true),
-                          let currentActivity = activity.0,
-                          previousActivity != (
-                              currentActivity,
-                              activity.1
-                          ) else { continue }
 
-                    previousActivity = (currentActivity, activity.1)
+                    // Couchfin: also react when activity clears (e.g. buffering -> nil),
+                    // otherwise auto-hide never restarts without a touch.
+                    guard activity == (mediaSession?.activity, mediaSession?.canSeek == true),
+                          previousActivity != activity else { continue }
+
+                    previousActivity = activity
                     self?.playbackActivityDidChange(canSeek: activity.1)
                 }
             }
