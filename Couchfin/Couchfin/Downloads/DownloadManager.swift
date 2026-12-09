@@ -140,16 +140,26 @@ final class DownloadManager: ObservableObject {
 
     /// The downloaded media file of a completed record.
     func mediaURL(for record: DownloadRecord) -> URL? {
-        guard case .completed = record.state, let relativePath = record.mediaRelativePath else { return nil }
+        guard case .completed = record.state, let relativePath = record.mediaRelativePath, let url = contained(
+            fileURL(for: record, relativePath: relativePath),
+            in: record
+        ) else { return nil }
 
-        let url = userFolder(for: Owner(serverID: record.id.serverID, userID: record.id.userID))
-            .appending(path: relativePath, directoryHint: .notDirectory)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
     func fileURL(for record: DownloadRecord, relativePath: String) -> URL {
         userFolder(for: Owner(serverID: record.id.serverID, userID: record.id.userID))
             .appending(path: relativePath, directoryHint: .notDirectory)
+    }
+
+    /// `url` if it lies inside the record's user folder; manifest paths are never trusted to stay inside.
+    func contained(_ url: URL, in record: DownloadRecord) -> URL? {
+        guard record.id.isSafeForPaths else { return nil }
+
+        let folder = userFolder(for: Owner(serverID: record.id.serverID, userID: record.id.userID)).standardizedFileURL.path
+        let path = url.standardizedFileURL.path
+        return path.hasPrefix(folder.hasSuffix("/") ? folder : folder + "/") ? url : nil
     }
 
     func usedBytes(for owner: Owner) async -> Int64 {
@@ -183,6 +193,9 @@ final class DownloadManager: ObservableObject {
 
         let owner = Owner(serverID: userSession.server.id, userID: userSession.user.id)
         let key = DownloadKey(serverID: owner.serverID, userID: owner.userID, itemID: itemID)
+        // IDs come from the server and become folder names.
+        guard key.isSafeForPaths else { throw DownloadError.missingItem }
+
         let runtimeSeconds = item.runtime.map { Double($0.components.seconds) }
 
         let record = try DownloadRecord(
@@ -381,7 +394,7 @@ final class DownloadManager: ObservableObject {
     }
 
     private func start(_ key: DownloadKey, owner: Owner) {
-        guard activeTasks[key] == nil, let record = queues[owner]?[key] else { return }
+        guard activeTasks[key] == nil, key.isSafeForPaths, let record = queues[owner]?[key] else { return }
         guard let server = serverCredentials(for: owner),
               let mediaSource = record.mediaSourceSnapshot.flatMap({ try? JSONDecoder().decode(MediaSourceInfo.self, from: $0) }),
               let request = DownloadRequests.media(
@@ -408,7 +421,11 @@ final class DownloadManager: ObservableObject {
         try? FileManager.default.removeItem(at: resumeURL)
 
         let fallbackExtension: String = switch record.quality {
-        case .original: mediaSource.container?.split(separator: ",").first.map(String.init) ?? "mkv"
+        case .original: DownloadPathSafety.safeFileExtension(
+                mediaSource.container?.split(separator: ",").first.map(String.init),
+                fallback: "mkv"
+            )
+
         case .transcoded: "mp4"
         }
 
@@ -454,6 +471,15 @@ final class DownloadManager: ObservableObject {
     // MARK: Session events
 
     private func handle(_ event: DownloadSessionDelegate.Event) {
+        // Every key reaching a file path must be a plain identifier (tags are written here, but check anyway).
+        switch event {
+        case let .progress(key, _, _), let .finished(key, _), let .failed(key, _, _, _), let .cancelled(key, _):
+            guard key.isSafeForPaths else { return }
+
+        case .allEventsDelivered:
+            break
+        }
+
         switch event {
         case let .progress(key, received, expected):
             updateProgress(key, received: received, expected: expected)

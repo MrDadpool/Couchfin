@@ -116,3 +116,29 @@ struct DownloadStoreTests {
         }
     }
 }
+
+@Test
+func `path safety rejects traversal`() async throws {
+    #expect(DownloadPathSafety.isSafeComponent("6e7df88e33fb46e2b5612a1084cd08c0"))
+    #expect(DownloadPathSafety.isSafeComponent("806f4934-2624-4696-8b69-91b5c83f7811"))
+    #expect(!DownloadPathSafety.isSafeComponent(".."))
+    #expect(!DownloadPathSafety.isSafeComponent("../x"))
+    #expect(!DownloadPathSafety.isSafeComponent("a/b"))
+    #expect(!DownloadPathSafety.isSafeComponent(""))
+    #expect(!DownloadPathSafety.isSafeComponent(String(repeating: "a", count: 65)))
+
+    #expect(DownloadPathSafety.safeFileExtension("MKV", fallback: "mkv") == "mkv")
+    #expect(DownloadPathSafety.safeFileExtension("mp4", fallback: "mkv") == "mp4")
+    #expect(DownloadPathSafety.safeFileExtension("../../x", fallback: "mkv") == "mkv")
+    #expect(DownloadPathSafety.safeFileExtension("", fallback: "mp4") == "mp4")
+    #expect(DownloadPathSafety.safeFileExtension(nil, fallback: "mp4") == "mp4")
+
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let store = DownloadStore(rootURL: root)
+    let bad = DownloadKey(serverID: "s", userID: "u", itemID: "../../escape")
+    #expect(!bad.isSafeForPaths)
+    await #expect(throws: DownloadStoreError.self) { try await store.itemDirectory(for: bad) }
+    await #expect(throws: DownloadStoreError.self) { try await store.deleteItemFiles(for: bad) }
+    await #expect(throws: DownloadStoreError.self) { try await store.save([], serverID: "..", userID: "u") }
+}

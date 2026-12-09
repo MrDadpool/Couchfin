@@ -83,7 +83,7 @@ final class DownloadSessionDelegate: NSObject, URLSessionDownloadDelegate, @unch
     }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-        guard let tag = DownloadTaskTag(downloadTask.taskDescription) else { return }
+        guard let tag = DownloadTaskTag(downloadTask.taskDescription), tag.key.isSafeForPaths else { return }
 
         let statusCode = (downloadTask.response as? HTTPURLResponse)?.statusCode ?? 0
 
@@ -93,7 +93,11 @@ final class DownloadSessionDelegate: NSObject, URLSessionDownloadDelegate, @unch
         }
 
         let suggestedExtension = (downloadTask.response?.suggestedFilename as NSString?)?.pathExtension ?? ""
-        let fileExtension = suggestedExtension.isEmpty ? tag.fallbackExtension : suggestedExtension.lowercased()
+        // Server-supplied: only a short alphanumeric extension is used in the file name.
+        let fileExtension = DownloadPathSafety.safeFileExtension(
+            suggestedExtension,
+            fallback: DownloadPathSafety.safeFileExtension(tag.fallbackExtension, fallback: "mkv")
+        )
         let relativePath = "\(tag.key.itemID)/media.\(fileExtension)"
 
         let directory = rootURL
