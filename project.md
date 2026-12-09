@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you: run signed sandboxed Mac build (LAN discovery); test Split View on real iPhone Duo; pair Apple TV with Xcode at home
-Next action: Pick controls auto-hide timing, then commit package cleanup + debug-log fixes together
+Waiting on: you: run signed sandboxed Mac build (LAN discovery); test Split View on real Duo; pair Apple TV with Xcode at home
+Next action: Start Phase 1 offline downloads (iOS) per PLAN.md §4, or finish Phase 1b device test
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -58,8 +58,10 @@ Remaining, in order:
 - 2026-12-04: Settings tab on iOS (5th tab); SettingsView hides its close button as a tab; signed-out On This Device has a Settings button (app settings)
 - 2026-12-04: iOS deployment target 27.0. Async audio session activate/deactivate (fixes Xcode "AVAudioSession Hang Risk"), interruption handling moved to iOS 27 notifications (tvOS keeps old), all new iOS 27 deprecation warnings in project code fixed. iOS + tvOS build clean
 - 2026-12-04: Device-file next-episode autoplay: `LocalEpisodeQueue` matches episodes by file name (S01E02, 1x02, Ep 2, "Show - 02"); own "Auto play device files" setting (default on); in-player autoplay/next/previous buttons work. Sim-tested E01 → E02. Not committed
+- 2026-12-09: Fixed player controls never auto-hiding: activity observer ignored buffering -> nil (upstream bug, `VideoPlayer+ViewState.swift:527`). Verified on real Duo (open). Commit 89b54001
 
 ## Decisions (log choices only David can make, with date)
+- 2026-12-09: Player controls auto-hide stays at upstream timing (iOS 5 s; tvOS 10 s, 2 s progress-only)
 - 2026-12-01: Distribution = personal/family only, Xcode installs + TestFlight internal
 - 2026-12-01: Bundle prefix com.dadmadeanapp.couchfin, URL scheme couchfin://, App Group group.com.dadmadeanapp.couchfin
 - 2026-12-01: Fork at MrDadpool/Couchfin (created; repo-local git credential helper pushes as MrDadpool)
