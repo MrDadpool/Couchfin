@@ -24,6 +24,8 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>${PRODUCT_NAME} uses the local network to connect to your Jellyfin server on your Wi-Fi network.</string>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict>
