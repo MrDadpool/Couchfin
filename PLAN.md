@@ -83,6 +83,7 @@ Mapped against upstream jellyfin/Swiftfin `main` @ f73445d (2026-12-01), read fr
 - Strings: new user-facing strings go in `Translations/en.lproj/Localizable.strings` (feeds the existing `L10n` generator).
 - Errors: server offline → offline mode / queued sync; 401 → existing `signOut(reason: .authenticationExpired)` path; item deleted on server (404 on refresh) → keep the local file playable, mark it "Removed from server", offer delete.
 - Before any iOS UI code: run the `app-resizability` skill and walk `app-template/iphone-duo.md`.
+- **Saved data (rule, 2026-12-09):** never rename or move a saved-data name (database file, defaults suites, keychain owner, stored-value keys or owner IDs) without a migration that moves or deletes **everything** keyed to it, including per-server and per-user suites named by ID. The 2026-12-08 rename emptied the server list but left per-server connection records holding a LAN URL; re-adding the server over Tailscale then used the stale URL and timed out (fixed in 9da24a31: adding a server clears its old connection records). Any change to saved-data names gets a device test: install over the previous build, then add the same server by a different address.
 
 ---
 

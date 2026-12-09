@@ -135,6 +135,8 @@ final class ConnectToServerViewModel {
         // a LAN address) outlived the server entry. Re-fetching public info through it went to the
         // old address and waited for a 20 s timeout. Start clean from the address that just
         // answered, and reuse the info it already returned.
+        // The server is not saved yet, so everything under its ID is a leftover: wipe it all.
+        UserDefaults.userSuite(id: server.id).removeAll()
         StoredValues[.Server.connections(id: server.id)] = []
         StoredValues[.Server.activeConnectionID(id: server.id)] = .empty
 
