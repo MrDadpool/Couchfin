@@ -326,6 +326,7 @@
 				Couchfin/Downloads/DownloadRequests.swift,
 				Couchfin/Downloads/DownloadSessionDelegate.swift,
 				Couchfin/Downloads/DownloadsSection.swift,
+				Couchfin/Downloads/OfflineMode.swift,
 				Couchfin/Downloads/SeasonDownloadView.swift,
 				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerModifier.swift,
 				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerView.swift,

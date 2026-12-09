@@ -230,6 +230,9 @@ struct OnThisDeviceView: View {
         } else {
             List {
                 #if os(iOS)
+                if showsDownloads, let userSession {
+                    OfflineBanner(serverName: userSession.server.name)
+                }
                 if showsDownloads {
                     DownloadsSection()
                 }

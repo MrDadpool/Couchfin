@@ -138,9 +138,9 @@ final class DownloadManager: ObservableObject {
             .appending(path: owner.userID, directoryHint: .isDirectory)
     }
 
-    /// The downloaded media file of a completed record.
+    /// The downloaded media file of a finished record, also once the server no longer has the item.
     func mediaURL(for record: DownloadRecord) -> URL? {
-        guard case .completed = record.state, let relativePath = record.mediaRelativePath, let url = contained(
+        guard record.isPlayable, let relativePath = record.mediaRelativePath, let url = contained(
             fileURL(for: record, relativePath: relativePath),
             in: record
         ) else { return nil }
@@ -164,6 +164,78 @@ final class DownloadManager: ObservableObject {
 
     func usedBytes(for owner: Owner) async -> Int64 {
         await store.usedBytes(serverID: owner.serverID, userID: owner.userID)
+    }
+
+    // MARK: Server refresh
+
+    /// Updates the signed-in user's downloads from the server: watched state and position for each item, and
+    /// items the server no longer has are marked as removed (their files still play). Does nothing if the
+    /// server can't be reached.
+    func refreshFromServer() {
+        guard let session = Container.shared.currentUserSession(), let owner = currentOwner else { return }
+
+        let records = records(for: owner)
+        guard records.isNotEmpty else { return }
+
+        let client = session.client
+        let userID = session.user.id
+        let ids = records.map(\.id.itemID)
+
+        Task { [weak self] in
+            var found: [String: BaseItemDto] = [:]
+
+            for start in stride(from: 0, to: ids.count, by: 100) {
+                var parameters = Paths.GetItemsParameters()
+                parameters.userID = userID
+                parameters.ids = Array(ids[start ..< min(start + 100, ids.count)])
+                parameters.enableUserData = true
+
+                guard let response = try? await client.send(Paths.getItems(parameters: parameters)) else { return }
+
+                for item in response.value.items ?? [] {
+                    if let id = item.id {
+                        found[id] = item
+                    }
+                }
+            }
+
+            guard let self else { return }
+
+            let progress = DownloadPlayback.progressStore(for: owner)
+            var removed = 0
+
+            for record in records {
+                let key = record.id
+
+                guard let item = found[key.itemID] else {
+                    mutate(key) { $0.markRemovedFromServer(key) }
+                    removed += 1
+                    continue
+                }
+
+                // Keep the saved details; only the watched state changes.
+                guard let userData = item.userData,
+                      var snapshot = try? JSONDecoder().decode(BaseItemDto.self, from: record.itemSnapshot)
+                else { continue }
+
+                snapshot.userData = userData
+                if let data = try? JSONEncoder().encode(snapshot), data != record.itemSnapshot {
+                    mutate(key) { $0.updateMetadata(key) { $0.itemSnapshot = data } }
+                }
+
+                try? await progress.applyServer(
+                    itemID: key.itemID,
+                    position: userData.playbackPositionTicks.map { Duration.ticks($0).seconds } ?? 0,
+                    isPlayed: userData.isPlayed ?? false,
+                    lastPlayed: userData.lastPlayedDate
+                )
+            }
+
+            logger.info(
+                "Refreshed downloads from the server",
+                metadata: ["found": .stringConvertible(found.count), "removed": .stringConvertible(removed)]
+            )
+        }
     }
 
     // MARK: Actions

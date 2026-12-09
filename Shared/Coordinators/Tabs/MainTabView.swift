@@ -169,6 +169,15 @@ struct MainTabView: View {
                 FocusedPosterCinematicBackgroundView()
             }
             #endif
+            #if os(iOS)
+            // Couchfin: offline mode. Opens On This Device when the server can't be reached at launch.
+            .background {
+                OfflineModeObserver(
+                    selectedTabID: $tabCoordinator.selectedTabID,
+                    firstTabID: tabCoordinator.tabs.first?.item.id
+                )
+            }
+            #endif
     }
 }
 

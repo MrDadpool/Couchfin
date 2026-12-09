@@ -1358,6 +1358,12 @@ internal enum L10n {
   internal static let off = L10n.tr("Localizable", "off", fallback: "Off")
   /// Official rating
   internal static let officialRating = L10n.tr("Localizable", "officialRating", fallback: "Official rating")
+  /// Offline - Couchfin: banner title on On This Device when the server can't be reached
+  internal static let offline = L10n.tr("Localizable", "offline", fallback: "Offline")
+  /// Can't reach %@. Your downloads still play. - Couchfin: banner text on On This Device when the server can't be reached; %@ is the server name
+  internal static func offlineDescription(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "offlineDescription", String(describing: p1), fallback: "Can\'t reach %@. Your downloads still play.")
+  }
   /// OK
   internal static let ok = L10n.tr("Localizable", "ok", fallback: "OK")
   /// On
