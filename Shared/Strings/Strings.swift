@@ -668,6 +668,10 @@ internal enum L10n {
   }
   /// Downloaded - Couchfin: download status
   internal static let downloaded = L10n.tr("Localizable", "downloaded", fallback: "Downloaded")
+  /// Episodes: %1$@ · About %2$@ - Couchfin: episode count and estimated size in the season download sheet
+  internal static func downloadEpisodesSummary(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "downloadEpisodesSummary", String(describing: p1), String(describing: p2), fallback: "Episodes: %1$@ · About %2$@")
+  }
   /// This item can't be downloaded. - Couchfin: download error
   internal static let downloadErrorMissingItem = L10n.tr("Localizable", "downloadErrorMissingItem", fallback: "This item can\'t be downloaded.")
   /// Sign in to download. - Couchfin: download error

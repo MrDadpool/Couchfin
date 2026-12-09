@@ -161,11 +161,10 @@ struct SeasonDownloadView: View {
         Section {} footer: {
             VStack(alignment: .leading, spacing: 4) {
                 if newEpisodes.isNotEmpty {
-                    let count = L10n.episodeCount(newEpisodes.count)
                     if let bytes = estimatedBytes(quality) {
-                        Text("\(count) · \(L10n.downloadAboutSize(bytes.formatted(.byteCount(style: .file))))")
+                        Text(L10n.downloadEpisodesSummary(newEpisodes.count, bytes.formatted(.byteCount(style: .file))))
                     } else {
-                        Text(count)
+                        Text(L10n.episodeCount(newEpisodes.count))
                     }
                 }
 
