@@ -3,7 +3,7 @@
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
 Waiting on: you: pair Apple TV with Xcode at home
-Next action: Phase 1 offline mode: open on On This Device with an Offline banner when the server is unreachable at launch; refresh download metadata when back online
+Next action: Downloads section: group finished downloads by show then season, storage used vs free bar, delete season and delete all (PLAN.md §4)
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.

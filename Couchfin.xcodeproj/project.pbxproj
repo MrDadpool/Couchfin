@@ -325,6 +325,7 @@
 				Couchfin/Downloads/DownloadPlayback.swift,
 				Couchfin/Downloads/DownloadRequests.swift,
 				Couchfin/Downloads/DownloadSessionDelegate.swift,
+				Couchfin/Downloads/DownloadedShowView.swift,
 				Couchfin/Downloads/DownloadsSection.swift,
 				Couchfin/Downloads/OfflineMode.swift,
 				Couchfin/Downloads/SeasonDownloadView.swift,

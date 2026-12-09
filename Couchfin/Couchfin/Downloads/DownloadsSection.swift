@@ -20,9 +20,9 @@ extension DownloadManager {
     /// The signed-in user's downloads: unfinished ones first (in queue order), then finished, newest first.
     var currentRecords: [DownloadRecord] {
         let records = records(for: currentOwner)
-        let unfinished = records.filter { !$0.isCompleted }
+        let unfinished = records.filter { !$0.isPlayable }
         let finished = records
-            .filter(\.isCompleted)
+            .filter(\.isPlayable)
             .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
         return unfinished + finished
     }
@@ -37,9 +37,16 @@ struct DownloadsSection: View {
 
     @State
     private var recordToDelete: DownloadRecord?
+    @State
+    private var showToDelete: DownloadedShow?
+    @State
+    private var isDeletingAll = false
 
     @PlayMedia
     private var playMedia
+
+    @Router
+    private var router
 
     private var records: [DownloadRecord] {
         manager.currentRecords
@@ -75,18 +82,27 @@ struct DownloadsSection: View {
     var body: some View {
         if records.isNotEmpty {
             Section {
-                ForEach(records) { record in
-                    row(for: record)
-                        .listRowBackground(AppTheme.cinemaBackground)
-                        .swipeActions(edge: .trailing) {
-                            Button(L10n.delete, systemImage: "trash", role: .destructive) {
-                                recordToDelete = record
-                            }
-                        }
-                        .contextMenu {
-                            actions(for: record)
-                        }
+                DownloadStorageRow(manager: manager)
+                    .listRowBackground(AppTheme.cinemaBackground)
+
+                ForEach(records.filter { !$0.isPlayable }) { record in
+                    recordRow(record)
                 }
+
+                // Finished: shows grouped, each opening its episodes by season.
+                ForEach(manager.finishedEntries) { entry in
+                    switch entry {
+                    case let .record(record):
+                        recordRow(record)
+                    case let .show(show):
+                        showRow(show)
+                    }
+                }
+
+                Button(L10n.deleteAllDownloads, systemImage: "trash", role: .destructive) {
+                    isDeletingAll = true
+                }
+                .listRowBackground(AppTheme.cinemaBackground)
             } header: {
                 HStack {
                     Text(L10n.downloads)
@@ -97,12 +113,12 @@ struct DownloadsSection: View {
                     }
                 }
             } footer: {
-                if let reason = manager.blockingReason, records.contains(where: { !$0.isCompleted }) {
+                if let reason = manager.blockingReason, records.contains(where: { !$0.isPlayable }) {
                     Text(Self.blockingDescription(reason))
                 }
             }
             .confirmationDialog(
-                recordToDelete.map { $0.isCompleted ? L10n.deleteDownload : L10n.cancelDownload } ?? "",
+                recordToDelete.map { $0.isPlayable ? L10n.deleteDownload : L10n.cancelDownload } ?? "",
                 isPresented: Binding(get: { recordToDelete != nil }, set: {
                     if !$0 {
                         recordToDelete = nil
@@ -111,12 +127,80 @@ struct DownloadsSection: View {
                 titleVisibility: .visible,
                 presenting: recordToDelete
             ) { record in
-                Button(record.isCompleted ? L10n.deleteDownload : L10n.cancelDownload, role: .destructive) {
+                Button(record.isPlayable ? L10n.deleteDownload : L10n.cancelDownload, role: .destructive) {
                     manager.delete(record.id)
                 }
                 Button(L10n.cancel, role: .cancel) {}
             } message: { record in
                 Text(record.title)
+            }
+            .confirmationDialog(
+                L10n.deleteShowDownloads,
+                isPresented: Binding(get: { showToDelete != nil }, set: {
+                    if !$0 {
+                        showToDelete = nil
+                    }
+                }),
+                titleVisibility: .visible,
+                presenting: showToDelete
+            ) { show in
+                Button(L10n.deleteShowDownloads, role: .destructive) {
+                    for record in show.records {
+                        manager.delete(record.id)
+                    }
+                }
+                Button(L10n.cancel, role: .cancel) {}
+            } message: { show in
+                Text(show.name)
+            }
+            .confirmationDialog(
+                L10n.deleteAllDownloads,
+                isPresented: $isDeletingAll,
+                titleVisibility: .visible
+            ) {
+                Button(L10n.deleteAllDownloads, role: .destructive) {
+                    if let owner = manager.currentOwner {
+                        manager.deleteAll(for: owner)
+                    }
+                }
+                Button(L10n.cancel, role: .cancel) {}
+            } message: {
+                Text(L10n.deleteAllDownloadsDescription)
+            }
+        }
+    }
+
+    @ContentBuilder
+    private func recordRow(_ record: DownloadRecord) -> some View {
+        row(for: record)
+            .listRowBackground(AppTheme.cinemaBackground)
+            .swipeActions(edge: .trailing) {
+                Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                    recordToDelete = record
+                }
+            }
+            .contextMenu {
+                actions(for: record)
+            }
+    }
+
+    @ContentBuilder
+    private func showRow(_ show: DownloadedShow) -> some View {
+        Button {
+            router.route(to: .downloadedShow(seriesID: show.seriesID))
+        } label: {
+            DownloadedShowRow(show: show, manager: manager)
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(AppTheme.cinemaBackground)
+        .swipeActions(edge: .trailing) {
+            Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                showToDelete = show
+            }
+        }
+        .contextMenu {
+            Button(L10n.deleteShowDownloads, systemImage: "trash", role: .destructive) {
+                showToDelete = show
             }
         }
     }
@@ -124,7 +208,7 @@ struct DownloadsSection: View {
     /// A finished download plays from this device when tapped.
     @ContentBuilder
     private func row(for record: DownloadRecord) -> some View {
-        if record.isCompleted {
+        if record.isPlayable {
             Button {
                 play(record)
             } label: {
@@ -145,7 +229,7 @@ struct DownloadsSection: View {
 
     @ContentBuilder
     private func actions(for record: DownloadRecord) -> some View {
-        if record.isCompleted {
+        if record.isPlayable {
             Button(L10n.play, systemImage: "play.fill") {
                 play(record)
             }
@@ -161,7 +245,7 @@ struct DownloadsSection: View {
             }
         }
 
-        Button(record.isCompleted ? L10n.deleteDownload : L10n.cancelDownload, systemImage: "trash", role: .destructive) {
+        Button(record.isPlayable ? L10n.deleteDownload : L10n.cancelDownload, systemImage: "trash", role: .destructive) {
             recordToDelete = record
         }
     }
@@ -200,7 +284,7 @@ struct DownloadRow: View {
     private var sizeText: String {
         let received = record.bytesReceived.formatted(.byteCount(style: .file))
 
-        if record.isCompleted {
+        if record.isPlayable {
             return (record.bytesExpected ?? record.bytesReceived).formatted(.byteCount(style: .file))
         }
 
@@ -230,7 +314,7 @@ struct DownloadRow: View {
                         .lineLimit(1)
                 }
 
-                if !record.isCompleted {
+                if !record.isPlayable {
                     ProgressView(value: record.fractionCompleted ?? 0)
                         .tint(record.isActive ? Color.accentColor : .secondary)
                 }

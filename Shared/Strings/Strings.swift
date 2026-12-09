@@ -556,6 +556,10 @@ internal enum L10n {
   internal static let defaultFailedLoginDescription = L10n.tr("Localizable", "defaultFailedLoginDescription", fallback: "Admins are locked out after 5 failed attempts. Non-admins are locked out after 3 attempts.")
   /// Delete
   internal static let delete = L10n.tr("Localizable", "delete", fallback: "Delete")
+  /// Delete All Downloads - Couchfin: button and confirmation title that deletes every download on this device
+  internal static let deleteAllDownloads = L10n.tr("Localizable", "deleteAllDownloads", fallback: "Delete All Downloads")
+  /// Removes every download from this device. They stay on the server. - Couchfin: confirmation message for Delete All Downloads
+  internal static let deleteAllDownloadsDescription = L10n.tr("Localizable", "deleteAllDownloadsDescription", fallback: "Removes every download from this device. They stay on the server.")
   /// Deleted
   internal static let deleted = L10n.tr("Localizable", "deleted", fallback: "Deleted")
   /// Failed to delete device
@@ -580,6 +584,8 @@ internal enum L10n {
   internal static func deleteLocalFileTitle(_ p1: Any) -> String {
     return L10n.tr("Localizable", "deleteLocalFileTitle", String(describing: p1), fallback: "Delete %@?")
   }
+  /// Delete Season - Couchfin: deletes every downloaded episode of one season
+  internal static let deleteSeasonDownloads = L10n.tr("Localizable", "deleteSeasonDownloads", fallback: "Delete Season")
   /// Are you sure you want to delete the selected items?
   internal static let deleteSelectedConfirmation = L10n.tr("Localizable", "deleteSelectedConfirmation", fallback: "Are you sure you want to delete the selected items?")
   /// Are you sure you wish to delete all selected devices? All selected sessions will be logged out.
@@ -588,6 +594,8 @@ internal enum L10n {
   internal static let deleteSelectionUsersWarning = L10n.tr("Localizable", "deleteSelectionUsersWarning", fallback: "Are you sure you wish to delete all selected users?")
   /// Delete server
   internal static let deleteServer = L10n.tr("Localizable", "deleteServer", fallback: "Delete server")
+  /// Delete All Episodes - Couchfin: deletes every downloaded episode of a show
+  internal static let deleteShowDownloads = L10n.tr("Localizable", "deleteShowDownloads", fallback: "Delete All Episodes")
   /// Failed to delete user
   internal static let deleteUserFailed = L10n.tr("Localizable", "deleteUserFailed", fallback: "Failed to delete user")
   /// Are you sure you want to delete %d users?
@@ -733,6 +741,14 @@ internal enum L10n {
   /// %@ downloading - Couchfin: Downloads section header, number running
   internal static func downloadsRunningCount(_ p1: Any) -> String {
     return L10n.tr("Localizable", "downloadsRunningCount", String(describing: p1), fallback: "%@ downloading")
+  }
+  /// %@ used - Couchfin: storage line in the Downloads section when free space is unknown
+  internal static func downloadsStorageUsed(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "downloadsStorageUsed", String(describing: p1), fallback: "%@ used")
+  }
+  /// %1$@ used · %2$@ free - Couchfin: storage line in the Downloads section; downloads' size, then free space on the device
+  internal static func downloadsStorageUsedFree(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "downloadsStorageUsedFree", String(describing: p1), String(describing: p2), fallback: "%1$@ used · %2$@ free")
   }
   /// Downloads and their progress are in On This Device. - Couchfin: note in the download sheet
   internal static let downloadsWhereToFind = L10n.tr("Localizable", "downloadsWhereToFind", fallback: "Downloads and their progress are in On This Device.")
