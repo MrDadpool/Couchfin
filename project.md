@@ -2,7 +2,7 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you: test Split View on real Duo; pair Apple TV with Xcode at home
+Waiting on: you: pair Apple TV with Xcode at home
 Next action: Phase 1 offline mode: open on On This Device with an Offline banner when the server is unreachable at launch; refresh download metadata when back online
 
 ## Goal
@@ -17,6 +17,7 @@ Done = v1 phases 0 to 4 built, tested on family devices via TestFlight internal.
 - [ ] `app-resizability` skill run, findings fixed (upstream issues noted in PLAN.md §1; new Couchfin screens only)
 - [ ] `iphone-duo.md` checklist walked
 - [ ] Tested on iPhone Duo sim: closed / open / partially folded / rotated (note any untested pose)
+  - 2026-12-09 real Duo, tested by David: Split View with Couchfin on left and right, divider narrow and wide, half-folded, inner display upside down; browse, item pages, downloaded-movie playback with subtitles all OK.
   - 2026-12-02 sim `iPhone Duo Couchfin` (DCDBC9E3-55F1-439A-AE70-665F8CB16426), sign-in screen only (no server on sim): closed OK (vertical side bar, gear present); DeviceHub pose 2 (hinge drawn bent, likely partially folded) OK; pose 3 (flat open landscape) OK; rotated (inner portrait, horizontal hinge) OK. Pose labels could not be read from DeviceHub. Sign-in and library flows not tested.
   - Upstream issue (not fixed): with no server added, regular-width layout shows no Settings/Advanced gear (`SelectUserView.swift:338` adds it only when `viewLayout.isCompact`; large layout puts it in the user-list bottom toolbar, which `ConnectToJellyfinView` replaces). Same on iPad.
 - [ ] Duo screenshots captured: not needed (no App Store release)
