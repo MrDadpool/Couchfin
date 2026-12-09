@@ -344,6 +344,11 @@ struct SelectUserView: View {
             }
 
             #if os(macOS)
+            ToolbarItem(placement: .primaryAction) {
+                SettingsLink {
+                    Label(L10n.settings, systemImage: "gearshape")
+                }
+            }
             // Couchfin: local videos play without signing in.
             ToolbarItem(placement: .navigation) {
                 if !isEditing, viewModel.servers.isNotEmpty {

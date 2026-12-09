@@ -107,3 +107,6 @@ XcodeConfig/DevelopmentTeam.xcconfig
 
 # Other
 .idea
+
+# Local implementation verification
+.unlazy/

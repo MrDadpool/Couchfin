@@ -36,6 +36,9 @@ struct CouchfinSpotlightGroup: ContentGroup {
 
 private struct CouchfinSpotlightCard: View {
 
+    @AppTheme
+    private var theme
+
     @Router
     private var router
 
@@ -58,7 +61,7 @@ private struct CouchfinSpotlightCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.recentlyAdded)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.cinemaAccent)
+                        .foregroundStyle(theme.accentColor)
 
                     Text(item.displayTitle)
                         .font(AppTheme.cinemaTitle)

@@ -13,7 +13,7 @@ import SwiftUI
 
 struct SettingsView: View {
 
-    #if os(iOS)
+    #if !os(tvOS)
     @Default
     private var appearance: AppAppearance
     #endif
@@ -35,7 +35,7 @@ struct SettingsView: View {
 
     init() {
         let userID = Container.shared.userSessionManager().currentSession?.user.id ?? "default"
-        #if os(iOS)
+        #if !os(tvOS)
         _appearance = Default(.userAppearance(userID: userID))
         #endif
         _accentColor = Default(.userAccentColor(userID: userID))
@@ -46,6 +46,9 @@ struct SettingsView: View {
     @ContentBuilder
     var body: some View {
         Form(image: .couchfinLogo) {
+            #if os(macOS)
+            MacAppearanceSettings(appearance: $appearance, accentColor: $accentColor)
+            #endif
             serverSection
             Section(L10n.playback) {
                 ChevronButton(L10n.videoPlayer) {
@@ -58,13 +61,15 @@ struct SettingsView: View {
             customizeSection
             diagnosticsSection
         }
-        #if os(iOS)
+        #if !os(tvOS)
         .navigationTitle(L10n.settings)
-            .if(!isTabRoot) { view in
-                view.navigationBarCloseButton {
-                    router.dismiss()
-                }
+        #endif
+        #if os(iOS)
+        .if(!isTabRoot) { view in
+            view.navigationBarCloseButton {
+                router.dismiss()
             }
+        }
         #endif
     }
 
@@ -147,7 +152,9 @@ struct SettingsView: View {
             Picker(L10n.appearance, selection: $appearance)
             #endif
 
+            #if !os(macOS)
             ColorPicker(L10n.accentColor, selection: $accentColor, supportsOpacity: false)
+            #endif
 
             ChevronButton(L10n.advanced) {
                 router.route(to: .customizeSettingsView)

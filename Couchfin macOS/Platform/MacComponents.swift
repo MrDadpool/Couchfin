@@ -127,8 +127,6 @@ private struct StoredThemePreferencesModifier: ViewModifier {
 
     @Default(.appAppearance)
     private var appAppearance
-    @Default(.selectUserUseSplashscreen)
-    private var useSplashscreen
     @Default
     private var userAppearance: AppAppearance
     @Default
@@ -146,7 +144,7 @@ private struct StoredThemePreferencesModifier: ViewModifier {
         if userID != nil {
             AppTheme.Value(appearance: userAppearance, accentColor: userAccentColor)
         } else {
-            AppTheme.Value(appearance: useSplashscreen ? .dark : appAppearance)
+            AppTheme.Value(appearance: appAppearance, accentColor: userAccentColor)
         }
     }
 

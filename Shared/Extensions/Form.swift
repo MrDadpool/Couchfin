@@ -88,6 +88,11 @@ private struct PlatformForm<Image: View, Content: View>: PresentationView {
             content
         }
         .toolbarTitleDisplayMode(.inline)
+        #if os(macOS)
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(AppTheme.cinemaBackground)
+        #endif
     }
 
     @ContentBuilder

@@ -91,6 +91,9 @@ where Library.Element: LibraryElement, Library.Element: Poster {
                         .foregroundStyle(.secondary)
                 }
             }
+            #if os(macOS)
+            .buttonStyle(.plain)
+            #endif
             .foregroundStyle(.primary, .secondary)
             .accessibilityAction(named: Text(L10n.openLibrary), routeToLibrary)
             .if(viewLayout.isLarge) { $0.buttonStyle(HeaderButtonStyle()) }

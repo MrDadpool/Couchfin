@@ -25,9 +25,15 @@ struct AppSettingsView: View {
     @Default(.signOutOnClose)
     private var signOutOnClose
 
-    #if os(iOS)
+    #if !os(tvOS)
     @Default(.appAppearance)
     private var appearance
+    #endif
+    #if os(macOS)
+    @Default(.userAccentColor(userID: "default"))
+    private var accentColor
+    #endif
+    #if os(iOS)
     @Default(.VideoPlayer.tabletopReflection)
     private var tabletopReflection
     @Default(.VideoPlayer.localAutoPlay)
@@ -71,6 +77,10 @@ struct AppSettingsView: View {
                     router.route(to: .aboutApp)
                 }
             }
+
+            #if os(macOS)
+            MacAppearanceSettings(appearance: $appearance, accentColor: $accentColor)
+            #endif
 
             #if os(iOS)
             // Couchfin ships a single app icon, so the upstream App Icon picker is hidden.

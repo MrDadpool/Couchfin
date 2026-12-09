@@ -50,8 +50,13 @@ struct CouchfinApp: App {
                 // Videos opened from Finder go to this window instead of opening another one.
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         }
+        .defaultSize(width: 1180, height: 780)
         .commands {
             AccountCommands()
+        }
+
+        Settings {
+            MacSettingsWindow()
         }
 
         Window(Text(verbatim: "Couchfin"), id: MacPlayerWindow.windowID) {

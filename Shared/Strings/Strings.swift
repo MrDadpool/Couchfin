@@ -2126,6 +2126,10 @@ internal enum L10n {
   internal static let textStyle = L10n.tr("Localizable", "textStyle", fallback: "Text style")
   /// Text Subtitle
   internal static let textSubtitle = L10n.tr("Localizable", "textSubtitle", fallback: "Text Subtitle")
+  /// Theme - Couchfin: Mac settings section header for theme presets
+  internal static let theme = L10n.tr("Localizable", "theme", fallback: "Theme")
+  /// Choose a preset, or adjust the appearance and accent color separately. - Couchfin: Mac settings footer under theme presets
+  internal static let themeDescription = L10n.tr("Localizable", "themeDescription", fallback: "Choose a preset, or adjust the appearance and accent color separately.")
   /// Theme song
   internal static let themeSong = L10n.tr("Localizable", "themeSong", fallback: "Theme song")
   /// Theme video
