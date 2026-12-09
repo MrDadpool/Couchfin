@@ -220,6 +220,19 @@ Decided 2026-12-04: a **native macOS SwiftUI app** (not Catalyst, not "Designed 
   - Per-user scoping: everything keyed by serverID + userID. Switching user shows only that user's downloads.
 - **Upstream files touched:** `ItemActionButton.swift` (1 case), `ItemActionButtons.swift` (2 switch cases), `MainTabView.swift`/`TabItem.swift` (tab), `SwiftfinApp.swift` iOS (delegate adaptor), `MediaPlayerManager` factory registration (resolver composition), `SeriesEpisodeContentGroup` (menu item).
 
+### Decisions (David, 2026-12-09)
+- Scope: **iPhone/iPad first.** `CouchfinKit` stays platform-neutral so the Mac app gets downloads after its player (M2). No downloads on Apple TV.
+- Network: **Wi-Fi only by default**; a "Download over cellular" setting turns cellular on. Queued items wait for Wi-Fi (`allowsCellularAccess` / `allowsExpensiveNetworkAccess` false; Low Data Mode respected via `allowsConstrainedNetworkAccess`).
+- Quality: **sheet every time** (Original or 8 / 4 / 1.5 Mbps), preselected to the last choice.
+- Storage: **keep 5 GB free.** A download that would leave less than 5 GB free does not start, and a running one pauses with "Not enough space".
+
+### iPhone Duo (required)
+- Closed/outer: On This Device is one list (Downloads section, then Files); the tab stays in the vertical side bar. Quality sheet uses the system sheet (its bars go vertical by default); every toolbar item is a `Label` (title + symbol).
+- Open/inner: Downloads list and the selected show/season or download detail side by side (`NavigationSplitView`, collapses to one pane on the outer display); nothing in the fold. Storage bar and queue rows size from the view, not the screen.
+- Folded (book/tabletop): offline playback uses the existing player tabletop layout (video top, controls bottom); verify with a downloaded file.
+- Rotated: lists reflow; quality sheet, delete confirmations and the context menus checked in every pose. Download/progress buttons on item detail keep working when the app resizes mid-download (progress state lives in `DownloadManager`, not the view).
+- Before UI code: run `app-resizability`, walk `app-template/iphone-duo.md`. QA lists any pose not tested.
+
 ### Xcode / portal (Phase 1)
 - Background mode: none new (background `URLSession` needs no mode).
 - `CouchfinKit` local package linked to the iOS target (`.pbxproj` edit, same pattern as `SwiftfinMacros`).
