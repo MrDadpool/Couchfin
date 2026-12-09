@@ -23,6 +23,16 @@ struct MainTabView: View {
     @InjectedObject(\.userSessionManager)
     private var userSessionManager
 
+    #if os(iOS)
+    /// Couchfin: badge the On This Device tab with unfinished downloads.
+    @ObservedObject
+    private var downloads = Container.shared.downloadManager()
+
+    private func badgeCount(for tab: TabCoordinator.TabData) -> Int {
+        tab.item.id == TabItem.onThisDeviceID ? downloads.activeCount : 0
+    }
+    #endif
+
     @StateObject
     private var tabCoordinator: TabCoordinator
 
@@ -110,6 +120,9 @@ struct MainTabView: View {
                     )
                     .symbolRenderingMode(.monochrome)
                 }
+                #if os(iOS)
+                .badge(badgeCount(for: tab))
+                #endif
             }
         }
     }

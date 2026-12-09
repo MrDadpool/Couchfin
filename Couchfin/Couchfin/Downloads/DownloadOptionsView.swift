@@ -168,6 +168,8 @@ struct DownloadOptionsView: View {
                 if manager.blockingReason == .waitingForWiFi {
                     Text(L10n.downloadWillWaitForWiFi)
                 }
+
+                Text(L10n.downloadsWhereToFind)
             }
         }
     }

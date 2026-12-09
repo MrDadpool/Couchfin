@@ -63,6 +63,7 @@
 		62666E3E27E503FA00EC0ECD /* MediaAccessibility.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5362E4BE267D40E4000E2F71 /* MediaAccessibility.framework */; };
 		62666E3F27E5040300EC0ECD /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5362E4C6267D40F4000E2F71 /* SystemConfiguration.framework */; };
 		BD88CB422D77E6A0006BB5E3 /* TVOSPicker in Frameworks */ = {isa = PBXBuildFile; productRef = BD88CB412D77E6A0006BB5E3 /* TVOSPicker */; };
+		CF0B00000000000000000001 /* CouchfinKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000002 /* CouchfinKit */; };
 		E1002B682793CFBA00E47059 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = E1002B672793CFBA00E47059 /* Algorithms */; };
 		E1002B6B2793E36600E47059 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = E1002B6A2793E36600E47059 /* Algorithms */; };
 		E10706102942F57D00646DAF /* Pulse in Frameworks */ = {isa = PBXBuildFile; productRef = E107060F2942F57D00646DAF /* Pulse */; };
@@ -114,7 +115,6 @@
 		E18F9AFC30A0F3F4005C2EA3 /* MediaAccessibilityKit in Frameworks */ = {isa = PBXBuildFile; productRef = E18F9AFB30A0F3F4005C2EA3 /* MediaAccessibilityKit */; };
 		E19005010000000000000001 /* MPVUI in Frameworks */ = {isa = PBXBuildFile; productRef = E19005010000000000000003 /* MPVUI */; };
 		E19005010000000000000002 /* MPVUI in Frameworks */ = {isa = PBXBuildFile; productRef = E19005010000000000000004 /* MPVUI */; };
-		CF0B00000000000000000001 /* CouchfinKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000002 /* CouchfinKit */; };
 		E19009260000000000000001 /* CouchfinMacros in Frameworks */ = {isa = PBXBuildFile; productRef = E19009260000000000000003 /* CouchfinMacros */; };
 		E19009260000000000000002 /* CouchfinMacros in Frameworks */ = {isa = PBXBuildFile; productRef = E19009260000000000000004 /* CouchfinMacros */; };
 		E19010180000000000000001 /* GoogleCastDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = E19010180000000000000002 /* GoogleCastDynamic */; };
@@ -324,6 +324,7 @@
 				Couchfin/Downloads/DownloadOptionsView.swift,
 				Couchfin/Downloads/DownloadRequests.swift,
 				Couchfin/Downloads/DownloadSessionDelegate.swift,
+				Couchfin/Downloads/DownloadsSection.swift,
 				Couchfin/Downloads/SeasonDownloadView.swift,
 				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerModifier.swift,
 				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerView.swift,
@@ -1875,9 +1876,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		E19010180000000000000003 /* XCLocalSwiftPackageReference "Vendor/GoogleCast" */ = {
+		CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Vendor/GoogleCast;
+			relativePath = CouchfinKit;
 		};
 		E19005010000000000000005 /* XCLocalSwiftPackageReference "Vendor/MPVUI" */ = {
 			isa = XCLocalSwiftPackageReference;
@@ -1887,9 +1888,9 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = CouchfinMacros;
 		};
-		CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */ = {
+		E19010180000000000000003 /* XCLocalSwiftPackageReference "Vendor/GoogleCast" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = CouchfinKit;
+			relativePath = Vendor/GoogleCast;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -2206,6 +2207,11 @@
 			package = E19009260000000000000005 /* XCLocalSwiftPackageReference "CouchfinMacros" */;
 			productName = CouchfinMacros;
 		};
+		CF0B00000000000000000002 /* CouchfinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
+			productName = CouchfinKit;
+		};
 		E1002B672793CFBA00E47059 /* Algorithms */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E1002B662793CFBA00E47059 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
@@ -2455,11 +2461,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E19005010000000000000005 /* XCLocalSwiftPackageReference "Vendor/MPVUI" */;
 			productName = MPVUI;
-		};
-		CF0B00000000000000000002 /* CouchfinKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
-			productName = CouchfinKit;
 		};
 		E19009260000000000000003 /* CouchfinMacros */ = {
 			isa = XCSwiftPackageProductDependency;

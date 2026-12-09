@@ -666,8 +666,16 @@ internal enum L10n {
   internal static func downloadAboutSize(_ p1: Any) -> String {
     return L10n.tr("Localizable", "downloadAboutSize", String(describing: p1), fallback: "About %@")
   }
+  /// %1$@ of %2$@ - Couchfin: downloaded size of total size
+  internal static func downloadBytesOfTotal(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "downloadBytesOfTotal", String(describing: p1), String(describing: p2), fallback: "%1$@ of %2$@")
+  }
   /// Downloaded - Couchfin: download status
   internal static let downloaded = L10n.tr("Localizable", "downloaded", fallback: "Downloaded")
+  /// %1$@ · S%2$@ E%3$@ - Couchfin: series name, season and episode number of a download
+  internal static func downloadEpisodeLabel(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+    return L10n.tr("Localizable", "downloadEpisodeLabel", String(describing: p1), String(describing: p2), String(describing: p3), fallback: "%1$@ · S%2$@ E%3$@")
+  }
   /// Episodes: %1$@ · About %2$@ - Couchfin: episode count and estimated size in the season download sheet
   internal static func downloadEpisodesSummary(_ p1: Any, _ p2: Any) -> String {
     return L10n.tr("Localizable", "downloadEpisodesSummary", String(describing: p1), String(describing: p2), fallback: "Episodes: %1$@ · About %2$@")
@@ -708,6 +716,22 @@ internal enum L10n {
   internal static let downloadRetrying = L10n.tr("Localizable", "downloadRetrying", fallback: "Retrying soon")
   /// Downloads
   internal static let downloads = L10n.tr("Localizable", "downloads", fallback: "Downloads")
+  /// Waiting for a connection to your server. - Couchfin: Downloads section footer
+  internal static let downloadsBlockedOffline = L10n.tr("Localizable", "downloadsBlockedOffline", fallback: "Waiting for a connection to your server.")
+  /// Paused because your device needs at least 5 GB free. Delete something to continue. - Couchfin: Downloads section footer
+  internal static let downloadsBlockedStorage = L10n.tr("Localizable", "downloadsBlockedStorage", fallback: "Paused because your device needs at least 5 GB free. Delete something to continue.")
+  /// Waiting for Wi-Fi. To use mobile data, turn on Download over cellular in Settings. - Couchfin: Downloads section footer
+  internal static let downloadsBlockedWiFi = L10n.tr("Localizable", "downloadsBlockedWiFi", fallback: "Waiting for Wi-Fi. To use mobile data, turn on Download over cellular in Settings.")
+  /// %@ waiting - Couchfin: Downloads section header, number queued
+  internal static func downloadsQueuedCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "downloadsQueuedCount", String(describing: p1), fallback: "%@ waiting")
+  }
+  /// %@ downloading - Couchfin: Downloads section header, number running
+  internal static func downloadsRunningCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "downloadsRunningCount", String(describing: p1), fallback: "%@ downloading")
+  }
+  /// Downloads and their progress are in On This Device. - Couchfin: note in the download sheet
+  internal static let downloadsWhereToFind = L10n.tr("Localizable", "downloadsWhereToFind", fallback: "Downloads and their progress are in On This Device.")
   /// Waiting for a connection - Couchfin: download status
   internal static let downloadWaitingForConnection = L10n.tr("Localizable", "downloadWaitingForConnection", fallback: "Waiting for a connection")
   /// Waiting for Wi-Fi - Couchfin: download status

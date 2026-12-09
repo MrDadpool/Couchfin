@@ -75,6 +75,18 @@ struct OnThisDeviceView: View {
         userSession != nil
     }
 
+    #if os(iOS)
+    @ObservedObject
+    private var downloads = Container.shared.downloadManager()
+
+    /// Couchfin: the signed-in user's downloads show at the top level.
+    private var showsDownloads: Bool {
+        isRoot && isSignedIn && downloads.currentRecords.isNotEmpty
+    }
+    #else
+    private let showsDownloads = false
+    #endif
+
     @ContentBuilder
     var body: some View {
         content
@@ -178,7 +190,7 @@ struct OnThisDeviceView: View {
     private var content: some View {
         let contents = library.contents(of: folder)
 
-        if contents.folders.isEmpty, contents.files.isEmpty {
+        if contents.folders.isEmpty, contents.files.isEmpty, !showsDownloads {
             ContentUnavailableView {
                 Label(L10n.noVideosYet, systemImage: "internaldrive")
             } description: {
@@ -217,6 +229,12 @@ struct OnThisDeviceView: View {
             }
         } else {
             List {
+                #if os(iOS)
+                if showsDownloads {
+                    DownloadsSection()
+                }
+                #endif
+
                 let continueWatching = isRoot ? library.continueWatching : []
 
                 if continueWatching.isNotEmpty {
