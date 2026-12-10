@@ -12,6 +12,7 @@ import FactoryKit
 import Foundation
 import JellyfinAPI
 import Logging
+import UIKit
 
 /// Couchfin: plays finished downloads from the file on this device (Phase 1 M3).
 ///
@@ -152,6 +153,9 @@ enum DownloadPlayback {
             ]
         )
 
+        // Lock screen artwork: the image saved with the download, so it shows without the server.
+        let artworkURL = Container.shared.downloadManager().artworkURL(for: record, preferring: ["primary", "series"])
+
         return MediaPlayerItem(
             baseItem: item,
             mediaSource: source,
@@ -161,7 +165,14 @@ enum DownloadPlayback {
             deviceProfile: deviceProfile,
             chapters: [],
             temporaryFiles: PlaybackTemporaryFiles(accessToken: nil),
-            previewImageProvider: nil
+            previewImageProvider: nil,
+            thumbnailProvider: { [item] in
+                if let artworkURL, let image = UIImage(contentsOfFile: artworkURL.path) {
+                    return image
+                }
+
+                return await item.getNowPlayingImage()
+            }
         )
     }
 

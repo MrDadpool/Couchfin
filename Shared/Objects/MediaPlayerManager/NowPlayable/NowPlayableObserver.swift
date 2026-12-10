@@ -572,7 +572,12 @@ final class NowPlayableObserver: MediaSessionObserver {
         let session = AVAudioSession.sharedInstance()
         let isAudio = mediaSession?.item.nowPlayableStaticMetadata().mediaType == .audio
 
+        #if os(iOS)
+        // Couchfin: long-form video routes like the TV app, so AirPods and HomePod treat it as video, not music.
+        try session.setCategory(.playback, mode: isAudio ? .default : .moviePlayback, policy: isAudio ? .default : .longFormVideo)
+        #else
         try session.setCategory(.playback, mode: isAudio ? .default : .moviePlayback)
+        #endif
         try session.setSupportsMultichannelContent(true)
 
         if #available(tvOS 27.0, *) {

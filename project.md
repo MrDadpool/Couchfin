@@ -3,7 +3,7 @@
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
 Waiting on: none
-Next action: Phase 3: Now Playing audit (PLAN.md)
+Next action: Phase 3: Now Playing audit, iPhone/iPad first (Apple TV work is last)
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -47,11 +47,12 @@ Remaining, in order:
 - Phase 1: offline downloads (iOS), with English-first audio and resume to the second (PLAN.md §4)
 - Phase 1b: device files: BUILT 2026-12-04 (see Completed). Left: device test, Files-picker (bookmark) path, sidecar .srt files, Duo open/folded poses
 - Phase 2: auto-download next episodes (iOS)
-- Phase 3: Now Playing audit and gaps (iPhone/iPad first; tvOS half waits for the Apple TV block)
 - Phase 5 (after Phase 1): other sources: network shares, Emby, DLNA/UPnP, Plex (PLAN.md §7b). Test at David's home
 - LAST, Apple TV block: pair the Apple TV with Xcode, tvOS archive/profile, Phase 3 tvOS checks, Phase 4 Top Shelf extension
 
 ## Completed
+- 2026-12-10: Phase 3 Now Playing (iPhone/iPad) tested on the Duo: lock screen, Control Center, AirPods, downloads artwork offline (saved image), long-form video route policy, stop clears Now Playing. tvOS checks are in the Apple TV block
+- 2026-12-10: Phase 2 auto-download, Volume Boost (+6 dB default), server address failover (home/Tailscale) tested on the Duo and pushed
 - 2026-12-01: Mapped upstream Swiftfin architecture, wrote PLAN.md
 - 2026-12-04: Phase 1b device files built (`Swiftfin/Couchfin/LocalFiles/`): On This Device tab + signed-out button, Add Files picker, Documents folder scan, "Open in Couchfin", MKV/MP4 track reader, English-first audio, resume every 5 s + pause/seek/background, watched rule (90% or last 2 min of 10+ min), player runs without a server session. Sim-tested signed out on iPhone Duo (closed): English picked over Japanese default (MKV + MP4), commentary skipped, resume, switch file while playing, watched marking, list UI. Not committed
 - 2026-12-04: Streaming audio prefers Jellyfin Preferred Language → device languages (English) over file default; ISO 639-2/B codes mapped; position reported immediately on pause/seek/backgrounding. iOS + tvOS sim build pass, not device-tested, not committed
