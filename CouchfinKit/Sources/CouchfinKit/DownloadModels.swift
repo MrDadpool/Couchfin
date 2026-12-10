@@ -127,6 +127,9 @@ public struct DownloadRecord: Identifiable, Codable, Sendable, Equatable {
     public var itemSnapshot: Data
     /// Opaque encoded media source, owned by the app.
     public var mediaSourceSnapshot: Data?
+    /// Queued by auto-download (Phase 2), so auto-download may delete it once watched. Nil in manifests
+    /// written before Phase 2, which means a manual download.
+    public var isAutomatic: Bool?
 
     public init(
         id: DownloadKey,
@@ -151,7 +154,8 @@ public struct DownloadRecord: Identifiable, Codable, Sendable, Equatable {
         episodeNumber: Int? = nil,
         runtimeSeconds: Double? = nil,
         itemSnapshot: Data,
-        mediaSourceSnapshot: Data? = nil
+        mediaSourceSnapshot: Data? = nil,
+        isAutomatic: Bool? = nil
     ) {
         self.id = id
         self.quality = quality
@@ -176,6 +180,7 @@ public struct DownloadRecord: Identifiable, Codable, Sendable, Equatable {
         self.runtimeSeconds = runtimeSeconds
         self.itemSnapshot = itemSnapshot
         self.mediaSourceSnapshot = mediaSourceSnapshot
+        self.isAutomatic = isAutomatic
     }
 
     /// Progress from 0 to 1, or nil when the total size is unknown.

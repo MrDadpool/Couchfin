@@ -200,6 +200,24 @@ internal enum L10n {
   internal static let auto = L10n.tr("Localizable", "auto", fallback: "Auto")
   /// Optimizes playback using default settings for most devices. Some formats may require server transcoding for non-compatible media types.
   internal static let autoDescription = L10n.tr("Localizable", "autoDescription", fallback: "Optimizes playback using default settings for most devices. Some formats may require server transcoding for non-compatible media types.")
+  /// Auto-download - Couchfin: section title for automatic episode downloads
+  internal static let autoDownload = L10n.tr("Localizable", "autoDownload", fallback: "Auto-download")
+  /// Only while charging - Couchfin: auto-download queues new episodes only while the device charges
+  internal static let autoDownloadChargingOnly = L10n.tr("Localizable", "autoDownloadChargingOnly", fallback: "Only while charging")
+  /// Delete watched episodes - Couchfin: when auto-download deletes episodes it downloaded after they are watched
+  internal static let autoDownloadDeleteWatched = L10n.tr("Localizable", "autoDownloadDeleteWatched", fallback: "Delete watched episodes")
+  /// Downloads the next unwatched episodes after the last one you watched, at the quality above, over Wi-Fi unless cellular is allowed in Settings. Only episodes it downloaded are ever deleted. - Couchfin: footer of the auto-download section in a show's Download sheet
+  internal static let autoDownloadDescription = L10n.tr("Localizable", "autoDownloadDescription", fallback: "Downloads the next unwatched episodes after the last one you watched, at the quality above, over Wi-Fi unless cellular is allowed in Settings. Only episodes it downloaded are ever deleted.")
+  /// Episodes to keep - Couchfin: how many unwatched episodes auto-download keeps on the device
+  internal static let autoDownloadEpisodesToKeep = L10n.tr("Localizable", "autoDownloadEpisodesToKeep", fallback: "Episodes to keep")
+  /// Keep next episodes downloaded - Couchfin: toggle in a show's Download sheet that turns on auto-download
+  internal static let autoDownloadKeepNext = L10n.tr("Localizable", "autoDownloadKeepNext", fallback: "Keep next episodes downloaded")
+  /// No limit - Couchfin: no storage limit for auto-download
+  internal static let autoDownloadNoLimit = L10n.tr("Localizable", "autoDownloadNoLimit", fallback: "No limit")
+  /// Turn on auto-download for a show in its Download sheet. New episodes stop downloading once your downloads reach the storage limit. - Couchfin: footer of the auto-download settings
+  internal static let autoDownloadSettingsDescription = L10n.tr("Localizable", "autoDownloadSettingsDescription", fallback: "Turn on auto-download for a show in its Download sheet. New episodes stop downloading once your downloads reach the storage limit.")
+  /// Storage limit - Couchfin: auto-download stops queueing once downloads reach this size
+  internal static let autoDownloadStorageLimit = L10n.tr("Localizable", "autoDownloadStorageLimit", fallback: "Storage limit")
   /// Automatic Picture in Picture
   internal static let automaticPictureInPicture = L10n.tr("Localizable", "automaticPictureInPicture", fallback: "Automatic Picture in Picture")
   /// Auto play
@@ -2054,6 +2072,10 @@ internal enum L10n {
   internal static let stopPlaybackWarning = L10n.tr("Localizable", "stopPlaybackWarning", fallback: "Are you sure you want to stop this user\'s playback?")
   /// Stop Recording
   internal static let stopRecording = L10n.tr("Localizable", "stopRecording", fallback: "Stop Recording")
+  /// %@ GB - Couchfin: a storage size in gigabytes
+  internal static func storageGigabytes(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "storageGigabytes", String(describing: p1), fallback: "%@ GB")
+  }
   /// Story arc
   internal static let storyArc = L10n.tr("Localizable", "storyArc", fallback: "Story arc")
   /// The stream count exceeds the allowed limit
@@ -2360,6 +2382,12 @@ internal enum L10n {
   internal static let votes = L10n.tr("Localizable", "votes", fallback: "Votes")
   /// Watched - Couchfin watched state of a local video
   internal static let watched = L10n.tr("Localizable", "watched", fallback: "Watched")
+  /// Right away - Couchfin: delete a watched auto-downloaded episode right away
+  internal static let watchedDeletionImmediately = L10n.tr("Localizable", "watchedDeletionImmediately", fallback: "Right away")
+  /// After 1 day - Couchfin: delete a watched auto-downloaded episode a day after watching
+  internal static let watchedDeletionOneDay = L10n.tr("Localizable", "watchedDeletionOneDay", fallback: "After 1 day")
+  /// After 7 days - Couchfin: delete a watched auto-downloaded episode a week after watching
+  internal static let watchedDeletionSevenDays = L10n.tr("Localizable", "watchedDeletionSevenDays", fallback: "After 7 days")
   /// Weekday
   internal static let weekday = L10n.tr("Localizable", "weekday", fallback: "Weekday")
   /// Weekend

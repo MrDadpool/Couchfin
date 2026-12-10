@@ -40,6 +40,10 @@ struct AppSettingsView: View {
     private var localAutoPlay
     @Default(.Downloads.allowCellular)
     private var downloadsAllowCellular
+    @Default(.Downloads.autoDownloadChargingOnly)
+    private var autoDownloadChargingOnly
+    @Default(.Downloads.autoDownloadStorageCapGB)
+    private var autoDownloadStorageCapGB
     #endif
 
     @Router
@@ -120,6 +124,22 @@ struct AppSettingsView: View {
                 Text(L10n.downloads)
             } footer: {
                 Text(L10n.downloadOverCellularDescription)
+            }
+
+            // Couchfin: auto-download (Phase 2). Turned on per show in its Download sheet.
+            Section {
+                Toggle(L10n.autoDownloadChargingOnly, isOn: $autoDownloadChargingOnly)
+
+                Picker(L10n.autoDownloadStorageLimit, selection: $autoDownloadStorageCapGB) {
+                    ForEach(Defaults.Keys.Downloads.storageCapChoicesGB, id: \.self) { gigabytes in
+                        Text(gigabytes == 0 ? L10n.autoDownloadNoLimit : L10n.storageGigabytes(gigabytes.formatted()))
+                            .tag(gigabytes)
+                    }
+                }
+            } header: {
+                Text(L10n.autoDownload)
+            } footer: {
+                Text(L10n.autoDownloadSettingsDescription)
             }
             #endif
 

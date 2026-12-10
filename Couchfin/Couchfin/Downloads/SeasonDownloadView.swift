@@ -41,6 +41,12 @@ struct SeasonDownloadView: View {
     private var isLoading = true
     @State
     private var error: Error?
+    /// This show's auto-download rule; nil until loaded or never set.
+    @State
+    private var autoRule: AutoDownloadRule?
+
+    @ObservedObject
+    private var autoDownloads = AutoDownloadManager.shared
 
     private var seriesID: String? {
         item.type == .series ? item.id : item.seriesID
@@ -81,6 +87,7 @@ struct SeasonDownloadView: View {
                 } else {
                     seasonsSection
                     qualitySection
+                    autoDownloadSection
                     summarySection
                 }
             }
@@ -104,7 +111,18 @@ struct SeasonDownloadView: View {
         .onAppear {
             quality = lastQuality
         }
+        .onChange(of: quality) { _, newQuality in
+            // Auto-download uses the sheet's quality.
+            guard var rule = autoRule, rule.isEnabled, rule.quality != newQuality else { return }
+
+            rule.quality = newQuality
+            saveAutoRule(rule)
+        }
         .task {
+            await autoDownloads.loadRules()
+            if let seriesID {
+                autoRule = autoDownloads.rule(seriesID: seriesID)
+            }
             await load()
         }
     }
@@ -154,6 +172,66 @@ struct SeasonDownloadView: View {
         } footer: {
             Text(L10n.downloadQualityDescription)
         }
+    }
+
+    @ContentBuilder
+    private var autoDownloadSection: some View {
+        if let seriesID {
+            Section {
+                Toggle(L10n.autoDownloadKeepNext, isOn: Binding(
+                    get: { autoRule?.isEnabled == true },
+                    set: { isOn in
+                        var rule = autoRule ?? AutoDownloadRule(
+                            seriesID: seriesID,
+                            seriesName: item.seriesName ?? item.displayTitle,
+                            quality: quality
+                        )
+                        rule.isEnabled = isOn
+                        rule.quality = quality
+                        saveAutoRule(rule)
+                    }
+                ))
+
+                if let rule = autoRule, rule.isEnabled {
+                    Picker(L10n.autoDownloadEpisodesToKeep, selection: Binding(
+                        get: { rule.keepUnwatched },
+                        set: { value in
+                            var updated = rule
+                            updated.keepUnwatched = value
+                            saveAutoRule(updated)
+                        }
+                    )) {
+                        ForEach(AutoDownloadRule.keepUnwatchedChoices, id: \.self) { count in
+                            Text(count, format: .number)
+                                .tag(count)
+                        }
+                    }
+
+                    Picker(L10n.autoDownloadDeleteWatched, selection: Binding(
+                        get: { rule.deleteWatched },
+                        set: { value in
+                            var updated = rule
+                            updated.deleteWatched = value
+                            saveAutoRule(updated)
+                        }
+                    )) {
+                        ForEach(WatchedDeletion.allCases, id: \.self) { deletion in
+                            Text(deletion.displayTitle)
+                                .tag(deletion)
+                        }
+                    }
+                }
+            } header: {
+                Text(L10n.autoDownload)
+            } footer: {
+                Text(L10n.autoDownloadDescription)
+            }
+        }
+    }
+
+    private func saveAutoRule(_ rule: AutoDownloadRule) {
+        autoRule = rule
+        autoDownloads.save(rule)
     }
 
     @ContentBuilder
@@ -257,6 +335,18 @@ struct SeasonDownloadView: View {
             dismiss()
         } catch {
             self.error = error
+        }
+    }
+}
+
+extension WatchedDeletion {
+
+    var displayTitle: String {
+        switch self {
+        case .never: L10n.never
+        case .immediately: L10n.watchedDeletionImmediately
+        case .afterOneDay: L10n.watchedDeletionOneDay
+        case .afterSevenDays: L10n.watchedDeletionSevenDays
         }
     }
 }
