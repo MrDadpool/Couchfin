@@ -184,7 +184,7 @@ struct ShareBrowserView: View {
         defer { isLoading = false }
 
         do {
-            let client = WebDAVClient(credentials: store.credentials(for: share))
+            let client = WebDAVClient(root: share.url, credentials: store.credentials(for: share))
             let entries = try await client.list(folderURL)
             folders = entries.filter(\.isFolder)
             videos = ShareFileRegistry.shared.register(entries, shareID: shareID)

@@ -171,7 +171,12 @@ enum ShareFileResolver {
         else { throw ErrorMessage(L10n.unknownError) }
 
         let credentials = NetworkShareStore.shared.credentials(for: share)
-        let probe = await probe(file, credentials: credentials)
+        let client = WebDAVClient(root: share.url, credentials: credentials)
+
+        // The password only ever goes with files inside the share it belongs to.
+        guard client.contains(file.entry.url) else { throw ErrorMessage(L10n.unknownError) }
+
+        let probe = await probe(file, client: client)
         try Task.checkCancellation()
 
         let preferences = MediaPlaybackPreferences.current
@@ -237,12 +242,11 @@ enum ShareFileResolver {
 
     /// Matroska tracks come from a few range requests, so English-first audio works as for device files.
     /// Other formats leave track choice to the player's language fallback.
-    private static func probe(_ file: ShareFile, credentials: WebDAVCredentials?) async -> LocalMediaProbe.Result {
+    private static func probe(_ file: ShareFile, client: WebDAVClient) async -> LocalMediaProbe.Result {
         guard ["mkv", "mka", "mk3d", "webm"].contains(file.entry.url.pathExtension.lowercased()) else {
             return LocalMediaProbe.Result()
         }
 
-        let client = WebDAVClient(credentials: credentials)
         let url = file.entry.url
 
         let length: UInt64

@@ -49,12 +49,30 @@ enum WebDAVError: LocalizedError {
 
 /// Lists WebDAV folders (PROPFIND, depth 1) and reads byte ranges of files. Basic and Digest sign-in are
 /// answered through URLSession's authentication challenges, so the password is only sent when asked for.
+///
+/// Everything stays inside the share: listings drop links to other servers or outside the share's folder,
+/// sign-in is only answered for the share's own server, and redirects elsewhere are refused. Otherwise a
+/// share could point the app (and the password) at another server.
 final class WebDAVClient: NSObject, URLSessionTaskDelegate, Sendable {
 
     let credentials: WebDAVCredentials?
+    /// The share's root. Requests, listed links and sign-in prompts must stay inside it.
+    let root: URL
 
-    init(credentials: WebDAVCredentials?) {
+    init(root: URL, credentials: WebDAVCredentials?) {
+        self.root = root.withTrailingSlash
         self.credentials = credentials
+    }
+
+    /// Same scheme, host and port as the share, and at or below its folder.
+    func contains(_ url: URL) -> Bool {
+        Self.isSameOrigin(url, root) && url.standardizedDirectoryPath.hasPrefix(root.standardizedDirectoryPath)
+    }
+
+    static func isSameOrigin(_ lhs: URL, _ rhs: URL) -> Bool {
+        lhs.scheme?.lowercased() == rhs.scheme?.lowercased()
+            && lhs.host(percentEncoded: false)?.lowercased() == rhs.host(percentEncoded: false)?.lowercased()
+            && lhs.effectivePort == rhs.effectivePort
     }
 
     private static let propfindBody = Data("""
@@ -72,6 +90,7 @@ final class WebDAVClient: NSObject, URLSessionTaskDelegate, Sendable {
     /// The folder's contents, folders first, then by name. The folder itself is left out.
     func list(_ folder: URL) async throws -> [WebDAVEntry] {
         let folder = folder.withTrailingSlash
+        guard contains(folder) else { throw WebDAVError.notWebDAV }
 
         var request = URLRequest(url: folder, timeoutInterval: 20)
         request.httpMethod = "PROPFIND"
@@ -94,7 +113,7 @@ final class WebDAVClient: NSObject, URLSessionTaskDelegate, Sendable {
         let folderPath = folder.standardizedDirectoryPath
 
         return entries
-            .filter { $0.url.standardizedDirectoryPath != folderPath }
+            .filter { $0.url.standardizedDirectoryPath != folderPath && contains($0.url) }
             .sorted {
                 if $0.isFolder != $1.isFolder {
                     return $0.isFolder
@@ -105,6 +124,8 @@ final class WebDAVClient: NSObject, URLSessionTaskDelegate, Sendable {
 
     /// Reads `length` bytes from `offset`, with the file's total size when the server reports it.
     func read(_ file: URL, offset: UInt64, length: Int) async throws -> (data: Data, totalLength: UInt64?) {
+        guard contains(file) else { throw WebDAVError.unreachable(nil) }
+
         var request = URLRequest(url: file, timeoutInterval: 20)
         request.setValue("bytes=\(offset)-\(offset + UInt64(max(length, 1)) - 1)", forHTTPHeaderField: "Range")
 
@@ -149,7 +170,15 @@ final class WebDAVClient: NSObject, URLSessionTaskDelegate, Sendable {
         task: URLSessionTask,
         didReceive challenge: URLAuthenticationChallenge
     ) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
-        switch challenge.protectionSpace.authenticationMethod {
+        let space = challenge.protectionSpace
+
+        // Only the share's own server gets the password.
+        guard space.host.lowercased() == root.host(percentEncoded: false)?.lowercased(),
+              space.port == root.effectivePort,
+              space.protocol?.lowercased() == root.scheme?.lowercased()
+        else { return (.performDefaultHandling, nil) }
+
+        switch space.authenticationMethod {
         case NSURLAuthenticationMethodHTTPBasic, NSURLAuthenticationMethodHTTPDigest:
             // One try: a second challenge means the password was refused. Default handling with no
             // credential lets the 401 through, so it reads as a sign-in failure rather than a cancel.
@@ -162,6 +191,18 @@ final class WebDAVClient: NSObject, URLSessionTaskDelegate, Sendable {
         default:
             return (.performDefaultHandling, nil)
         }
+    }
+
+    /// Redirects are followed only inside the share.
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest
+    ) async -> URLRequest? {
+        guard let url = request.url, contains(url) else { return nil }
+
+        return request
     }
 }
 
@@ -283,9 +324,23 @@ extension URL {
         absoluteString.hasSuffix("/") ? self : URL(string: absoluteString + "/") ?? self
     }
 
-    /// The decoded path with exactly one trailing slash, for comparing a folder with its own listing entry.
+    /// The decoded path with "." and ".." resolved, between single slashes, for comparing a folder with its
+    /// own listing entry and checking a link stays inside the share.
     fileprivate var standardizedDirectoryPath: String {
-        let path = path(percentEncoded: false).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        return "/" + path
+        let trimmed = standardized.path(percentEncoded: false).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return trimmed.isEmpty ? "/" : "/" + trimmed + "/"
+    }
+
+    /// The port, or the scheme's default when the URL has none.
+    var effectivePort: Int? {
+        if let port {
+            return port
+        }
+
+        switch scheme?.lowercased() {
+        case "https": return 443
+        case "http": return 80
+        default: return nil
+        }
     }
 }

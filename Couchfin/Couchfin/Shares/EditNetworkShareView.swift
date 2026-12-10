@@ -149,14 +149,13 @@ struct EditNetworkShareView: View {
     /// Without a scheme, tries HTTPS, then HTTP (many home NAS boxes serve WebDAV on plain HTTP).
     private func reachableURL(for typed: String, credentials: WebDAVCredentials?) async throws -> URL {
         let candidates = typed.contains("://") ? [typed] : ["https://" + typed, "http://" + typed]
-        let client = WebDAVClient(credentials: credentials)
         var lastError: Error = WebDAVError.notWebDAV
 
         for candidate in candidates {
             guard let url = URL(string: candidate)?.withTrailingSlash, url.host() != nil else { continue }
 
             do {
-                _ = try await client.list(url)
+                _ = try await WebDAVClient(root: url, credentials: credentials).list(url)
                 return url
             } catch let WebDAVError.unreachable(underlying) {
                 lastError = WebDAVError.unreachable(underlying)
