@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you: test auto-download on the Duo (build already installed); pair Apple TV with Xcode at home
-Next action: Check out branch phase-2-autodownload, have David run the auto-download test on the Duo, then merge to main
+Waiting on: none
+Next action: Phase 3: Now Playing audit (PLAN.md)
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -47,9 +47,9 @@ Remaining, in order:
 - Phase 1: offline downloads (iOS), with English-first audio and resume to the second (PLAN.md §4)
 - Phase 1b: device files: BUILT 2026-12-04 (see Completed). Left: device test, Files-picker (bookmark) path, sidecar .srt files, Duo open/folded poses
 - Phase 2: auto-download next episodes (iOS)
-- Phase 3: Now Playing audit and gaps (iOS + tvOS)
-- Phase 4: Top Shelf extension (tvOS)
+- Phase 3: Now Playing audit and gaps (iPhone/iPad first; tvOS half waits for the Apple TV block)
 - Phase 5 (after Phase 1): other sources: network shares, Emby, DLNA/UPnP, Plex (PLAN.md §7b). Test at David's home
+- LAST, Apple TV block: pair the Apple TV with Xcode, tvOS archive/profile, Phase 3 tvOS checks, Phase 4 Top Shelf extension
 
 ## Completed
 - 2026-12-01: Mapped upstream Swiftfin architecture, wrote PLAN.md
@@ -62,6 +62,7 @@ Remaining, in order:
 - 2026-12-09: Fixed player controls never auto-hiding: activity observer ignored buffering -> nil (upstream bug, `VideoPlayer+ViewState.swift:527`). Verified on real Duo (open). Commit 89b54001
 
 ## Decisions (log choices only David can make, with date)
+- 2026-12-10: All Apple TV work (pairing, tvOS archive, tvOS Now Playing checks, Top Shelf) moves to the very end
 - 2026-12-09: Player controls auto-hide stays at upstream timing (iOS 5 s; tvOS 10 s, 2 s progress-only)
 - 2026-12-01: Distribution = personal/family only, Xcode installs + TestFlight internal
 - 2026-12-01: Bundle prefix com.dadmadeanapp.couchfin, URL scheme couchfin://, App Group group.com.dadmadeanapp.couchfin
