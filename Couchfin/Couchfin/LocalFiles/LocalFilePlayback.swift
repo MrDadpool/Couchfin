@@ -89,6 +89,11 @@ enum LocalFileResolver {
         _ intent: PlaybackIntent,
         profile: PlaybackProfile
     ) async throws -> MediaPlayerItem {
+        // Couchfin: network share files share the device-file player, queue and progress.
+        if let shareFileID = ShareFile.fileID(fromItemID: intent.item.id) {
+            return try await ShareFileResolver.resolve(fileID: shareFileID, intent, profile: profile)
+        }
+
         guard let itemID = intent.item.id,
               let file = LocalMediaLibrary.shared.file(id: String(itemID.dropFirst(CouchfinLocalItem.idPrefix.count)))
         else { throw ErrorMessage(L10n.unknownError) }

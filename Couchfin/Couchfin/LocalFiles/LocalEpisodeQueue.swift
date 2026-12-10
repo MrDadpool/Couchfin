@@ -24,11 +24,22 @@ final class LocalEpisodeQueue: MediaPlayerQueue {
     let currentEntryID: ItemEntry.ID? = nil
 
     var nextItem: PlaybackIntent? {
-        adjacentFile(after: true).map(LocalFilePlayback.intent(for:))
+        adjacentShareFile(after: true).map(SharePlayback.intent(for:))
+            ?? adjacentFile(after: true).map(LocalFilePlayback.intent(for:))
     }
 
     var previousItem: PlaybackIntent? {
-        adjacentFile(after: false).map(LocalFilePlayback.intent(for:))
+        adjacentShareFile(after: false).map(SharePlayback.intent(for:))
+            ?? adjacentFile(after: false).map(LocalFilePlayback.intent(for:))
+    }
+
+    /// Couchfin: a network share file's neighbours come from its folder on the share.
+    private func adjacentShareFile(after: Bool) -> ShareFile? {
+        guard let fileID = ShareFile.fileID(fromItemID: mediaSession?.item.id),
+              let file = ShareFileRegistry.shared.file(id: fileID)
+        else { return nil }
+
+        return ShareFileRegistry.shared.adjacentFile(to: file, after: after)
     }
 
     func observe(_ mediaSession: MediaSession) -> AnyCancellable {

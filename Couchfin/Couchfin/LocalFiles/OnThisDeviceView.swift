@@ -57,6 +57,12 @@ struct OnThisDeviceView: View {
     private var router
 
     private let library = LocalMediaLibrary.shared
+    private let shareStore = NetworkShareStore.shared
+
+    /// Couchfin: WebDAV shares are listed at the top level.
+    private var shares: [NetworkShare] {
+        isRoot ? shareStore.shares : []
+    }
 
     @State
     private var isImporting = false
@@ -65,6 +71,8 @@ struct OnThisDeviceView: View {
     private var isImportingFolder = false
     @State
     private var fileToRemove: LocalMediaFile?
+    @State
+    private var shareToRemove: NetworkShare?
     @State
     private var errorMessage: String?
 
@@ -102,8 +110,19 @@ struct OnThisDeviceView: View {
                 #endif
 
                 ToolbarItem(placement: .primaryAction) {
-                    Button(L10n.addFiles, systemImage: "plus") {
-                        importFiles()
+                    if isRoot {
+                        Menu(L10n.addFiles, systemImage: "plus") {
+                            Button(L10n.addFiles, systemImage: "doc.badge.plus") {
+                                importFiles()
+                            }
+                            Button(L10n.addShare, systemImage: "externaldrive.badge.plus") {
+                                router.route(to: .editNetworkShare(nil))
+                            }
+                        }
+                    } else {
+                        Button(L10n.addFiles, systemImage: "plus") {
+                            importFiles()
+                        }
                     }
                 }
 
@@ -172,6 +191,22 @@ struct OnThisDeviceView: View {
                     ? L10n.deleteLocalFileMessage
                     : L10n.removeLocalFileMessage)
             }
+            .confirmationDialog(
+                shareToRemove.map { L10n.removeShareTitle($0.name) } ?? "",
+                isPresented: Binding(get: { shareToRemove != nil }, set: {
+                    if !$0 {
+                        shareToRemove = nil
+                    }
+                }),
+                titleVisibility: .visible,
+                presenting: shareToRemove
+            ) { share in
+                Button(L10n.remove, role: .destructive) {
+                    shareStore.remove(share)
+                }
+            } message: { _ in
+                Text(L10n.removeShareMessage)
+            }
             .alert(
                 L10n.unableToPlayVideo,
                 isPresented: Binding(get: { errorMessage != nil }, set: {
@@ -190,7 +225,7 @@ struct OnThisDeviceView: View {
     private var content: some View {
         let contents = library.contents(of: folder)
 
-        if contents.folders.isEmpty, contents.files.isEmpty, !showsDownloads {
+        if contents.folders.isEmpty, contents.files.isEmpty, !showsDownloads, shares.isEmpty {
             ContentUnavailableView {
                 Label(L10n.noVideosYet, systemImage: "internaldrive")
             } description: {
@@ -221,6 +256,12 @@ struct OnThisDeviceView: View {
                 .backport
                 .buttonStyle(.glassProminent)
                 #endif
+
+                if isRoot {
+                    Button(L10n.addShare, systemImage: "externaldrive.badge.plus") {
+                        router.route(to: .editNetworkShare(nil))
+                    }
+                }
             }
             // In tabletop, the message would sit on the fold.
             .avoidingFold()
@@ -244,6 +285,14 @@ struct OnThisDeviceView: View {
                     Section(L10n.continueWatching) {
                         ForEach(continueWatching) { file in
                             row(for: file)
+                        }
+                    }
+                }
+
+                if shares.isNotEmpty {
+                    Section(L10n.networkShares) {
+                        ForEach(shares) { share in
+                            shareRow(for: share)
                         }
                     }
                 }
@@ -351,6 +400,33 @@ struct OnThisDeviceView: View {
         }
     }
 
+    @ContentBuilder
+    private func shareRow(for share: NetworkShare) -> some View {
+        Button {
+            router.route(to: .networkShareFolder(shareID: share.id, url: share.url, title: share.name))
+        } label: {
+            NetworkShareRow(share: share)
+        }
+        .foregroundStyle(.primary)
+        #if os(macOS)
+        .buttonStyle(.plain)
+        #endif
+        .listRowBackground(AppTheme.cinemaBackground)
+        .swipeActions(edge: .trailing) {
+            Button(L10n.remove, systemImage: "trash", role: .destructive) {
+                shareToRemove = share
+            }
+        }
+        .contextMenu {
+            Button(L10n.editShare, systemImage: "pencil") {
+                router.route(to: .editNetworkShare(share))
+            }
+            Button(L10n.remove, systemImage: "trash", role: .destructive) {
+                shareToRemove = share
+            }
+        }
+    }
+
     private func importFiles() {
         isImportingFolder = false
         isImporting = true
@@ -375,6 +451,41 @@ struct OnThisDeviceView: View {
         } catch {
             errorMessage = L10n.localFileOpenError(file.displayName)
         }
+    }
+}
+
+private struct NetworkShareRow: View {
+
+    let share: NetworkShare
+
+    @ContentBuilder
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "externaldrive.connected.to.line.below")
+                .font(.title2)
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(share.name)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(verbatim: share.displayAddress)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer(minLength: 8)
+
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, 8)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
     }
 }
 

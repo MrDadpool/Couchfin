@@ -177,7 +177,15 @@ enum MatroskaProbe {
 
     struct ProbeError: Error {}
 
-    private final class Reader {
+    /// Couchfin: where the bytes come from, a local file or ranges fetched from a network share.
+    fileprivate protocol ByteSource {
+
+        var length: UInt64 { get }
+
+        func read(_ count: Int, at offset: UInt64) throws -> Data
+    }
+
+    private final class Reader: ByteSource {
 
         let handle: FileHandle
         let length: UInt64
@@ -199,19 +207,53 @@ enum MatroskaProbe {
 
             return data
         }
+    }
 
-        /// Returns the element ID, its data size (nil when unknown), and the header length.
-        func header(at offset: UInt64) throws -> (id: UInt32, size: UInt64?, headerLength: UInt64) {
-            guard offset < length else { throw ProbeError() }
+    /// Thrown by `RangeSource` for bytes it does not hold yet, so the caller can fetch them and parse again.
+    struct NeedsBytes: Error {
 
-            let head = try read(Int(min(12, length - offset)), at: offset)
-            var cursor = 0
-            guard let id = MatroskaProbe.readID(head, &cursor) else { throw ProbeError() }
+        let offset: UInt64
+        let count: Int
+    }
 
-            let size = try MatroskaProbe.readSize(head, &cursor)
-            return (id, size, UInt64(cursor))
+    /// Bytes already fetched from a remote file.
+    private struct RangeSource: ByteSource {
+
+        let length: UInt64
+        let chunks: [(offset: UInt64, data: Data)]
+
+        func read(_ count: Int, at offset: UInt64) throws -> Data {
+            guard count >= 0, offset <= length, UInt64(count) <= length - offset else { throw ProbeError() }
+
+            for chunk in chunks where offset >= chunk.offset {
+                let start = offset - chunk.offset
+                if start + UInt64(count) <= UInt64(chunk.data.count) {
+                    let lower = chunk.data.startIndex + Int(start)
+                    return Data(chunk.data[lower ..< lower + count])
+                }
+            }
+
+            throw NeedsBytes(offset: offset, count: count)
         }
     }
+}
+
+extension MatroskaProbe.ByteSource {
+
+    /// Returns the element ID, its data size (nil when unknown), and the header length.
+    func header(at offset: UInt64) throws -> (id: UInt32, size: UInt64?, headerLength: UInt64) {
+        guard offset < length else { throw MatroskaProbe.ProbeError() }
+
+        let head = try read(Int(min(12, length - offset)), at: offset)
+        var cursor = 0
+        guard let id = MatroskaProbe.readID(head, &cursor) else { throw MatroskaProbe.ProbeError() }
+
+        let size = try MatroskaProbe.readSize(head, &cursor)
+        return (id, size, UInt64(cursor))
+    }
+}
+
+extension MatroskaProbe {
 
     /// Files can come from anywhere (AirDrop, shared folders), so every size and offset is untrusted.
     /// Metadata elements larger than this are rejected rather than read into memory.
@@ -227,7 +269,7 @@ enum MatroskaProbe {
     }
 
     /// Reads a metadata element's payload after checking it fits the file and the size cap.
-    private static func payload(of size: UInt64?, at dataStart: UInt64, in reader: Reader) throws -> Data {
+    private static func payload(of size: UInt64?, at dataStart: UInt64, in reader: some ByteSource) throws -> Data {
         guard let size, size <= maximumElementSize, dataStart <= reader.length, size <= reader.length - dataStart else {
             throw ProbeError()
         }
@@ -236,7 +278,37 @@ enum MatroskaProbe {
     }
 
     static func probe(_ url: URL) throws -> LocalMediaProbe.Result {
-        let reader = try Reader(url: url)
+        try probe(source: Reader(url: url))
+    }
+
+    /// Couchfin: reads a remote file's tracks with a few range requests. Info and Tracks sit in the first
+    /// megabytes of nearly every file; when Tracks follow the clusters, the SeekHead points at them.
+    static func probe(
+        length: UInt64,
+        fetch: (_ offset: UInt64, _ count: Int) async throws -> Data
+    ) async -> LocalMediaProbe.Result {
+        let initialCount = Int(min(length, 2 * 1024 * 1024))
+        guard let head = try? await fetch(0, initialCount) else { return LocalMediaProbe.Result() }
+
+        var chunks: [(offset: UInt64, data: Data)] = [(0, head)]
+
+        for _ in 0 ..< 4 {
+            do {
+                return try probe(source: RangeSource(length: length, chunks: chunks))
+            } catch let needs as NeedsBytes {
+                let count = Int(min(UInt64(max(needs.count, 1024 * 1024)), length - needs.offset))
+                guard let data = try? await fetch(needs.offset, count) else { break }
+
+                chunks.append((needs.offset, data))
+            } catch {
+                break
+            }
+        }
+
+        return LocalMediaProbe.Result()
+    }
+
+    private static func probe(source reader: some ByteSource) throws -> LocalMediaProbe.Result {
         var offset: UInt64 = 0
 
         // EBML header, then the Segment.

@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: none
-Next action: Emby follow-ups (hide Jellyfin-only features: media segments, Quick Connect, trickplay), then WebDAV shares; Apple TV block last
+Waiting on: you to decide whether DLNA/UPnP or Plex support is still wanted
+Next action: Ask David whether DLNA/UPnP or Plex are still wanted; if not, start the Apple TV block (pair Apple TV, tvOS archive, tvOS Now Playing checks, Top Shelf)
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -47,10 +47,12 @@ Remaining, in order:
 - Phase 1: offline downloads (iOS), with English-first audio and resume to the second (PLAN.md §4)
 - Phase 1b: device files: BUILT 2026-12-04 (see Completed). Left: device test, Files-picker (bookmark) path, sidecar .srt files, Duo open/folded poses
 - Phase 2: auto-download next episodes (iOS)
-- Phase 5 (after Phase 1): other sources: network shares, Emby, DLNA/UPnP, Plex (PLAN.md §7b). Test at David's home
+- Phase 5 (after Phase 1): other sources (PLAN.md §7b). Emby and WebDAV shares done 2026-12-10. DLNA/UPnP and Plex not started: David's home source pick was Emby, so ask before building them
 - LAST, Apple TV block: pair the Apple TV with Xcode, tvOS archive/profile, Phase 3 tvOS checks, Phase 4 Top Shelf extension
 
 ## Completed
+- 2026-12-10: WebDAV network shares (`Couchfin/Couchfin/Shares/`): Add Share (On This Device → +), browse folders, stream through the device-file player (resume, watched, next episode, English-first via MKV range reads), password in Keychain, HTTPS→HTTP fallback. Tested on the Duo against a local Apache WebDAV share: E01 played, marked watched, E02 autoplayed. Not checked in every Duo pose
+- 2026-12-10: Emby follow-ups: no Quick Connect/splash/media-segment requests, websocket at /embywebsocket with text keep-alives (stays connected); audio/video recovery after background (AirPods resume, slow-motion HEVC); Mark as played + Mark as unplayed side by side; vendored SDK deprecation warnings 69→0
 - 2026-12-10: Phase 3 Now Playing (iPhone/iPad) tested on the Duo: lock screen, Control Center, AirPods, downloads artwork offline (saved image), long-form video route policy, stop clears Now Playing. tvOS checks are in the Apple TV block
 - 2026-12-10: Phase 2 auto-download, Volume Boost (+6 dB default), server address failover (home/Tailscale) tested on the Duo and pushed
 - 2026-12-01: Mapped upstream Swiftfin architecture, wrote PLAN.md
@@ -63,6 +65,7 @@ Remaining, in order:
 - 2026-12-09: Fixed player controls never auto-hiding: activity observer ignored buffering -> nil (upstream bug, `VideoPlayer+ViewState.swift:527`). Verified on real Duo (open). Commit 89b54001
 
 ## Decisions (log choices only David can make, with date)
+- 2026-12-10: Phase 5 home sources: Emby server; network shares over WebDAV only (no SMB)
 - 2026-12-10: All Apple TV work (pairing, tvOS archive, tvOS Now Playing checks, Top Shelf) moves to the very end
 - 2026-12-09: Player controls auto-hide stays at upstream timing (iOS 5 s; tvOS 10 s, 2 s progress-only)
 - 2026-12-01: Distribution = personal/family only, Xcode installs + TestFlight internal

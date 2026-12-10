@@ -54,6 +54,8 @@ internal enum L10n {
   internal static let addRepository = L10n.tr("Localizable", "addRepository", fallback: "Add repository")
   /// Add server
   internal static let addServer = L10n.tr("Localizable", "addServer", fallback: "Add server")
+  /// Add Share - Couchfin: button that adds a WebDAV network share
+  internal static let addShare = L10n.tr("Localizable", "addShare", fallback: "Add Share")
   /// Add to favorites
   internal static let addToFavorites = L10n.tr("Localizable", "addToFavorites", fallback: "Add to favorites")
   /// Add trigger
@@ -800,6 +802,8 @@ internal enum L10n {
   internal static let editor = L10n.tr("Localizable", "editor", fallback: "Editor")
   /// Edit server
   internal static let editServer = L10n.tr("Localizable", "editServer", fallback: "Edit server")
+  /// Edit Share - Couchfin: title of the screen that edits a saved network share
+  internal static let editShare = L10n.tr("Localizable", "editShare", fallback: "Edit Share")
   /// Edit users
   internal static let editUsers = L10n.tr("Localizable", "editUsers", fallback: "Edit users")
   /// Embedded
@@ -1334,6 +1338,8 @@ internal enum L10n {
   internal static let narrator = L10n.tr("Localizable", "narrator", fallback: "Narrator")
   /// Network
   internal static let network = L10n.tr("Localizable", "network", fallback: "Network")
+  /// Network Shares - Couchfin: section of WebDAV shares on the On This Device screen
+  internal static let networkShares = L10n.tr("Localizable", "networkShares", fallback: "Network Shares")
   /// Network timed out
   internal static let networkTimedOut = L10n.tr("Localizable", "networkTimedOut", fallback: "Network timed out")
   /// Never
@@ -1388,6 +1394,8 @@ internal enum L10n {
   internal static let noRuntimeLimit = L10n.tr("Localizable", "noRuntimeLimit", fallback: "No runtime limit")
   /// Not supported
   internal static let notSupported = L10n.tr("Localizable", "notSupported", fallback: "Not supported")
+  /// No videos in this folder - Couchfin: empty state of a network share folder
+  internal static let noVideosInFolder = L10n.tr("Localizable", "noVideosInFolder", fallback: "No videos in this folder")
   /// No videos yet - Couchfin empty state title
   internal static let noVideosYet = L10n.tr("Localizable", "noVideosYet", fallback: "No videos yet")
   /// Off
@@ -1764,6 +1772,12 @@ internal enum L10n {
   internal static func removeLocalFileTitle(_ p1: Any) -> String {
     return L10n.tr("Localizable", "removeLocalFileTitle", String(describing: p1), fallback: "Remove %@?")
   }
+  /// Couchfin forgets this share and its password. Nothing on the share is deleted. - Couchfin: confirmation message for forgetting a network share
+  internal static let removeShareMessage = L10n.tr("Localizable", "removeShareMessage", fallback: "Couchfin forgets this share and its password. Nothing on the share is deleted.")
+  /// Remove %1$@? - Couchfin: confirmation title for forgetting a network share. The value is the share's name.
+  internal static func removeShareTitle(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "removeShareTitle", String(describing: p1), fallback: "Remove %1$@?")
+  }
   /// Remux
   internal static let remux = L10n.tr("Localizable", "remux", fallback: "Remux")
   /// Reorder
@@ -1950,6 +1964,16 @@ internal enum L10n {
   internal static let setPinHintDescription = L10n.tr("Localizable", "setPinHintDescription", fallback: "Set a hint when prompting for the pin.")
   /// Settings
   internal static let settings = L10n.tr("Localizable", "settings", fallback: "Settings")
+  /// The share's WebDAV address, such as https://nas.local/webdav. Most NAS apps can share folders over WebDAV. - Couchfin: footer under the address field when adding a network share
+  internal static let shareAddressHelp = L10n.tr("Localizable", "shareAddressHelp", fallback: "The share\'s WebDAV address, such as https://nas.local/webdav. Most NAS apps can share folders over WebDAV.")
+  /// Couldn't open this share. Check the address and that the server is on. - Couchfin: error when a WebDAV share cannot be reached
+  internal static let shareConnectionFailed = L10n.tr("Localizable", "shareConnectionFailed", fallback: "Couldn\'t open this share. Check the address and that the server is on.")
+  /// Leave blank if the share needs no sign-in. The password is kept in the Keychain. - Couchfin: footer under the user name and password fields of a network share
+  internal static let shareCredentialsHelp = L10n.tr("Localizable", "shareCredentialsHelp", fallback: "Leave blank if the share needs no sign-in. The password is kept in the Keychain.")
+  /// This address isn't a WebDAV share. - Couchfin: error when the address answers but is not WebDAV
+  internal static let shareNotWebDAV = L10n.tr("Localizable", "shareNotWebDAV", fallback: "This address isn\'t a WebDAV share.")
+  /// The share didn't accept this user name or password. - Couchfin: error when a WebDAV share rejects the credentials
+  internal static let shareSignInFailed = L10n.tr("Localizable", "shareSignInFailed", fallback: "The share didn\'t accept this user name or password.")
   /// Short
   internal static let short = L10n.tr("Localizable", "short", fallback: "Short")
   /// Show favorited
