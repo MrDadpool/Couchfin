@@ -66,6 +66,7 @@ Remaining, in order:
 
 ## Decisions (log choices only David can make, with date)
 - 2026-12-10: Phase 5 home sources: Emby server; network shares over WebDAV only (no SMB)
+- 2026-12-10: WebDAV addresses without a scheme keep the silent HTTPS→HTTP fallback, password included (home NAS boxes often serve plain HTTP); no warning or block
 - 2026-12-10: All Apple TV work (pairing, tvOS archive, tvOS Now Playing checks, Top Shelf) moves to the very end
 - 2026-12-09: Player controls auto-hide stays at upstream timing (iOS 5 s; tvOS 10 s, 2 s progress-only)
 - 2026-12-01: Distribution = personal/family only, Xcode installs + TestFlight internal
