@@ -44,6 +44,7 @@ final class MediaSegmentObserver {
               !item.baseItem.isCouchfinLocalFile,
               configuration.actions.values.contains(where: { $0 != .off }),
               let userSession = mediaSession.userSession,
+              !userSession.server.isEmby, // Media segments are Jellyfin only.
               let itemID = item.baseItem.id else { return nil }
 
         self.item = item

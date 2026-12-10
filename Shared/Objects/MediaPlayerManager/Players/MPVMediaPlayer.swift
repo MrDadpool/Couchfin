@@ -770,6 +770,7 @@ extension MPVMediaPlayer {
 
         audioOutputNeedsReload = false
         player.executeCommand("ao-reload")
+        mediaSession?.logger.info("Reloaded audio output on play after the background")
     }
 }
 

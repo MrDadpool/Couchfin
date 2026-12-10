@@ -208,6 +208,19 @@ final class NowPlayableObserver: MediaSessionObserver {
             }
             .store(in: &cancellables)
 
+        // Couchfin: iOS can deactivate a paused app's session while it is suspended, with no notification the
+        // suspended app receives. Count the next activation as a transition so the player rebuilds its audio
+        // output after it; an output rebuilt before that stutters on AirPods until playback restarts.
+        Notifications[.applicationDidEnterBackground]
+            .publisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, mediaSession?.playbackRequestStatus != .playing else { return }
+
+                isAudioSessionActive = false
+            }
+            .store(in: &cancellables)
+
         Notifications[.avAudioSessionResumptionRecommendation]
             .publisher
             .receive(on: DispatchQueue.main)

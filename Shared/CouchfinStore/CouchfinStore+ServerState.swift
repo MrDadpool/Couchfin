@@ -150,8 +150,11 @@ extension ServerState {
         }
     }
 
+    /// Emby has no splash screen endpoint, so it gets an empty source.
     var splashScreenImageSource: ImageSource {
-        ImageSource(url: client.url(with: Paths.getSplashscreen()))
+        guard !isEmby else { return ImageSource() }
+
+        return ImageSource(url: client.url(with: Paths.getSplashscreen()))
     }
 
     private var defaultServerConnections: [ServerConnection] {

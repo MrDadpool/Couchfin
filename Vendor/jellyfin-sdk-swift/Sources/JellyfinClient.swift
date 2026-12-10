@@ -16,6 +16,10 @@ public final class JellyfinClient: @unchecked Sendable {
     /// Couchfin: rewrites the path of URLs made with `url(with:)` (images, streams). Set for Emby servers.
     public var urlPathRewriter: (@Sendable (_ path: String, _ query: [URLQueryItem]) -> String)?
 
+    /// Couchfin: the server's websocket path and token query name. Emby uses `/embywebsocket` and `api_key`.
+    public var socketPath = "/socket"
+    public var socketAccessTokenQueryName = "ApiKey"
+
     /// Current user access token
     public var accessToken: String? {
         configuration.accessToken
@@ -346,10 +350,10 @@ public extension JellyfinClient {
             while basePath.hasSuffix("/") {
                 basePath.removeLast()
             }
-            components.path = basePath + "/socket"
+            components.path = basePath + socketPath
 
             components.queryItems = [
-                URLQueryItem(name: "ApiKey", value: accessToken),
+                URLQueryItem(name: socketAccessTokenQueryName, value: accessToken),
                 URLQueryItem(name: "deviceId", value: configuration.deviceID),
             ]
 

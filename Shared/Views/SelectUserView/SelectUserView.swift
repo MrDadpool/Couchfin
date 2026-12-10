@@ -79,6 +79,7 @@ struct SelectUserView: View {
                 .servers
                 .keys
                 .map(\.splashScreenImageSource)
+                .filter { $0.url != nil }
 
         case let (.server(id), _), let (.all, .server(id)):
             viewModel

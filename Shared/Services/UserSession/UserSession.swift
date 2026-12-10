@@ -64,6 +64,8 @@ final class UserSession {
 
         if server.isEmby {
             client.urlPathRewriter = EmbyRequestAdapter.urlPathRewriter(userID: user.id)
+            client.socketPath = "/embywebsocket"
+            client.socketAccessTokenQueryName = "api_key"
         }
 
         cachedClient = client

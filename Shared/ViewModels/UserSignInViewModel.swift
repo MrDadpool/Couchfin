@@ -294,6 +294,9 @@ final class UserSignInViewModel: ObservableObject {
     }
 
     private func retrieveIsQuickConnectEnabled() async throws -> Bool {
+        // Quick Connect is Jellyfin only.
+        guard !server.isEmby else { return false }
+
         let request = Paths.getQuickConnectEnabled
         let response = try await server.client.send(request)
 
