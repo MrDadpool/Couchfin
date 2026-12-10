@@ -37,7 +37,6 @@ public struct SearchHint: Codable, Hashable, Identifiable, Sendable {
     /// Gets or sets a value indicating whether this instance is folder.
     public var isFolder: Bool?
     /// Gets or sets the item id.
-    @available(*, deprecated, message: "Deprecated")
     public var itemID: String?
     /// Gets or sets the matched term.
     public var matchedTerm: String?

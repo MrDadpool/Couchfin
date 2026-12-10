@@ -29,7 +29,6 @@ public struct ActivityLogEntry: Codable, Hashable, Identifiable, Sendable {
     /// Gets or sets the user identifier.
     public var userID: String?
     /// Gets or sets the user primary image tag.
-    @available(*, deprecated, message: "Deprecated")
     public var userPrimaryImageTag: String?
 
     public init(

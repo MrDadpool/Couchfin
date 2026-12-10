@@ -16,7 +16,6 @@ public struct PublicSystemInfo: Codable, Hashable, Identifiable, Sendable {
     /// Gets or sets the local address.
     public var localAddress: String?
     /// Gets or sets the operating system.
-    @available(*, deprecated, message: "Deprecated")
     public var operatingSystem: String?
     /// Gets or sets the product name. This is the AssemblyProduct name.
     public var productName: String?

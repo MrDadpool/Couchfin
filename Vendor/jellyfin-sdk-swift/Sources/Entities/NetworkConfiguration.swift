@@ -28,7 +28,6 @@ public struct NetworkConfiguration: Codable, Hashable, Sendable {
     /// Gets or sets a value indicating whether access from outside of the LAN is permitted.
     public var enableRemoteAccess: Bool?
     /// Gets or sets a value indicating whether to enable automatic port forwarding.
-    @available(*, deprecated, message: "Deprecated")
     public var enableUPnP: Bool?
     /// Gets or sets the internal HTTP server port.
     public var internalHTTPPort: Int?

@@ -23,7 +23,6 @@ public struct LibraryOptions: Codable, Hashable, Sendable {
     public var enableEmbeddedEpisodeInfos: Bool?
     public var enableEmbeddedExtrasTitles: Bool?
     public var enableEmbeddedTitles: Bool?
-    @available(*, deprecated, message: "Deprecated")
     public var enableInternetProviders: Bool?
     public var enableLUFSScan: Bool?
     public var enablePhotos: Bool?

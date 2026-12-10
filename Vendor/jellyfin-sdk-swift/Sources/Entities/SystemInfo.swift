@@ -11,28 +11,22 @@ import Foundation
 /// Class SystemInfo.
 public struct SystemInfo: Codable, Hashable, Identifiable, Sendable {
     /// Gets or sets the cache path.
-    @available(*, deprecated, message: "Deprecated")
     public var cachePath: String?
-    @available(*, deprecated, message: "Deprecated")
     public var canLaunchWebBrowser: Bool
     /// Gets or sets a value indicating whether this instance can self restart.
-    @available(*, deprecated, message: "Deprecated")
     public var canSelfRestart: Bool
     /// Gets or sets the list of cast receiver applications.
     public var castReceiverApplications: [CastReceiverApplication]?
     /// Gets or sets the completed installations.
     public var completedInstallations: [InstallationInfo]?
-    @available(*, deprecated, message: "Deprecated")
     public var encoderLocation: String?
     /// Gets or sets a value indicating whether this instance has pending restart.
     public var hasPendingRestart: Bool?
     /// Gets or sets a value indicating whether this instance has update available.
-    @available(*, deprecated, message: "Deprecated")
     public var hasUpdateAvailable: Bool
     /// Gets or sets the id.
     public var id: String?
     /// Gets or sets the internal metadata path.
-    @available(*, deprecated, message: "Deprecated")
     public var internalMetadataPath: String?
     public var isShuttingDown: Bool?
     /// Gets or sets a value indicating whether the startup wizard is completed.
@@ -40,37 +34,29 @@ public struct SystemInfo: Codable, Hashable, Identifiable, Sendable {
     /// Gets or sets a value indicating whether [supports library monitor].
     public var isSupportsLibraryMonitor: Bool?
     /// Gets or sets the items by name path.
-    @available(*, deprecated, message: "Deprecated")
     public var itemsByNamePath: String?
     /// Gets or sets the local address.
     public var localAddress: String?
     /// Gets or sets the log path.
-    @available(*, deprecated, message: "Deprecated")
     public var logPath: String?
     /// Gets or sets the operating system.
-    @available(*, deprecated, message: "Deprecated")
     public var operatingSystem: String?
     /// Gets or sets the display name of the operating system.
-    @available(*, deprecated, message: "Deprecated")
     public var operatingSystemDisplayName: String?
     /// Gets or sets the package name.
     public var packageName: String?
     /// Gets or sets the product name. This is the AssemblyProduct name.
     public var productName: String?
     /// Gets or sets the program data path.
-    @available(*, deprecated, message: "Deprecated")
     public var programDataPath: String?
     /// Gets or sets the name of the server.
     public var serverName: String?
-    @available(*, deprecated, message: "Deprecated")
     public var systemArchitecture: String?
     /// Gets or sets the transcode path.
-    @available(*, deprecated, message: "Deprecated")
     public var transcodingTempPath: String?
     /// Gets or sets the server version.
     public var version: String?
     /// Gets or sets the web UI resources path.
-    @available(*, deprecated, message: "Deprecated")
     public var webPath: String?
     /// Gets or sets the web socket port number.
     public var webSocketPortNumber: Int?

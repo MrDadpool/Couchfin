@@ -19,6 +19,8 @@ public final class JellyfinClient: @unchecked Sendable {
     /// Couchfin: the server's websocket path and token query name. Emby uses `/embywebsocket` and `api_key`.
     public var socketPath = "/socket"
     public var socketAccessTokenQueryName = "ApiKey"
+    /// Couchfin: Emby takes text frames and never answers a keep-alive, so the socket must not time out waiting.
+    public var socketUsesEmbyProtocol = false
 
     /// Current user access token
     public var accessToken: String? {

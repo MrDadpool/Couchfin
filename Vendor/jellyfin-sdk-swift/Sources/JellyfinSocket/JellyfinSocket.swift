@@ -530,11 +530,12 @@ private extension JellyfinSocket.Session {
         }
 
         let encoder = JSONEncoder()
+        let usesEmbyProtocol = client.socketUsesEmbyProtocol
 
         // Both socket uses stay here: only the first failure still has the response.
         do {
             for message in consumeInitialMessages() {
-                try await webSocketTask.send(.data(encoder.encode(message)))
+                try await webSocketTask.send(Self.frame(encoder.encode(message), asText: usesEmbyProtocol))
             }
 
             try await listen(
@@ -555,6 +556,11 @@ private extension JellyfinSocket.Session {
         }
     }
 
+    /// Couchfin: Emby's web client sends text frames; Jellyfin accepts binary ones.
+    static func frame(_ data: Data, asText: Bool) -> URLSessionWebSocketTask.Message {
+        asText ? .string(String(decoding: data, as: UTF8.self)) : .data(data)
+    }
+
     func listen(
         webSocketTask: URLSessionWebSocketTask,
         url: URL,
@@ -564,6 +570,7 @@ private extension JellyfinSocket.Session {
     ) async throws {
         let activity = ActivityClock()
         let eventsContinuation = self.eventsContinuation
+        let usesEmbyProtocol = client.socketUsesEmbyProtocol
 
         try await withThrowingTaskGroup(of: Void.self) { group in
 
@@ -609,7 +616,7 @@ private extension JellyfinSocket.Session {
                     guard let self else { return }
 
                     for message in self.pendingMessages() {
-                        try await webSocketTask.send(.data(encoder.encode(message)))
+                        try await webSocketTask.send(Self.frame(encoder.encode(message), asText: usesEmbyProtocol))
                     }
                 }
             }
@@ -625,6 +632,12 @@ private extension JellyfinSocket.Session {
 
                 let missLimit = 2
                 var misses = 0
+
+                // Couchfin: Emby never answers a keep-alive, so only send it there.
+                while usesEmbyProtocol, !Task.isCancelled {
+                    try await webSocketTask.send(Self.frame(encoder.encode(keepAlive), asText: true))
+                    try await Task.sleep(for: keepAliveInterval)
+                }
 
                 // Compared across the send, since elapsed time can't tell an answer from just timing.
                 while !Task.isCancelled {

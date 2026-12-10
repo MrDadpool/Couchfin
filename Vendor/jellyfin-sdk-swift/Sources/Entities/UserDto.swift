@@ -15,13 +15,10 @@ public struct UserDto: Codable, Hashable, Identifiable, Sendable {
     /// Gets or sets whether async login is enabled or not.
     public var enableAutoLogin: Bool?
     /// Gets or sets a value indicating whether this instance has configured easy password.
-    @available(*, deprecated, message: "Deprecated")
     public var hasConfiguredEasyPassword: Bool?
     /// Gets or sets a value indicating whether this instance has configured password.
-    @available(*, deprecated, message: "Deprecated")
     public var hasConfiguredPassword: Bool?
     /// Gets or sets a value indicating whether this instance has password.
-    @available(*, deprecated, message: "Deprecated")
     public var hasPassword: Bool?
     /// Gets or sets the id.
     public var id: String?

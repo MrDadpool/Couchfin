@@ -30,7 +30,6 @@ public struct TranscodingProfile: Codable, Hashable, Sendable {
     /// Gets or sets a value indicating whether subtitles are allowed in the manifest.
     public var enableSubtitlesInManifest: Bool
     /// Gets or sets a value indicating whether breaking the video stream on non-keyframes is supported.
-    @available(*, deprecated, message: "Deprecated")
     public var isBreakOnNonKeyFrames: Bool
     /// Gets or sets a value indicating whether timestamps should be copied.
     public var isCopyTimestamps: Bool
