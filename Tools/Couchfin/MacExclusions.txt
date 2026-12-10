@@ -43,7 +43,12 @@ Shared/Extensions/UIGestureRecognizer.swift
 Shared/Extensions/UIInterfaceOrientationMask.swift
 Shared/Components/HourMinutePicker.swift    # Mac version in MacComponents.swift
 Shared/Views/EPGView                        # live TV guide grid; Mac placeholder in MacComponents.swift
-Shared/Views/VideoPlayer/Components/Toolbar             # iOS/tvOS player controls (need per-platform PlaybackControls); Mac controls are M2
+Shared/Views/VideoPlayer/Components/Toolbar/VideoPlayer+Toolbar.swift   # iOS/tvOS player bar. The Mac menu (MacPlayerOptions) reuses the action buttons below the line
+Shared/Views/VideoPlayer/Components/Toolbar/OverlayButtonStyle.swift   # iOS/tvOS overlay styling
+Shared/Views/VideoPlayer/Components/Toolbar/ActionButtons/VideoPlayer+ActionButtons.swift   # declares ActionButtons; the Mac declares its own namespace in MacPlayerOptions
+Shared/Views/VideoPlayer/Components/Toolbar/ActionButtons/GestureLockActionButton.swift   # touch gestures only
+Shared/Views/VideoPlayer/Components/Toolbar/ActionButtons/PlayNextItemActionButton.swift   # not in the Mac menu
+Shared/Views/VideoPlayer/Components/Toolbar/ActionButtons/PlayPreviousItemActionButton.swift   # not in the Mac menu
 Shared/Views/VideoPlayer/Components/PlaybackProgress
 Shared/Objects/MediaPlayerManager/Supplements/EPGSupplement.swift   # live TV guide in the player
 Shared/Views/VideoPlayer/VideoPlayer.swift                      # player root uses the iOS container; Mac root in Couchfin macOS/Player

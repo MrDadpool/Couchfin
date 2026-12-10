@@ -7,6 +7,7 @@
 //
 
 import Combine
+import Defaults
 import JellyfinAPI
 import Logging
 import MPVUI
@@ -19,7 +20,7 @@ final class MPVMediaPlayer {
     let displayTitle = MediaPlayerType.mpv.displayTitle
     let playbackProfile = PlaybackProfile.local(.mpv)
 
-    let player = MPVPlayer(configuration: .init(audio: .init(audioSession: .hostManaged)))
+    let player = MPVPlayer(configuration: MPVMediaPlayer.configuration(boost: Defaults[.VideoPlayer.volumeBoost]))
     private let textSubtitles = TextSubtitlePresentation()
 
     @ObservationIgnored
@@ -726,5 +727,16 @@ extension MPVMediaPlayer {
 
         audioOutputNeedsReload = false
         player.executeCommand("ao-reload")
+    }
+}
+
+extension MPVMediaPlayer {
+
+    /// Couchfin: a volume boost needs PCM, so Dolby is decoded by mpv while one is on.
+    static func configuration(boost: VolumeBoost) -> MPVPlayerConfiguration {
+        MPVPlayerConfiguration(
+            additionalOptions: boost.mpvOptions,
+            audio: .init(audioSession: .hostManaged, dolbyDecoding: boost == .off ? .automatic : .software)
+        )
     }
 }

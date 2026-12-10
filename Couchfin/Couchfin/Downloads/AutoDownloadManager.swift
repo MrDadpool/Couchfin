@@ -24,7 +24,7 @@ import UIKit
 final class AutoDownloadManager: ObservableObject {
 
     static let shared = AutoDownloadManager()
-    static let refreshTaskIdentifier = "com.dadmadeanapp.couchfin.autodownload.refresh"
+    nonisolated static let refreshTaskIdentifier = "com.dadmadeanapp.couchfin.autodownload.refresh"
 
     /// The signed-in user's rules, by series ID.
     @Published
@@ -248,10 +248,12 @@ final class AutoDownloadManager: ObservableObject {
     static func scheduleBackgroundRefresh() {
         let request = BGAppRefreshTaskRequest(identifier: refreshTaskIdentifier)
         request.earliestBeginDate = .now.addingTimeInterval(4 * 3600)
-        do {
-            try BGTaskScheduler.shared.submit(request)
-        } catch {
-            Logger.couchfin().info("Auto-download background refresh not scheduled: \(error.localizedDescription)")
+        Task {
+            do {
+                try await BGTaskScheduler.shared.submitTaskRequest(request)
+            } catch {
+                Logger.couchfin().info("Auto-download background refresh not scheduled: \(error.localizedDescription)")
+            }
         }
     }
 

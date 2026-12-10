@@ -30,6 +30,7 @@ final class OfflineStatus: ObservableObject {
 
     private let logger = Logger.couchfin()
     private var checkTask: Task<Void, Never>?
+    private var retryTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
     private var isStarted = false
 
@@ -69,25 +70,34 @@ final class OfflineStatus: ObservableObject {
         isChecking = true
 
         let server = session.server
-        let connection = server.activeServerConnection
+        let previousConnectionID = server.activeServerConnection?.id
         let accessToken = session.user.accessToken
         let hasNetwork = hasNetwork ?? Container.shared.downloadManager().conditions.isOnline
 
+        retryTask?.cancel()
         checkTask = Task { [weak self] in
             var reachable = false
 
-            if hasNetwork, let connection {
-                reachable = await (try? ServerConnectionManager.test(
-                    connection: connection,
-                    accessToken: accessToken,
-                    matchingServerID: server.id
-                )) != nil
+            // Tries every address of the server, and moves to the first that answers.
+            if hasNetwork {
+                let context = await NetworkConnectionContext.current()
+                let resolution = await ServerConnectionManager.evaluate(server: server, accessToken: accessToken, context: context)
+
+                if case let .connected(connection) = resolution {
+                    reachable = true
+
+                    if connection.id != previousConnectionID {
+                        self?.logger.info("Switched server address", metadata: ["url": .string(connection.url.absoluteString)])
+                        Notifications[.didChangeServerConnection].post(connection)
+                    }
+                }
             }
 
             guard !Task.isCancelled, let self else { return }
 
             if hasNetwork, !reachable {
                 logger.info("Server check failed with a network connection")
+                scheduleRetry()
             }
             isChecking = false
             update(isOffline: !reachable)
@@ -95,6 +105,17 @@ final class OfflineStatus: ObservableObject {
             if reachable {
                 AutoDownloadManager.shared.scheduleRun(reason: "server reachable", after: .seconds(2))
             }
+        }
+    }
+
+    /// Keeps trying every 30 seconds while there is a network but no address answers.
+    private func scheduleRetry() {
+        retryTask?.cancel()
+        retryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(30))
+            guard !Task.isCancelled else { return }
+
+            self?.check()
         }
     }
 

@@ -21,6 +21,8 @@ struct VideoPlayerSettingsView: View {
 
     @Default(.VideoPlayer.mediaPlayerType)
     private var mediaPlayerType
+    @Default(.VideoPlayer.volumeBoost)
+    private var volumeBoost
 
     // MARK: - Button Defaults
 
@@ -354,7 +356,14 @@ struct VideoPlayerSettingsView: View {
                     updateConfiguration { $0.isRememberAudioSelections = newValue }
                 }
             ))
+
+            PlatformPicker(L10n.volumeBoost, selection: $volumeBoost)
         } learnMore: {
+            LabeledContent(
+                L10n.volumeBoost,
+                value: L10n.volumeBoostDescription
+            )
+
             LabeledContent(
                 L10n.playDefault,
                 value: L10n.playDefaultTrackDescription

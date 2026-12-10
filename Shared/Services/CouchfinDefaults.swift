@@ -293,6 +293,11 @@ extension Defaults.Keys {
             UserKey("videoPlayerType", default: .mpv)
         }
 
+        /// Couchfin: extra mpv output gain. App-wide, so it also applies to device files played signed out.
+        static var volumeBoost: Key<VolumeBoost> {
+            AppKey("couchfinVolumeBoost", default: .medium)
+        }
+
         /// Couchfin: mirror the video below the fold when an iPhone Duo is half folded. App-wide, so it
         /// also applies to device files played signed out.
         static var tabletopReflection: Key<Bool> {

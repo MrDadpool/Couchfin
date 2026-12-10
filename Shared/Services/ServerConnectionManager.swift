@@ -126,33 +126,81 @@ final class ServerConnectionManager: ObservableObject {
         return .connected(reachableConnection)
     }
 
+    /// Couchfin: probes every address at once, so an address that times out does not hold up one that answers.
+    /// Prefers the highest-priority address that answers; once any address answers, waits at most a second
+    /// for higher-priority ones still being probed.
     private static func firstReachableConnection(
         in connections: [ServerConnection],
         accessToken: String?,
         serverID: String
     ) async -> ServerConnection? {
-        for connection in connections {
-            guard !Task.isCancelled else { return nil }
+        let graceIndex = -1
 
-            do {
-                _ = try await test(
-                    connection: connection,
-                    accessToken: accessToken,
-                    matchingServerID: serverID
-                )
-                return connection
-            } catch {
-                logger.info(
-                    "Server connection probe failed",
-                    metadata: [
-                        "url": .string(connection.url.absoluteString),
-                        "error": .string(error.localizedDescription),
-                    ]
-                )
+        return await withTaskGroup(of: (Int, Bool).self) { group in
+            for (index, connection) in connections.enumerated() {
+                group.addTask {
+                    await (index, probe(connection, accessToken: accessToken, serverID: serverID))
+                }
             }
-        }
 
-        return nil
+            var results = [Bool?](repeating: nil, count: connections.count)
+            var isGraceStarted = false
+
+            for await (index, isReachable) in group {
+                guard !Task.isCancelled else { break }
+
+                if index == graceIndex {
+                    if let best = results.firstIndex(of: true) {
+                        group.cancelAll()
+                        return connections[best]
+                    }
+                    continue
+                }
+
+                results[index] = isReachable
+
+                for (candidate, result) in results.enumerated() {
+                    if result == true {
+                        group.cancelAll()
+                        return connections[candidate]
+                    }
+
+                    if result == nil {
+                        if results.contains(true), !isGraceStarted {
+                            isGraceStarted = true
+                            group.addTask {
+                                try? await Task.sleep(for: .seconds(1))
+                                return (graceIndex, false)
+                            }
+                        }
+                        break
+                    }
+                }
+            }
+
+            group.cancelAll()
+            return nil
+        }
+    }
+
+    private static func probe(_ connection: ServerConnection, accessToken: String?, serverID: String) async -> Bool {
+        do {
+            _ = try await test(
+                connection: connection,
+                accessToken: accessToken,
+                matchingServerID: serverID
+            )
+            return true
+        } catch {
+            logger.info(
+                "Server connection probe failed",
+                metadata: [
+                    "url": .string(connection.url.absoluteString),
+                    "error": .string(error.localizedDescription),
+                ]
+            )
+            return false
+        }
     }
 
     @Function(\Action.Cases.start)
@@ -172,16 +220,15 @@ final class ServerConnectionManager: ObservableObject {
         }
         monitor.start(queue: queue)
 
-        // TODO: determine if should be part of connection resolution
-        //       - probably a bit too greedy
-//        Notifications[.applicationWillEnterForeground]
-//            .publisher
-//            .sink { [weak self] in
-//                Task { @MainActor in
-//                    self?.scheduleConnectionResolution()
-//                }
-//            }
-//            .store(in: &cancellables)
+        // Couchfin: the network may have changed while the app was away (left home Wi-Fi, VPN turned on).
+        Notifications[.applicationWillEnterForeground]
+            .publisher
+            .sink { [weak self] in
+                Task { @MainActor in
+                    self?.scheduleConnectionResolution()
+                }
+            }
+            .store(in: &cancellables)
     }
 
     @Function(\Action.Cases.stop)
@@ -228,6 +275,7 @@ final class ServerConnectionManager: ObservableObject {
 
         if case let .connected(reachableConnection) = resolution,
            currentConnection?.id != reachableConnection.id {
+            Self.logger.info("Switched server address", metadata: ["url": .string(reachableConnection.url.absoluteString)])
             Notifications[.didChangeServerConnection].post(reachableConnection)
         }
 
@@ -250,10 +298,12 @@ final class ServerConnectionManager: ObservableObject {
         scheduleConnectionResolution()
     }
 
+    /// Couchfin: with more than one address for the server, always move to one that answers. Upstream left this
+    /// behind an experimental setting, so a server with a home and a remote address went offline away from home.
     private var isAutoSwitchEnabled: Bool {
         guard let userSession else { return false }
 
-        return Defaults[.Experimental.serverConnectionAutoSwitch] && userSession.server.isAutoSwitchEnabled
+        return userSession.server.serverConnections.count > 1
     }
 }
 
@@ -261,8 +311,17 @@ extension ServerConnectionManager: UserSessionService {
 
     func willStart(userSession: UserSession) async {
         self.userSession = userSession
+        // Stores the server's addresses so they keep stable IDs.
+        _ = userSession.server.ensureServerConnections()
 
-        await resolveActiveConnection()
+        // Couchfin: don't hold launch for an address that times out. A switch that lands later reloads the screens.
+        let resolution = Task { await self.resolveActiveConnection() }
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { await resolution.value }
+            group.addTask { try? await Task.sleep(for: .seconds(2.5)) }
+            await group.next()
+            group.cancelAll()
+        }
     }
 
     func didStart(userSession: UserSession) {

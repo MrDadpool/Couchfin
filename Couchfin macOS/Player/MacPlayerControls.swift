@@ -6,25 +6,35 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import Defaults
 import JellyfinAPI
 import SwiftUI
 
-/// Mac player controls: title on top; timeline, transport, audio, subtitles and full screen at the bottom.
+/// Shared playback actions with pointer controls and native Mac window actions.
 struct MacPlayerControls: View {
 
     @Environment(MediaSession.self)
     private var mediaSession
 
+    @Environment(VideoPlayer.ViewState.self)
+    private var viewState
+
+    @Default(.VideoPlayer.jumpBackwardInterval)
+    private var jumpBackwardInterval
+    @Default(.VideoPlayer.jumpForwardInterval)
+    private var jumpForwardInterval
+
     let isFullScreen: Bool
     let toggleFullScreen: () -> Void
     let close: () -> Void
+    let controlsHoverChanged: (Bool) -> Void
 
     @ContentBuilder
     var body: some View {
         VStack(spacing: 0) {
-            topBar
+            topBar.onHover(perform: controlsHoverChanged)
             Spacer(minLength: 0)
-            bottomBar
+            bottomBar.onHover(perform: controlsHoverChanged)
         }
         .foregroundStyle(.white)
         .buttonStyle(.plain)
@@ -38,6 +48,8 @@ struct MacPlayerControls: View {
                 .lineLimit(1)
 
             Spacer(minLength: 12)
+
+            MacPlayerVolume()
 
             PlayerIconButton(L10n.close, systemImage: "xmark", action: close)
         }
@@ -60,10 +72,7 @@ struct MacPlayerControls: View {
 
                 Spacer(minLength: 12)
 
-                if let playbackItem = mediaSession.playbackItem {
-                    AudioMenu(playbackItem: playbackItem)
-                    SubtitleMenu(playbackItem: playbackItem)
-                }
+                MacPlayerOptions()
 
                 PlayerIconButton(
                     isFullScreen ? L10n.exitFullScreen : L10n.enterFullScreen,
@@ -95,8 +104,8 @@ struct MacPlayerControls: View {
                 .disabled(queue.previousItem == nil)
             }
 
-            PlayerIconButton(L10n.skipBackward10, systemImage: "gobackward.10") {
-                mediaSession.seek(by: .seconds(-10))
+            PlayerIconButton(L10n.jumpBackward, systemImage: jumpBackwardInterval.secondarySystemImage) {
+                mediaSession.seek(by: .zero - jumpBackwardInterval.rawValue)
             }
             .disabled(!mediaSession.canSeek)
 
@@ -107,10 +116,10 @@ struct MacPlayerControls: View {
             ) {
                 mediaSession.togglePlayPause()
             }
-            .keyboardShortcut(.space, modifiers: [])
+            .disabled(!mediaSession.canControlPlayback)
 
-            PlayerIconButton(L10n.skipForward10, systemImage: "goforward.10") {
-                mediaSession.seek(by: .seconds(10))
+            PlayerIconButton(L10n.jumpForward, systemImage: jumpForwardInterval.systemImage) {
+                mediaSession.seek(by: jumpForwardInterval.rawValue)
             }
             .disabled(!mediaSession.canSeek)
 
@@ -138,11 +147,13 @@ private struct MacPlayerTimeline: View {
     private var scrubSeconds: Double?
 
     private var durationSeconds: Double {
-        max(mediaSession.duration?.seconds ?? 0, 0)
+        let seconds = mediaSession.duration?.seconds ?? 0
+        return seconds.isFinite ? max(seconds, 0) : 0
     }
 
     private var positionSeconds: Double {
-        min(scrubSeconds ?? mediaSession.seconds.seconds, durationSeconds)
+        let seconds = scrubSeconds ?? mediaSession.seconds.seconds
+        return seconds.isFinite ? min(max(seconds, 0), durationSeconds) : 0
     }
 
     @ContentBuilder
@@ -161,12 +172,9 @@ private struct MacPlayerTimeline: View {
                 guard !isEditing, let scrubSeconds else { return }
 
                 mediaSession.seek(to: .seconds(scrubSeconds))
-                // Keep showing the target until the player reports the new position.
-                Task {
-                    try? await Task.sleep(for: .milliseconds(400))
-                    self.scrubSeconds = nil
-                }
+                self.scrubSeconds = nil
             }
+            .accessibilityLabel(L10n.playbackPosition)
             .controlSize(.small)
             .tint(.white)
             .disabled(!mediaSession.canSeek || durationSeconds <= 0)
@@ -183,77 +191,6 @@ private struct MacPlayerTimeline: View {
         return seconds >= 3600
             ? duration.formatted(.time(pattern: .hourMinuteSecond))
             : duration.formatted(.time(pattern: .minuteSecond))
-    }
-}
-
-// MARK: - Audio and subtitles
-
-private struct AudioMenu: View {
-
-    @Bindable
-    var playbackItem: MediaPlayerItem
-
-    @ContentBuilder
-    var body: some View {
-        Menu {
-            Picker(L10n.audio, selection: $playbackItem.selectedAudioStreamIndex) {
-                ForEach(playbackItem.audioStreams, id: \.index) { stream in
-                    Text(stream.displayTitle ?? L10n.unknown)
-                        .tag(stream.index as Int?)
-                }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            Image(systemName: "speaker.wave.2.fill")
-                .font(.system(size: 17, weight: .semibold))
-        }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help(L10n.audio)
-        .accessibilityLabel(L10n.audio)
-        .disabled(playbackItem.audioStreams.count < 2)
-    }
-}
-
-private struct SubtitleMenu: View {
-
-    let playbackItem: MediaPlayerItem
-
-    private var streams: [MediaStream] {
-        playbackItem.subtitleStreams.filter { ($0.index ?? -1) >= 0 }
-    }
-
-    private var selection: Binding<Int> {
-        Binding(
-            get: { playbackItem.subtitleTrackIndex(secondary: false) },
-            set: { playbackItem.setSubtitleTrack(index: $0, secondary: false) }
-        )
-    }
-
-    @ContentBuilder
-    var body: some View {
-        Menu {
-            Picker(L10n.subtitles, selection: selection) {
-                Text(L10n.none)
-                    .tag(-1)
-
-                ForEach(streams, id: \.index) { stream in
-                    Text(stream.displayTitle ?? L10n.unknown)
-                        .tag(stream.index ?? -1)
-                }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            Image(systemName: playbackItem.subtitlesEnabled ? "captions.bubble.fill" : "captions.bubble")
-                .font(.system(size: 17, weight: .semibold))
-        }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help(L10n.subtitles)
-        .accessibilityLabel(L10n.subtitles)
-        .disabled(streams.isEmpty)
     }
 }
 

@@ -1322,6 +1322,8 @@ internal enum L10n {
   internal static let musicVideo = L10n.tr("Localizable", "musicVideo", fallback: "Music video")
   /// Music videos
   internal static let musicVideos = L10n.tr("Localizable", "musicVideos", fallback: "Music videos")
+  /// Mute - Couchfin: button that silences the video player
+  internal static let mute = L10n.tr("Localizable", "mute", fallback: "Mute")
   /// MVC
   internal static let mvc = L10n.tr("Localizable", "mvc", fallback: "MVC")
   /// Name
@@ -2378,6 +2380,14 @@ internal enum L10n {
   internal static let viewsMayRequireRestart = L10n.tr("Localizable", "viewsMayRequireRestart", fallback: "Some views may need an app restart to update.")
   /// Volume
   internal static let volume = L10n.tr("Localizable", "volume", fallback: "Volume")
+  /// Volume Boost - Couchfin: setting that makes video playback louder
+  internal static let volumeBoost = L10n.tr("Localizable", "volumeBoost", fallback: "Volume Boost")
+  /// +%@ dB - Couchfin: a volume boost amount in decibels
+  internal static func volumeBoostDecibels(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "volumeBoostDecibels", String(describing: p1), fallback: "+%@ dB")
+  }
+  /// Makes videos louder than they were mixed, for phone and tablet speakers. Dolby audio is decoded by the app while a boost is on, so Atmos plays as surround. Applies from the next video. - Couchfin: explanation of the volume boost setting
+  internal static let volumeBoostDescription = L10n.tr("Localizable", "volumeBoostDescription", fallback: "Makes videos louder than they were mixed, for phone and tablet speakers. Dolby audio is decoded by the app while a boost is on, so Atmos plays as surround. Applies from the next video.")
   /// Votes
   internal static let votes = L10n.tr("Localizable", "votes", fallback: "Votes")
   /// Watched - Couchfin watched state of a local video
