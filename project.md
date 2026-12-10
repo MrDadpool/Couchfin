@@ -3,7 +3,7 @@
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
 Waiting on: none
-Next action: Phase 5: other sources (PLAN.md §7b), plan first
+Next action: Emby follow-ups (hide Jellyfin-only features: media segments, Quick Connect, trickplay), then WebDAV shares; Apple TV block last
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
