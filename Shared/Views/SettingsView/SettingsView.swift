@@ -46,8 +46,8 @@ struct SettingsView: View {
     @ContentBuilder
     var body: some View {
         Form(image: .couchfinLogo) {
-            #if os(macOS)
-            MacAppearanceSettings(appearance: $appearance, accentColor: $accentColor)
+            #if !os(tvOS)
+            AppearanceThemeSettings(appearance: $appearance, accentColor: $accentColor)
             #endif
             serverSection
             Section(L10n.playback) {
@@ -200,14 +200,6 @@ struct SettingsView: View {
     @ContentBuilder
     private var customizeSection: some View {
         Section {
-            #if os(iOS)
-            Picker(L10n.appearance, selection: $appearance)
-            #endif
-
-            #if !os(macOS)
-            ColorPicker(L10n.accentColor, selection: $accentColor, supportsOpacity: false)
-            #endif
-
             ChevronButton(L10n.advanced) {
                 router.route(to: .customizeSettingsView)
             }

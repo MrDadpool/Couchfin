@@ -29,7 +29,7 @@ struct AppSettingsView: View {
     @Default(.appAppearance)
     private var appearance
     #endif
-    #if os(macOS)
+    #if !os(tvOS)
     @Default(.userAccentColor(userID: "default"))
     private var accentColor
     #endif
@@ -82,8 +82,8 @@ struct AppSettingsView: View {
                 }
             }
 
-            #if os(macOS)
-            MacAppearanceSettings(appearance: $appearance, accentColor: $accentColor)
+            #if !os(tvOS)
+            AppearanceThemeSettings(appearance: $appearance, accentColor: $accentColor)
             #endif
 
             #if os(iOS)
