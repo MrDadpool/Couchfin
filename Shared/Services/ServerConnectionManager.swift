@@ -183,11 +183,13 @@ final class ServerConnectionManager: ObservableObject {
         }
     }
 
-    private static func probe(_ connection: ServerConnection, accessToken: String?, serverID: String) async -> Bool {
+    /// Probes without the access token: /System/Info/Public needs none, and a saved address that turns out to
+    /// be someone else's server must not receive the user's credentials.
+    private static func probe(_ connection: ServerConnection, accessToken _: String?, serverID: String) async -> Bool {
         do {
             _ = try await test(
                 connection: connection,
-                accessToken: accessToken,
+                accessToken: nil,
                 matchingServerID: serverID
             )
             return true
