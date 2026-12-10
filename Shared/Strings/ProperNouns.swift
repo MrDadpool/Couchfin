@@ -130,6 +130,7 @@ extension L10n {
     // MARK: - Brands
 
     static let couchfin = "Couchfin"
+    static let emby = "Emby"
     static let jellyfin = "Jellyfin"
 
     // MARK: - Platforms

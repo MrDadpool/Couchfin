@@ -265,6 +265,15 @@ enum MediaPlayerItemResolver {
             return url
         }
 
+        // Couchfin: Emby reads the token from `api_key`, not the SDK's `ApiKey`, so a URL built here is refused.
+        // Emby returns a ready direct-stream URL (with its own api_key) in the playback info; use that.
+        if userSession.server.isEmby,
+           let directStreamPath = mediaSource.directStreamURL,
+           let url = userSession.client.url(path: directStreamPath) {
+            logger.trace("Using Emby direct stream URL for item \(itemID)")
+            return url
+        }
+
         if item.mediaType == .video {
             logger.trace("Making video stream URL for item \(itemID)")
 

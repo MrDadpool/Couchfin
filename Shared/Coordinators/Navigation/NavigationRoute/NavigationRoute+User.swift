@@ -20,6 +20,16 @@ extension NavigationRoute {
         }
     }
 
+    /// Couchfin: Add Server from Settings. Connecting goes straight on to signing in to the new server.
+    static var addServer: NavigationRoute {
+        NavigationRoute(
+            id: "addServer",
+            style: .sheet
+        ) {
+            ConnectToServerView(signsInAfterConnecting: true)
+        }
+    }
+
     static func quickConnect(client: JellyfinClient, action: @escaping (String) async -> Void) -> NavigationRoute {
         NavigationRoute(
             id: "quickConnectView",

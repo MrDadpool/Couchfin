@@ -1130,7 +1130,7 @@
 				BD88CB402D77E6A0006BB5E3 /* XCRemoteSwiftPackageReference "TVOSPicker" */,
 				E19005010000000000000005 /* XCLocalSwiftPackageReference "Vendor/MPVUI" */,
 				E164308A2E3AA9710028D4E8 /* XCRemoteSwiftPackageReference "Transmission" */,
-				E1BD95B02FBE8E44001CDA57 /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */,
+				E1BD95B02FBE8E44001CDA57 /* XCLocalSwiftPackageReference "Vendor/jellyfin-sdk-swift" */,
 				E1240A272FEA4F69004E6588 /* XCRemoteSwiftPackageReference "StatefulMacro" */,
 				E12CDBBD2FFB592A00828742 /* XCRemoteSwiftPackageReference "CollectionVGrid" */,
 				E16C08F5305A385900895062 /* XCRemoteSwiftPackageReference "CollectionHStack" */,
@@ -1886,6 +1886,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Vendor/GoogleCast;
 		};
+		E1BD95B02FBE8E44001CDA57 /* XCLocalSwiftPackageReference "Vendor/jellyfin-sdk-swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "Vendor/jellyfin-sdk-swift";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -2057,14 +2061,6 @@
 				minimumVersion = 2.0.0;
 			};
 		};
-		E1BD95B02FBE8E44001CDA57 /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/jellyfin/jellyfin-sdk-swift.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 3.3.0;
-			};
-		};
 		E1DC9812296DC06200982F06 /* XCRemoteSwiftPackageReference "PulseLogHandler" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/kean/PulseLogHandler";
@@ -2163,7 +2159,7 @@
 		};
 		CF0A00000000000000000077 /* JellyfinAPI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E1BD95B02FBE8E44001CDA57 /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */;
+			package = E1BD95B02FBE8E44001CDA57 /* XCLocalSwiftPackageReference "Vendor/jellyfin-sdk-swift" */;
 			productName = JellyfinAPI;
 		};
 		CF0A00000000000000000078 /* StatefulMacros */ = {
@@ -2548,12 +2544,12 @@
 		};
 		E1BD95B12FBE8E44001CDA57 /* JellyfinAPI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E1BD95B02FBE8E44001CDA57 /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */;
+			package = E1BD95B02FBE8E44001CDA57 /* XCLocalSwiftPackageReference "Vendor/jellyfin-sdk-swift" */;
 			productName = JellyfinAPI;
 		};
 		E1BD95B32FBE8E50001CDA57 /* JellyfinAPI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E1BD95B02FBE8E44001CDA57 /* XCRemoteSwiftPackageReference "jellyfin-sdk-swift" */;
+			package = E1BD95B02FBE8E44001CDA57 /* XCLocalSwiftPackageReference "Vendor/jellyfin-sdk-swift" */;
 			productName = JellyfinAPI;
 		};
 		E1BE3EBB2FE8DEA100327990 /* FactoryKit */ = {

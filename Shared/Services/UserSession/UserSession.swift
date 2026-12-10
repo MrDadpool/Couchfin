@@ -57,9 +57,14 @@ final class UserSession {
         // or the item store retained by views and playback.
         let client = JellyfinClient(
             configuration: .couchfinConfiguration(url: url, accessToken: user.accessToken),
+            delegate: server.isEmby ? EmbyRequestAdapter(userID: user.id) : nil,
             sessionConfiguration: .couchfin,
             sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.couchfin())
         )
+
+        if server.isEmby {
+            client.urlPathRewriter = EmbyRequestAdapter.urlPathRewriter(userID: user.id)
+        }
 
         cachedClient = client
 

@@ -27,11 +27,16 @@ extension CouchfinStore.State {
         /// - Note: Since this is created from a server, it does not
         ///         have a user access token.
         var client: JellyfinClient {
-            JellyfinClient(
+            let client = JellyfinClient(
                 configuration: .couchfinConfiguration(url: effectiveServerURL),
+                delegate: isEmby ? EmbyRequestAdapter(userID: nil) : nil,
                 sessionConfiguration: .couchfin,
                 sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.couchfin())
             )
+            if isEmby {
+                client.urlPathRewriter = EmbyRequestAdapter.urlPathRewriter(userID: nil)
+            }
+            return client
         }
     }
 }
@@ -117,6 +122,11 @@ extension ServerState {
 
     var isVersionCompatible: Bool {
         let publicInfo = StoredValues[.Server.publicInfo(id: self.id)]
+
+        // Couchfin: Emby numbers its versions 4.x; the Jellyfin 10.x comparison does not apply.
+        if publicInfo.isEmby {
+            return true
+        }
 
         if let version = publicInfo.version {
             return JellyfinClient.Version(stringLiteral: version).majorMinor >= client.version.majorMinor

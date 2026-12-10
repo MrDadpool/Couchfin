@@ -29,12 +29,20 @@ struct ConnectToServerView: View {
 
     private let timer = Timer.publish(every: 12, on: .main, in: .common).autoconnect()
 
+    /// Couchfin: opened from Settings, so there is no user list to return to: sign in next.
+    var signsInAfterConnecting = false
+
     private func onEvent(_ event: ConnectToServerViewModel._Event) {
         switch event {
         case let .connected(server):
             UIDevice.feedback(.success)
             Notifications[.didConnectToServer].post(server)
-            router.dismiss()
+
+            if signsInAfterConnecting {
+                router.route(to: .userSignIn(server: server))
+            } else {
+                router.dismiss()
+            }
 
         case let .duplicateServer(server):
             UIDevice.feedback(.warning)

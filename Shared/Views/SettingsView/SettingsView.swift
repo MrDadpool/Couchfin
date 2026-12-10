@@ -99,6 +99,11 @@ struct SettingsView: View {
                     .labelStyle(.sectionFooterWithImage(imageStyle: .orange))
                 }
 
+                // Couchfin: add another server (or an Emby server) without switching user first.
+                ChevronButton(L10n.addServer) {
+                    router.route(to: .addServer)
+                }
+
                 #if os(iOS)
                 if userSession.userData.policy?.isAdministrator == true {
                     ChevronButton(L10n.dashboard) {
@@ -107,6 +112,8 @@ struct SettingsView: View {
                 }
                 #endif
             }
+
+            otherServersSection(current: userSession)
         }
 
         // Couchfin: both on every platform. Switch user keeps the saved login; Sign Out forgets it.
@@ -141,6 +148,51 @@ struct SettingsView: View {
         } footer: {
             Text(L10n.signOutDescription)
         }
+    }
+
+    // MARK: - Other servers (Couchfin)
+
+    /// Every other saved sign-in, one tap away. Before, reaching another server meant Switch User first.
+    @ContentBuilder
+    private func otherServersSection(current: UserSession) -> some View {
+        let servers = StoredValues[.Server.servers]
+        let others = StoredValues[.User.users]
+            .filter { $0.id != current.user.id }
+            .compactMap { user in servers.first { $0.id == user.serverID }.map { (user: user, server: $0) } }
+
+        if others.isNotEmpty {
+            Section(L10n.servers) {
+                ForEach(others, id: \.user.id) { entry in
+                    Button {
+                        Task { @MainActor in
+                            do {
+                                try await userSessionManager.signIn(userID: entry.user.id)
+                                UIDevice.feedback(.success)
+                                #if !os(macOS)
+                                router.dismiss()
+                                #endif
+                            } catch {
+                                UIDevice.feedback(.error)
+                            }
+                        }
+                    } label: {
+                        LabeledContent {
+                            Text(entry.server.isEmby ? L10n.emby : L10n.jellyfin)
+                        } label: {
+                            Text(entry.server.name)
+                            Text(verbatim: [entry.user.username, Self.address(of: entry.server)].joined(separator: " · "))
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                }
+            }
+        }
+    }
+
+    /// host:port, enough to tell two servers with the same name apart.
+    private static func address(of server: ServerState) -> String {
+        let url = server.effectiveServerURL
+        return [url.host(), url.port.map(String.init)].compactMap(\.self).joined(separator: ":")
     }
 
     // MARK: - Customization Section
