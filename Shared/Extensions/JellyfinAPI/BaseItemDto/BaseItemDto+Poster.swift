@@ -250,9 +250,19 @@ private struct BaseItemDtoPosterContextMenu: View {
         ShuffleButton(item: item)
 
         if item.canBePlayed {
-            Button(isPlayed ? L10n.markAsUnplayed : L10n.markAsPlayed, systemImage: isPlayed ? "circle" : "checkmark.circle") {
-                Task {
-                    await toggleIsPlayed()
+            if !isPlayed || item.isInProgress {
+                Button(L10n.markAsPlayed, systemImage: "checkmark.circle") {
+                    Task {
+                        await setIsPlayed(true)
+                    }
+                }
+            }
+
+            if item.hasWatchHistory {
+                Button(L10n.markAsUnplayed, systemImage: "circle") {
+                    Task {
+                        await setIsPlayed(false)
+                    }
                 }
             }
         }
@@ -281,11 +291,11 @@ private struct BaseItemDtoPosterContextMenu: View {
     }
 
     @MainActor
-    private func toggleIsPlayed() async {
+    private func setIsPlayed(_ isPlayed: Bool) async {
         guard let session = Container.shared.currentUserSession() else { return }
 
         do {
-            try await session.setPlayed($item, to: !isPlayed)
+            try await session.setPlayed($item, to: isPlayed)
         } catch {
             session.itemActionErrors.send(error)
         }

@@ -21,6 +21,24 @@ extension ItemActionButtons {
 
         @ContentBuilder
         var body: some View {
+            // Couchfin: a partly watched item can go either way, so offer both instead of a toggle.
+            if provider.item.hasWatchHistory, !isPlayed || provider.item.isInProgress {
+                Menu(L10n.markAsPlayed, systemImage: ItemActionButton.played.systemImage) {
+                    Button(L10n.markAsPlayed, systemImage: "checkmark.circle") {
+                        Task { await provider.setIsPlayed(true) }
+                    }
+
+                    Button(L10n.markAsUnplayed, systemImage: "circle") {
+                        Task { await provider.setIsPlayed(false) }
+                    }
+                }
+            } else {
+                toggle
+            }
+        }
+
+        @ContentBuilder
+        private var toggle: some View {
             Button(
                 isPlayed ? L10n.markAsUnplayed : L10n.markAsPlayed,
                 systemImage: ItemActionButton.played.systemImage

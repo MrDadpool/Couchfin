@@ -349,9 +349,13 @@ final class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
     }
 
     func toggleIsPlayed() async {
+        await setIsPlayed(item.userData?.isPlayed != true)
+    }
+
+    func setIsPlayed(_ isPlayed: Bool) async {
         do {
             let session = try requireUserSession()
-            try await session.setPlayed($item, to: item.userData?.isPlayed != true)
+            try await session.setPlayed($item, to: isPlayed)
         } catch {
             actionError = error
         }
