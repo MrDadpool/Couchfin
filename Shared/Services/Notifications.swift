@@ -116,6 +116,11 @@ extension Notifications.Key {
         Key("didChangeServerConnection")
     }
 
+    /// Couchfin: the app's audio session went from inactive to active (see `NowPlayableObserver`).
+    static var couchfinAudioSessionDidActivate: Key<Void> {
+        Key("couchfinAudioSessionDidActivate")
+    }
+
     static var didRequestGlobalRefresh: Key<Void> {
         Key("didRequestGlobalRefresh")
     }

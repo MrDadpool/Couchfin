@@ -78,6 +78,12 @@ final class MPVMediaPlayer {
     /// See `reloadAudioOutputIfNeeded()`.
     @ObservationIgnored
     private var audioOutputNeedsReload = false
+    /// Couchfin: set when the app goes to the background with video not in Picture in Picture.
+    @ObservationIgnored
+    private var videoDecoderNeedsReset = false
+    /// Alternates so each reset is a real change of `hwdec`; both lists try VideoToolbox first.
+    @ObservationIgnored
+    private var usesAlternateHardwareDecoding = false
     @ObservationIgnored
     private var audioOutputObservations = Set<AnyCancellable>()
     #if os(iOS)
@@ -696,9 +702,46 @@ extension MPVMediaPlayer {
     /// leave mpv's Apple audio renderer stuttering every few seconds until the app is relaunched.
     /// Rebuilding the audio output before the next play gives the same clean state as a relaunch.
     private func observeAudioOutputDisruptions() {
+        // A new playback after time in the background can open its audio output before iOS finishes
+        // reactivating the session; that output stutters like the resume case. Rebuild it once active.
+        Notifications[.couchfinAudioSessionDidActivate]
+            .publisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                guard let self, loadedItem != nil else { return }
+
+                audioOutputNeedsReload = false
+                player.executeCommand("ao-reload")
+                mediaSession?.logger.info("Reloaded audio output after the audio session activated")
+            }
+            .store(in: &audioOutputObservations)
+
         Notifications[.applicationDidEnterBackground]
             .publisher
-            .sink { [weak self] _ in self?.audioOutputNeedsReload = true }
+            .sink { [weak self] _ in
+                guard let self else { return }
+
+                audioOutputNeedsReload = true
+                videoDecoderNeedsReset = !isPiPActive
+            }
+            .store(in: &audioOutputObservations)
+
+        // iOS tears down the hardware video decoder while the app is in the background. On resume mpv's
+        // VideoToolbox decoder fails and falls back to the copy path, which plays 4K HEVC in slow motion
+        // for about 30 seconds. Changing `hwdec` makes mpv build a new hardware decoder before playing.
+        Notifications[.applicationWillEnterForeground]
+            .publisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                guard let self, videoDecoderNeedsReset else { return }
+
+                videoDecoderNeedsReset = false
+                guard loadedItem != nil else { return }
+
+                usesAlternateHardwareDecoding.toggle()
+                player.setProperty("hwdec", to: usesAlternateHardwareDecoding ? "videotoolbox,auto-safe" : "auto-safe")
+                mediaSession?.logger.info("Reset the hardware video decoder after the background")
+            }
             .store(in: &audioOutputObservations)
 
         #if os(tvOS)

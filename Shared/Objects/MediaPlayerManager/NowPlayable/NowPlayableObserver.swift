@@ -202,6 +202,8 @@ final class NowPlayableObserver: MediaSessionObserver {
                 // Our own deactivation is not an interruption.
                 guard source == .system else { return }
 
+                self?.isAudioSessionActive = false
+
                 self?.interruptionBegan()
             }
             .store(in: &cancellables)
@@ -596,6 +598,9 @@ final class NowPlayableObserver: MediaSessionObserver {
     /// "AVAudioSession Hang Risk" and can freeze the UI, so they use the async API, chained so a
     /// deactivation never lands after the next activation.
     private var audioSessionChange: Task<Void, Never>?
+    /// Whether this observer's last successful change left the session active. Starts false, so the first
+    /// activation of a playback counts as a transition.
+    private var isAudioSessionActive = false
 
     private func enqueueAudioSessionChange(_ change: @escaping @MainActor () async -> Void) {
         let previous = audioSessionChange
@@ -609,12 +614,20 @@ final class NowPlayableObserver: MediaSessionObserver {
     @available(tvOS 27.0, *)
     private func activateAudioSession() {
         let logger = logger
-        enqueueAudioSessionChange {
+        enqueueAudioSessionChange { [weak self] in
             do {
                 _ = try await AVAudioSession.sharedInstance().activate(options: [])
             } catch {
                 logger.warning("Unable to activate audio session: \(error.localizedDescription)")
+                return
             }
+
+            // Couchfin: after time in the background this activation can finish after mpv has opened its audio
+            // output, which then stutters until relaunch. Let the player rebuild its output on the transition.
+            guard let self, !isAudioSessionActive else { return }
+
+            isAudioSessionActive = true
+            Notifications[.couchfinAudioSessionDidActivate].post()
         }
     }
 
@@ -630,6 +643,7 @@ final class NowPlayableObserver: MediaSessionObserver {
             return
         }
 
+        isAudioSessionActive = false
         enqueueAudioSessionChange {
             do {
                 _ = try await AVAudioSession.sharedInstance().deactivate(options: .notifyOthersOnDeactivation)
