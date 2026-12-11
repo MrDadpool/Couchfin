@@ -1,0 +1,22 @@
+{"MediaContainer":{"size":1,"librarySectionID":1,"Metadata":[{
+ "ratingKey":"101","key":"/library/metadata/101","guid":"plex://movie/abc","type":"movie","title":"Spirited Away","titleSort":"Spirited Away",
+ "originalTitle":"千と千尋の神隠し","summary":"A girl enters the spirit world.","tagline":"Nothing lasts forever","year":2001,
+ "thumb":"/library/metadata/101/thumb/1700000001","art":"/library/metadata/101/art/1700000002",
+ "duration":7500000,"viewOffset":1500000,"viewCount":0,"lastViewedAt":1700001000,"addedAt":1690000000,
+ "originallyAvailableAt":"2001-07-20","contentRating":"PG","rating":9.7,"audienceRating":9.6,"studio":"Studio Ghibli",
+ "librarySectionID":"1",
+ "Image":[{"alt":"Spirited Away","type":"clearLogo","url":"/library/metadata/101/clearLogo/1700000003"}],
+ "Genre":[{"id":5,"filter":"genre=5","tag":"Animation"}],
+ "Director":[{"id":77,"tag":"Hayao Miyazaki","thumb":"https://metadata-static.plex.tv/people/miyazaki.jpg"}],
+ "Role":[{"id":88,"tag":"Rumi Hiiragi","role":"Chihiro","thumb":"https://metadata-static.plex.tv/people/rumi.jpg"}],
+ "Chapter":[{"id":1,"tag":"Opening","index":1,"startTimeOffset":0,"endTimeOffset":60000},{"id":2,"tag":"Bathhouse","index":2,"startTimeOffset":600000,"endTimeOffset":900000}],
+ "Media":[{"id":201,"duration":7500000,"bitrate":8000,"width":1920,"height":1040,"container":"mkv","videoCodec":"h264","audioCodec":"aac","videoResolution":"1080",
+  "Part":[{"id":301,"key":"/library/parts/301/1700000004/file.mkv","duration":7500000,"file":"/media/Spirited Away.mkv","size":4000000000,"container":"mkv",
+   "Stream":[
+    {"id":401,"streamType":1,"default":true,"codec":"h264","index":0,"bitrate":7000,"height":1040,"width":1920,"frameRate":23.976,"profile":"high","bitDepth":8,"displayTitle":"1080p (H.264)"},
+    {"id":402,"streamType":2,"codec":"aac","index":1,"channels":2,"language":"日本語","languageCode":"jpn","languageTag":"ja","default":true,"displayTitle":"日本語 (AAC Stereo)"},
+    {"id":403,"streamType":2,"selected":true,"codec":"ac3","index":2,"channels":6,"audioChannelLayout":"5.1(side)","language":"English","languageCode":"eng","languageTag":"en","title":"English Dub","displayTitle":"English (AC3 5.1)"},
+    {"id":404,"streamType":3,"codec":"subrip","index":3,"language":"English","languageCode":"eng","forced":"1","title":"Signs","displayTitle":"English Forced (SRT)"},
+    {"id":405,"streamType":3,"codec":"pgs","index":4,"language":"English","languageCode":"eng","hearingImpaired":true,"displayTitle":"English SDH (PGS)"},
+    {"id":406,"streamType":3,"key":"/library/streams/406","codec":"srt","language":"Español","languageCode":"spa","displayTitle":"Español (SRT External)"}
+   ]}]}]}]}}

@@ -3,7 +3,7 @@
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
 Waiting on: none
-Next action: Commit sidecar subtitles once David OKs; then Plex plan review (MediaSource layer, PIN sign-in)
+Next action: Plex P1: wire CouchfinPlex into the app (steps 1-8 in PLAN.md §7c "Resume here"), then build iOS/macOS/tvOS
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -25,6 +25,8 @@ Done = v1 phases 0 to 4 built, tested on family devices via TestFlight internal.
 Upstream status: partly Duo-ready (upstream ships a Duo screenshot script). Known: iPhone-idiom portrait lock in `RootView.swift:44`, `UIScreen.main` in `NotchReader.swift:98`. Migration of upstream code offered as a separate task.
 
 ## In progress
+- Plex (full app mode), paused 2026-12-11, not committed. Resume notes: PLAN.md §7c "Resume here (P0 done, P1 next)".
+
 - Phase 0 rebrand committed on branch `phase-0-rebrand` (23010e88, 2026-12-02, not pushed). Only the tvOS archive is left.
 
 ### Resume here (Phase 0)
@@ -66,6 +68,7 @@ Remaining, in order:
 - 2026-12-09: Fixed player controls never auto-hiding: activity observer ignored buffering -> nil (upstream bug, `VideoPlayer+ViewState.swift:527`). Verified on real Duo (open). Commit 89b54001
 
 ## Decisions (log choices only David can make, with date)
+- 2026-12-11: Plex works like Jellyfin and Emby: full Couchfin UI (home, posters, item pages) on a Plex server, not a share-style browser
 - 2026-12-11: Plex: build it (DLNA/UPnP dropped). No Plex server yet; David installs one later, build against the API docs until then. Phase 1b leftovers go first, then Plex plan review
 - 2026-12-10: Phase 5 home sources: Emby server; network shares over WebDAV only (no SMB)
 - 2026-12-10: WebDAV addresses without a scheme keep the silent HTTPS→HTTP fallback, password included (home NAS boxes often serve plain HTTP); no warning or block

@@ -1,0 +1,4 @@
+{"MediaContainer":{"size":2,"totalSize":40,"offset":0,"librarySectionID":1,"Metadata":[
+ {"ratingKey":"101","type":"movie","title":"Spirited Away","titleSort":"Spirited Away","year":2001,"thumb":"/library/metadata/101/thumb/1700000001","duration":7500000,"addedAt":1690000000,"viewCount":"2",
+  "Media":[{"id":201,"container":"mkv","videoResolution":"1080","Part":[{"id":301,"key":"/library/parts/301/1700000004/file.mkv","container":"mkv"}]}]},
+ {"ratingKey":"102","type":"movie","title":"Totoro","year":1988,"thumb":"/library/metadata/102/thumb/1700000005","duration":5200000,"addedAt":1690000100}]}}

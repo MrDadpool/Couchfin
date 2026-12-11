@@ -1,0 +1,5 @@
+{"MediaContainer":{"size":4,"Metadata":[
+ {"ratingKey":"511","type":"episode","title":"E1","index":1,"parentIndex":1,"grandparentRatingKey":"501","parentRatingKey":"510","viewCount":1},
+ {"ratingKey":"512","type":"episode","title":"E2","index":2,"parentIndex":1,"grandparentRatingKey":"501","parentRatingKey":"510","viewCount":1},
+ {"ratingKey":"513","type":"episode","title":"E3","index":3,"parentIndex":1,"grandparentRatingKey":"501","parentRatingKey":"510"},
+ {"ratingKey":"514","type":"episode","title":"E1","index":1,"parentIndex":2,"grandparentRatingKey":"501","parentRatingKey":"502"}]}}

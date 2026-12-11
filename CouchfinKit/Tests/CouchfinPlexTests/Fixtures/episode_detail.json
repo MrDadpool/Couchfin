@@ -1,0 +1,6 @@
+{"MediaContainer":{"size":1,"Metadata":[{
+ "ratingKey":"503","key":"/library/metadata/503","type":"episode","title":"The Pilot","index":1,"parentIndex":2,
+ "parentRatingKey":"502","parentTitle":"Season 2","grandparentRatingKey":"501","grandparentTitle":"Good Show",
+ "thumb":"/library/metadata/503/thumb/1700000010","grandparentThumb":"/library/metadata/501/thumb/1700000011","grandparentArt":"/library/metadata/501/art/1700000012",
+ "duration":1800000,"viewCount":1,"lastViewedAt":1700002000,
+ "Media":[{"id":601,"Part":[{"id":701,"key":"/library/parts/701/1/file.mp4","container":"mp4","Stream":[{"id":801,"streamType":2,"codec":"aac","index":1,"languageCode":"eng","selected":true}]}]}]}]}}

@@ -354,6 +354,122 @@ views and player stop assuming a Jellyfin `UserSession`.
 Server pickers, share browsers and sign-in screens follow the same Duo rules as the rest of the app
 (system containers, vertical bars on the outer display, every pose tested).
 
+## 7c. Plex (full app mode), planned 2026-12-11
+
+Decided 2026-12-11: Plex works like Jellyfin and Emby. Sign in, then the whole Couchfin UI (home rows, posters,
+item pages, player, downloads, Now Playing) runs on a Plex server. No Plex server exists yet; David installs
+Plex Media Server later (OTHERLAND is the obvious host). Build against Plex's docs; confirm the UNCONFIRMED
+items below on a real server before calling any milestone done.
+
+### Facts (primary sources, 2026-12-11)
+- PIN sign-in: `POST https://plex.tv/api/v2/pins` (`strong=true`, `X-Plex-Product`, `X-Plex-Client-Identifier`,
+  `Accept: application/json`) gives `id` + `code`; open `https://app.plex.tv/auth#?clientID=…&code=…&context[device][product]=Couchfin`;
+  poll `GET https://plex.tv/api/v2/pins/{id}` (about 1/s) until `authToken` is set. Check a token with
+  `GET https://plex.tv/api/v2/user` (200 valid, 401 invalid). Source: forums.plex.tv/t/authenticating-with-plex/609370.
+- Client identifier: generated once, stored, reused. App name shows in the user's Authorized Devices.
+- Servers: `GET https://clients.plex.tv/api/v2/resources?includeHttps=1&includeRelay=1&includeIPv6=1`; each server has
+  an `accessToken` and connections (`uri` on `*.plex.direct`, `local`, `relay`). Prefer local, relay last. Source: developer.plex.tv/pms/.
+- Library: `/library/sections`, `/library/sections/{id}/all`, `/library/metadata/{ratingKey}` (Media → Part with `key`,
+  `size`, `container`), `/library/metadata/{id}/children`, `/allLeaves`. Paging `X-Plex-Container-Start/Size`.
+  `Accept: application/json` for JSON. PMS answers 503 + `Retry-After` while starting.
+- Plex: community clients are not reviewed or approved by Plex (developer.plex.tv).
+- A JWT device-token flow exists (staff post, Oct 2025; 7-day tokens, refreshable). Start with the classic token; revisit if
+  Plex retires it.
+- UNCONFIRMED (check on the real server): Stream fields (`languageCode`, `streamType`, `forced`, `default`, `selected`),
+  direct-play URL `{uri}{Part.key}?X-Plex-Token=…`, continue-watching hub path, timeline/scrobble/unscrobble paths and
+  params, whether owned-server `accessToken` equals the account token, Plex Pass needs for remote playback.
+
+### Approach options
+1. **Plex bridge inside the Jellyfin client (recommended).** The app keeps talking "Jellyfin". A `PlexBridge`
+   answers the Jellyfin requests the UI makes, from Plex calls, and returns Jellyfin DTOs (`BaseItemDto`,
+   `MediaSourceInfo`, `UserItemDataDto`). Same idea as Emby (`EmbyRequestAdapter`), one level deeper: Emby only
+   rewrites paths; Plex needs translated responses.
+   - Hook: `JellyfinClient(sessionConfiguration:)` accepts a `URLSessionConfiguration`; a `PlexBridgeURLProtocol` in
+     `protocolClasses` serves the API requests in-process. Image and stream URLs (built by `client.url(with:)`, loaded by
+     Nuke and mpv, not by the client session) get a full-URL rewriter in the vendored SDK (today's `urlPathRewriter`
+     only swaps the path) that points them at the real Plex image transcoder / Part URL with the server token.
+   - Unsupported endpoints answer 404/empty so the UI hides them (admin dashboard, Live TV, trickplay, media segments,
+     Quick Connect, remote search, SyncPlay, plugins, user admin), gated by a `server.isPlex` check like `isEmby`.
+   - Pros: no screen rewrites, upstream rebases stay clean, Jellyfin/Emby paths untouched. Cons: a translation layer to
+     keep correct; Jellyfin query semantics (filters, sort, fields) only partly map.
+2. **Loopback facade server.** Same translation, but as an HTTP server on 127.0.0.1 so images/streams work by
+   redirect. Rejected for now: background downloads (`nsurlsessiond`) cannot reach the app's loopback when it is
+   suspended, extra lifecycle, port handling. Option 1 covers images/streams with the URL rewriter.
+3. **`MediaSource` protocol refactor** under every view model (PLAN §7b note). Rejected: weeks of churn in upstream
+   code, every rebase conflicts, risk to Jellyfin paths.
+
+### Design (option 1)
+- **Sign-in:** the server-connect screen gets "Sign in with Plex" next to the address field. PIN flow opens the
+  auth page (ASWebAuthenticationSession or the in-app browser), polls, then lists the account's servers; the person
+  picks one (Plex Home users: pick a profile, PIN if set). Stored like a Jellyfin server: `ServerState` with a Plex
+  flag, account token + server token in the Keychain (never in logs), client identifier in app storage.
+- **Connections:** Plex's connection list feeds the existing address failover (home / Tailscale / relay last).
+- **IDs:** Jellyfin IDs are strings; Plex `ratingKey` maps 1:1 (prefixed `plex-` to avoid collisions with saved
+  Jellyfin data). Library section IDs likewise.
+- **Endpoint map (core):** `getPublicSystemInfo` (product "Plex"), `getUsers/getUserByID` (Plex account/home user),
+  `getUserViews`/`getMediaFolders` → sections, `getItems` (by parent, type, sort, limit, recursive, search term,
+  IDs) → `/all`, `/children`, `/allLeaves`, search; `getItem` → `/library/metadata`; `getSeasons`/`getEpisodes` →
+  `/children`; `getResumeItems` + `getNextUp` → continue-watching / on-deck hub; `getLatestMedia` → recently added;
+  `getSimilarItems` → related hub; `getPersons/getGenres/getStudios` → tag lists; `getPostedPlaybackInfo` → Media/Part
+  /Streams as `MediaSourceInfo` (direct play only, MPV forced); `reportPlaybackStart/Progress/Stopped` → timeline;
+  `markPlayedItem/markUnplayedItem` → scrobble/unscrobble; `updateItemUserData` → timeline/scrobble;
+  `markFavoriteItem` → unsupported (hidden); `getItemImage/getUserImage` → URL rewrite to Plex photo transcoder.
+- **Playback:** direct play of the Part URL with the server token in mpv (Plex Part URLs serve the original file;
+  MKV/HEVC etc. play in mpv). English-first, resume to the second, watched rule, next episode and tabletop all come
+  free from the shared player once `MediaSourceInfo` streams carry languages. Transcoding: not in v1 (option for
+  remote/low bandwidth later via Plex's universal transcoder).
+- **Downloads:** Original quality only in v1 (Part URL with token, resolved before handing to the background
+  session); transcoded downloads later. Offline progress sync reuses the planner, sending Plex timeline/scrobble.
+- **Hidden on Plex:** Quick Connect, admin dashboard, Live TV, SyncPlay, trickplay previews, media segments (Plex
+  intro markers could map later), remote subtitle search, item editing, favorites.
+
+### Milestones
+- P0: Plex client in CouchfinKit (no UI): PIN auth, resources, library/metadata DTOs, JSON fixtures, mapping
+  unit tests (Plex JSON → `BaseItemDto`/`MediaSourceInfo`). No server needed.
+- P1: Sign-in UI + server pick + stored session; bridge answers home/library/item endpoints; images.
+- P2: Playback + progress/watched sync; English-first verified with a multi-audio file.
+- P3: Downloads (original), offline sync, Now Playing artwork; tvOS build and sign-in; Top Shelf stays in the Apple TV block.
+- Each milestone: iOS, tvOS, macOS builds clean; real-server test by David at home once PMS is installed.
+
+### iPhone Duo (required)
+Plex sign-in (PIN screen, server picker, Home user picker) follows the same Duo rules: closed outer display with
+vertical side bar, open inner with nothing on the fold, tabletop, rotated; ASWebAuthenticationSession sheet checked
+in every pose. All other screens are the existing ones.
+
+### Tests
+CouchfinKit: PIN response parsing, resource/connection ranking (local > remote > relay), Plex JSON → Jellyfin DTO
+mapping for movie/show/season/episode with fixtures, stream language mapping (`eng`/`en`, forced, default), ID
+prefixing round-trip, timeline/scrobble request building.
+
+### Resume here (P0 done, P1 next), paused 2026-12-11
+Built (uncommitted), approach changed from the PIN-screen design above to reuse existing screens:
+- `CouchfinKit` target `CouchfinPlex` (depends on `../Vendor/jellyfin-sdk-swift`): `PlexModels` (lenient Plex JSON),
+  `PlexMapper` (Plex → `BaseItemDto`/`MediaSourceInfo`/`MediaStream`/`UserItemDataDto`; image tag = Plex image path),
+  `PlexBridge` (+Account, +Library, +Playback: Jellyfin path router → Plex calls), `PlexURLRewriter` (image URLs →
+  `/photo/:/transcode` with token), `PlexBridgeURLProtocol` + `URLSessionConfiguration.plexBridge(from:)`.
+- Sign-in reuses Jellyfin screens: Quick Connect = plex.tv/link PIN (secret `plexpin-{id}`); username/password =
+  plex.tv `/api/v2/users/signin`. Server token comes from `clients.plex.tv/api/v2/resources` for this machineIdentifier.
+- Token + device ID read from the SDK's `Authorization: MediaBrowser …` header; server = request origin.
+- Tests: `swift test --filter CouchfinPlexTests` 30/30 pass (fake Plex transport + JSON fixtures). Not run on a real Plex.
+
+P1 app wiring still to do (in order):
+1. SDK patch: `JellyfinClient.urlRewriter: (@Sendable (URL) -> URL?)?` applied at the end of `url(with:)`; set to
+   `PlexURLRewriter.rewrite(_:token:)` for Plex.
+2. `ServerState.isPlex` (`publicInfo.productName == PlexBridge.productName`); Settings label "Plex"; version check
+   (`CouchfinStore+ServerState.swift` ~L127) returns true for Plex; splash screen empty for Plex.
+3. Use `.plexBridge(from: .couchfin)` session config in `UserSession.client`, `ServerState.client`,
+   `ServerConnectionManager.test` (add isPlex param; `evaluate` knows the server).
+4. `ConnectToServerViewModel`: when `/System/Info/Public` fails, probe Plex `/identity` (port 32400); on success
+   save server with the bridge's PublicSystemInfo.
+5. Gate: no websocket (`ServerSocketManager`), no media segments (`MediaSegmentObserver`), Quick Connect text says
+   "go to plex.tv/link".
+6. Player: force mpv for Plex in `VideoPlayer.swift` onAppear; `MediaPlayerItemResolver.streamURL` uses
+   `directStreamURL` for `isEmby || isPlex`.
+7. Link `CouchfinPlex` product into iOS/macOS/tvOS targets in pbxproj (Xcode closed; recommended settings memory).
+8. Build 3 platforms; then P3 downloads (`DownloadRequests.swift` builds its own URL: use part key + token).
+UNCONFIRMED on a real server: `/library/onDeck` for resume/next up, `inProgress=1` filter, `/hubs/search`,
+`/:/timeline` params, users/signin form, non-strong PIN at plex.tv/link.
+
 ## 8. Jellyfin endpoint behaviour to check on your server's `/api-docs/swagger`
 
 1. `GET /Items/{id}/Download`: needs the user's "Allow media downloading" policy (else 403). Does it send `Content-Length` and honour `Range` (needed for pause/resume)?
