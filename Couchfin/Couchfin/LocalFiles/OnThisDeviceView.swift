@@ -66,7 +66,7 @@ struct OnThisDeviceView: View {
 
     @State
     private var isImporting = false
-    /// Mac: the same picker adds either files or a folder.
+    /// The same picker adds either files or a folder.
     @State
     private var isImportingFolder = false
     @State
@@ -115,6 +115,13 @@ struct OnThisDeviceView: View {
                             Button(L10n.addFiles, systemImage: "doc.badge.plus") {
                                 importFiles()
                             }
+                            #if os(iOS)
+                            // A whole folder (iCloud Drive, a USB drive) keeps next episodes and subtitle files
+                            // reachable; a single picked file cannot see the files next to it.
+                            Button(L10n.addFolder, systemImage: "folder.badge.plus") {
+                                importFolder()
+                            }
+                            #endif
                             Button(L10n.addShare, systemImage: "externaldrive.badge.plus") {
                                 router.route(to: .editNetworkShare(nil))
                             }
@@ -255,6 +262,12 @@ struct OnThisDeviceView: View {
                 // with the accent color.
                 .backport
                 .buttonStyle(.glassProminent)
+
+                if isRoot {
+                    Button(L10n.addFolder, systemImage: "folder.badge.plus") {
+                        importFolder()
+                    }
+                }
                 #endif
 
                 if isRoot {
@@ -309,20 +322,28 @@ struct OnThisDeviceView: View {
                             #if os(macOS)
                             .buttonStyle(.plain)
                             #endif
-                            #if os(macOS)
-                            .contextMenu {
+                            .swipeActions(edge: .trailing) {
                                 if let sourceID = summary.id.addedFolderID {
-                                    Button(L10n.showInFinder, systemImage: "folder") {
-                                        if let path = library.folderSource(id: sourceID)?.lastKnownPath {
-                                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
-                                        }
-                                    }
                                     Button(L10n.removeFolder, systemImage: "minus.circle", role: .destructive) {
                                         library.removeFolderSource(id: sourceID)
                                     }
                                 }
                             }
-                            #endif
+                            .contextMenu {
+                                if let sourceID = summary.id.addedFolderID {
+                                    #if os(macOS)
+                                    Button(L10n.showInFinder, systemImage: "folder") {
+                                        if let path = library.folderSource(id: sourceID)?.lastKnownPath {
+                                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                                        }
+                                    }
+                                    #endif
+                                    // Only stops listing it; nothing is deleted.
+                                    Button(L10n.removeFolder, systemImage: "minus.circle", role: .destructive) {
+                                        library.removeFolderSource(id: sourceID)
+                                    }
+                                }
+                            }
                         }
                     }
                 }

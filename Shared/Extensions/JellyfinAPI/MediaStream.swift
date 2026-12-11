@@ -24,8 +24,15 @@ extension MediaStream {
     /// - Parameter localMediaURL: the file being played, when playback is from a file. A `file://` subtitle is
     ///   accepted only then, and only from that file's own folder (Couchfin: subtitles saved with a download).
     ///   A `file://` address in a server response is never loaded.
-    func url(with client: JellyfinClient?, localMediaURL: URL? = nil) -> URL? {
+    /// - Parameter shareMediaURL: Couchfin: the network-share video being played (with its sign-in). An `http(s)`
+    ///   subtitle is accepted only then, only from that video's own folder on the same server, and gets the same
+    ///   sign-in. Never passed for Jellyfin playback.
+    func url(with client: JellyfinClient?, localMediaURL: URL? = nil, shareMediaURL: URL? = nil) -> URL? {
         guard let deliveryURL else { return nil }
+
+        if let shareMediaURL {
+            return Self.shareSidecarURL(deliveryURL, mediaURL: shareMediaURL)
+        }
 
         if deliveryURL.lowercased().hasPrefix("file:") {
             guard let localMediaURL,
@@ -44,6 +51,24 @@ extension MediaStream {
         let deliveryPath = deliveryURL.removingFirst(if: client.configuration.url.absoluteString.last == "/")
 
         return client.url(path: deliveryPath)
+    }
+
+    private static func shareSidecarURL(_ deliveryURL: String, mediaURL: URL) -> URL? {
+        guard let sidecar = URL(string: deliveryURL),
+              let scheme = sidecar.scheme?.lowercased(),
+              ["http", "https"].contains(scheme),
+              scheme == mediaURL.scheme?.lowercased(),
+              sidecar.host()?.lowercased() == mediaURL.host()?.lowercased(),
+              sidecar.port == mediaURL.port,
+              sidecar.deletingLastPathComponent().path(percentEncoded: false)
+              == mediaURL.deletingLastPathComponent().path(percentEncoded: false),
+              var components = URLComponents(url: sidecar, resolvingAgainstBaseURL: false),
+              let media = URLComponents(url: mediaURL, resolvingAgainstBaseURL: false)
+        else { return nil }
+
+        components.percentEncodedUser = media.percentEncodedUser
+        components.percentEncodedPassword = media.percentEncodedPassword
+        return components.url
     }
 
     var is4kVideo: Bool {

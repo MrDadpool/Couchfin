@@ -173,7 +173,12 @@ final class LocalMediaLibrary {
 
         for url in urls {
             if Self.isDirectory(url) {
-                addFolder(url)
+                // Couchfin's own folder (or one inside it) is already listed in full.
+                if documentsRelativePath(for: url) != nil || Self.isDocumentsDirectory(url) {
+                    scanDocuments()
+                } else {
+                    addFolder(url)
+                }
                 continue
             }
 
@@ -440,6 +445,12 @@ final class LocalMediaLibrary {
         guard path.hasPrefix(documents + "/") else { return nil }
 
         return String(path.dropFirst(documents.count + 1))
+    }
+
+    private static func isDocumentsDirectory(_ url: URL) -> Bool {
+        guard let documents = documentsDirectory?.standardizedFileURL.resolvingSymlinksInPath().path else { return false }
+
+        return url.standardizedFileURL.resolvingSymlinksInPath().path == documents
     }
 
     private static func isDirectory(_ url: URL) -> Bool {

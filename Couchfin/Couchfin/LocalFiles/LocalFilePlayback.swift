@@ -103,7 +103,9 @@ enum LocalFileResolver {
         try Task.checkCancellation()
 
         let preferences = MediaPlaybackPreferences.current
-        let streams = probe.streams
+        let sidecars = await LocalSidecarSubtitles.streams(forVideoAt: url, after: probe.streams)
+        try Task.checkCancellation()
+        let streams = probe.streams + sidecars
         let audioStreams = streams.filter { $0.type == .audio }
 
         var source = MediaSourceInfo()

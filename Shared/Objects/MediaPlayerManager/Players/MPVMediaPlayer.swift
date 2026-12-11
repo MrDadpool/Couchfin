@@ -570,7 +570,14 @@ extension MPVMediaPlayer: MediaPlayerExternalSubtitleProviding {
             return await pending.value
         }
 
-        guard let url = stream.url(with: mediaSession?.userSession?.client, localMediaURL: item.url.isFileURL ? item.url : nil) else {
+        // Couchfin: a network-share video's subtitles come from its own folder on the share.
+        let shareMediaURL = item.baseItem.isCouchfinLocalFile && !item.url.isFileURL ? item.url : nil
+
+        guard let url = stream.url(
+            with: mediaSession?.userSession?.client,
+            localMediaURL: item.url.isFileURL ? item.url : nil,
+            shareMediaURL: shareMediaURL
+        ) else {
             return false
         }
 

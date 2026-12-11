@@ -28,7 +28,8 @@ struct WebDAVEntry: Hashable, Identifiable, Sendable {
     }
 
     var isVideo: Bool {
-        !isFolder && LocalMediaLibrary.videoExtensions.contains(url.pathExtension.lowercased())
+        // `._Name` files are macOS metadata, not videos.
+        !isFolder && !name.hasPrefix(".") && LocalMediaLibrary.videoExtensions.contains(url.pathExtension.lowercased())
     }
 }
 

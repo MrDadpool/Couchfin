@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you to decide whether DLNA/UPnP or Plex support is still wanted
-Next action: Ask David whether DLNA/UPnP or Plex are still wanted; if not, start the Apple TV block (pair Apple TV, tvOS archive, tvOS Now Playing checks, Top Shelf)
+Waiting on: none
+Next action: Commit sidecar subtitles once David OKs; then Plex plan review (MediaSource layer, PIN sign-in)
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -45,12 +45,13 @@ Remaining, in order:
 ## Next up
 - Phase 0: repo setup and rebrand
 - Phase 1: offline downloads (iOS), with English-first audio and resume to the second (PLAN.md §4)
-- Phase 1b: device files: BUILT 2026-12-04 (see Completed). Left: device test, Files-picker (bookmark) path, sidecar .srt files, Duo open/folded poses
+- Phase 1b: device files: BUILT 2026-12-04, sidecar subtitles 2026-12-11 (see Completed). Left: device test of a file picked in the Files app (bookmark path is built), iOS Add Folder on a device (iCloud Drive folder), sidecar subtitles over WebDAV on a real share, Duo open/folded poses
 - Phase 2: auto-download next episodes (iOS)
-- Phase 5 (after Phase 1): other sources (PLAN.md §7b). Emby and WebDAV shares done 2026-12-10. DLNA/UPnP and Plex not started: David's home source pick was Emby, so ask before building them
+- Phase 5 (after Phase 1): other sources (PLAN.md §7b). Emby and WebDAV shares done 2026-12-10. DLNA/UPnP dropped 2026-12-11. Plex next after Phase 1b leftovers (plan review first; no Plex server yet)
 - LAST, Apple TV block: pair the Apple TV with Xcode, tvOS archive/profile, Phase 3 tvOS checks, Phase 4 Top Shelf extension
 
 ## Completed
+- 2026-12-11: Sidecar subtitles for device files, added folders (Mac) and WebDAV shares: `Movie.srt`, `Movie.en.srt`, `Movie.eng.forced.srt`, `Movie.English.SDH.ass`, `Movie.pt-BR.default.vtt`; any subtitle in a single-video folder. Matcher in CouchfinKit (`SidecarSubtitles`, 6 tests, 53/53 pass); tracks load only when picked; share subtitles only from the video's own folder, with its sign-in. CouchfinKit now linked into the Mac target. iOS, macOS, tvOS builds pass. Sim-tested on the Duo (closed only): forced English sidecar auto-picked under English audio, SDH and Japanese listed and SDH shown when picked, E02 gets none of E01's files. Not tested: WebDAV sidecars, Mac. Limit: a single file picked in the Files app has no access to its folder, so its sidecars are not found; Add Folder (now on iPhone too, + menu and empty screen; swipe or long-press to remove) covers that. Review fixes: folder listed off the main thread, title words not read as languages (`It.mkv`), macOS `._` files ignored (also hidden from share listings), `Movie.mkv` no longer takes `Movie.Part2.*.srt`. 56/56 CouchfinKit tests. iOS Add Folder not sim-tested (Mac screen locked)
 - 2026-12-10: WebDAV network shares (`Couchfin/Couchfin/Shares/`): Add Share (On This Device → +), browse folders, stream through the device-file player (resume, watched, next episode, English-first via MKV range reads), password in Keychain, HTTPS→HTTP fallback. Tested on the Duo against a local Apache WebDAV share: E01 played, marked watched, E02 autoplayed. Not checked in every Duo pose
 - 2026-12-10: Emby follow-ups: no Quick Connect/splash/media-segment requests, websocket at /embywebsocket with text keep-alives (stays connected); audio/video recovery after background (AirPods resume, slow-motion HEVC); Mark as played + Mark as unplayed side by side; vendored SDK deprecation warnings 69→0
 - 2026-12-10: Phase 3 Now Playing (iPhone/iPad) tested on the Duo: lock screen, Control Center, AirPods, downloads artwork offline (saved image), long-form video route policy, stop clears Now Playing. tvOS checks are in the Apple TV block
@@ -65,6 +66,7 @@ Remaining, in order:
 - 2026-12-09: Fixed player controls never auto-hiding: activity observer ignored buffering -> nil (upstream bug, `VideoPlayer+ViewState.swift:527`). Verified on real Duo (open). Commit 89b54001
 
 ## Decisions (log choices only David can make, with date)
+- 2026-12-11: Plex: build it (DLNA/UPnP dropped). No Plex server yet; David installs one later, build against the API docs until then. Phase 1b leftovers go first, then Plex plan review
 - 2026-12-10: Phase 5 home sources: Emby server; network shares over WebDAV only (no SMB)
 - 2026-12-10: WebDAV addresses without a scheme keep the silent HTTPS→HTTP fallback, password included (home NAS boxes often serve plain HTTP); no warning or block
 - 2026-12-10: All Apple TV work (pairing, tvOS archive, tvOS Now Playing checks, Top Shelf) moves to the very end

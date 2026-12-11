@@ -64,6 +64,7 @@
 		62666E3F27E5040300EC0ECD /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5362E4C6267D40F4000E2F71 /* SystemConfiguration.framework */; };
 		BD88CB422D77E6A0006BB5E3 /* TVOSPicker in Frameworks */ = {isa = PBXBuildFile; productRef = BD88CB412D77E6A0006BB5E3 /* TVOSPicker */; };
 		CF0B00000000000000000001 /* CouchfinKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000002 /* CouchfinKit */; };
+		CF0B00000000000000000004 /* CouchfinKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000005 /* CouchfinKit */; };
 		E1002B682793CFBA00E47059 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = E1002B672793CFBA00E47059 /* Algorithms */; };
 		E1002B6B2793E36600E47059 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = E1002B6A2793E36600E47059 /* Algorithms */; };
 		E10706102942F57D00646DAF /* Pulse in Frameworks */ = {isa = PBXBuildFile; productRef = E107060F2942F57D00646DAF /* Pulse */; };
@@ -641,6 +642,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				46000F1F30C631D200CCDE7D /* CouchfinMacros in Frameworks */,
+				CF0B00000000000000000004 /* CouchfinKit in Frameworks */,
 				46000F1E30C631D200CCDE7D /* MPVUI in Frameworks */,
 				46000F1D30C631D200CCDE7D /* MediaAccessibilityKit in Frameworks */,
 				46000F1C30C631D200CCDE7D /* CollectionHStack in Frameworks */,
@@ -993,6 +995,7 @@
 				CF0A00000000000000000070 /* PulseUI */,
 				CF0A00000000000000000071 /* OrderedCollections */,
 				CF0A00000000000000000072 /* SwiftUIIntrospect */,
+				CF0B00000000000000000005 /* CouchfinKit */,
 				CF0A00000000000000000073 /* SVGKit */,
 				CF0A00000000000000000074 /* KeychainSwift */,
 				CF0A00000000000000000075 /* IdentifiedCollections */,
@@ -2198,6 +2201,11 @@
 			productName = CouchfinMacros;
 		};
 		CF0B00000000000000000002 /* CouchfinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
+			productName = CouchfinKit;
+		};
+		CF0B00000000000000000005 /* CouchfinKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
 			productName = CouchfinKit;

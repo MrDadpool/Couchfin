@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import CouchfinKit
 import CryptoKit
 import FactoryKit
 import Foundation
@@ -20,6 +21,8 @@ struct ShareFile: Hashable {
     let entry: WebDAVEntry
     /// The videos in the same folder, for next and previous episode.
     let folderVideos: [WebDAVEntry]
+    /// Subtitle files in the same folder (`Movie.en.srt`).
+    let folderSubtitles: [WebDAVEntry]
 
     var displayName: String {
         (entry.name as NSString).deletingPathExtension
@@ -61,13 +64,15 @@ final class ShareFileRegistry {
     @discardableResult
     func register(_ entries: [WebDAVEntry], shareID: String) -> [ShareFile] {
         let videos = entries.filter(\.isVideo)
+        let subtitles = entries.filter { !$0.isFolder && SidecarSubtitles.isSubtitleFile($0.name) }
 
         return videos.map { entry in
             let file = ShareFile(
                 id: ShareFile.id(shareID: shareID, url: entry.url),
                 shareID: shareID,
                 entry: entry,
-                folderVideos: videos
+                folderVideos: videos,
+                folderSubtitles: subtitles
             )
             files[file.id] = file
             return file
@@ -180,7 +185,7 @@ enum ShareFileResolver {
         try Task.checkCancellation()
 
         let preferences = MediaPlaybackPreferences.current
-        let streams = probe.streams
+        let streams = probe.streams + LocalSidecarSubtitles.streams(for: file, after: probe.streams)
         let audioStreams = streams.filter { $0.type == .audio }
         let url = file.entry.url
 
