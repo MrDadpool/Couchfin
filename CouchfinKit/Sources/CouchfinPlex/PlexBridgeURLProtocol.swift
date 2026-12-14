@@ -45,12 +45,12 @@ public final class PlexBridgeURLProtocol: URLProtocol, @unchecked Sendable {
         )
 
         // URL loading owns this object; the task only calls back through the loading thread.
-        nonisolated(unsafe) weak let owner = self
+        let owner = WeakOwner(value: self)
         bridgeTask = Task.detached {
             let response = await PlexBridge.shared.handle(bridgeRequest)
             guard !Task.isCancelled else { return }
 
-            owner?.deliver(response, for: url)
+            owner.value?.deliver(response, for: url)
         }
     }
 
@@ -119,6 +119,13 @@ public final class PlexBridgeURLProtocol: URLProtocol, @unchecked Sendable {
         }
         return data
     }
+}
+
+/// A weak reference the bridge task can carry. URL loading owns the protocol object and calls it on its
+/// loading thread, which `deliver` returns to.
+private struct WeakOwner: @unchecked Sendable {
+
+    weak var value: PlexBridgeURLProtocol?
 }
 
 public extension URLSessionConfiguration {

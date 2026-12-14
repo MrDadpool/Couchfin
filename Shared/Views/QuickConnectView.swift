@@ -26,9 +26,14 @@ struct QuickConnectView: View {
     private func pollingView(code: String) -> some View {
         VStack(spacing: 20) {
             BulletedList(spacing: 16) {
-                Text(L10n.quickConnectStep1)
+                // Couchfin: on a Plex server the code is a plex.tv/link PIN.
+                if client.isPlex {
+                    Text(L10n.plexLinkStep)
+                } else {
+                    Text(L10n.quickConnectStep1)
 
-                Text(L10n.quickConnectStep2)
+                    Text(L10n.quickConnectStep2)
+                }
 
                 Text(L10n.quickConnectStep3)
             }

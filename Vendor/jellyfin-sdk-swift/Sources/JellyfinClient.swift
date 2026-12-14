@@ -16,6 +16,10 @@ public final class JellyfinClient: @unchecked Sendable {
     /// Couchfin: rewrites the path of URLs made with `url(with:)` (images, streams). Set for Emby servers.
     public var urlPathRewriter: (@Sendable (_ path: String, _ query: [URLQueryItem]) -> String)?
 
+    /// Couchfin: rewrites a finished image or stream URL, for a server whose URLs differ from Jellyfin's in
+    /// more than the path (Plex). Returning nil keeps the URL as built.
+    public var urlRewriter: (@Sendable (URL) -> URL?)?
+
     /// Couchfin: the server's websocket path and token query name. Emby uses `/embywebsocket` and `api_key`.
     public var socketPath = "/socket"
     public var socketAccessTokenQueryName = "ApiKey"
@@ -297,7 +301,8 @@ public extension JellyfinClient {
                 .percentEncodedQueryItems = (components.percentEncodedQueryItems ?? []) + (requestComponents.percentEncodedQueryItems ?? [])
         }
 
-        return components.url ?? fullURL
+        let url = components.url ?? fullURL
+        return urlRewriter?(url) ?? url
     }
 
     /// Creates a URL by appending the given path to the server URL.

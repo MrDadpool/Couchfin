@@ -65,7 +65,7 @@ final class ConnectToServerViewModel {
             throw ErrorMessage(L10n.invalidURL)
         }
 
-        let url = parsedURL.normalizedServerConnectionURL ?? parsedURL
+        var url = parsedURL.normalizedServerConnectionURL ?? parsedURL
 
         guard url.host != nil else {
             throw ErrorMessage(L10n.invalidURL)
@@ -76,7 +76,18 @@ final class ConnectToServerViewModel {
             sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.couchfin())
         )
 
-        let response = try await client.send(Paths.getPublicSystemInfo)
+        let response: Response<PublicSystemInfo>
+        do {
+            response = try await client.send(Paths.getPublicSystemInfo)
+        } catch {
+            try Task.checkCancellation()
+
+            // Couchfin: not Jellyfin or Emby. Try Plex at this address, then at Plex's port if none was given.
+            guard let plex = await Self.plexPublicInfo(near: url) else { throw error }
+
+            url = plex.url
+            response = plex.response
+        }
         try Task.checkCancellation()
 
         guard let name = response.value.serverName,
@@ -112,6 +123,31 @@ final class ConnectToServerViewModel {
         save(server: newServerState, publicInfo: response.value)
 
         events.send(.connected(newServerState))
+    }
+
+    /// Asks `PlexBridge` for the server's public info, which it builds from Plex's `/identity`.
+    private static func plexPublicInfo(near url: URL) async -> (url: URL, response: Response<PublicSystemInfo>)? {
+        var candidates = [url]
+        if url.port == nil, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            components.port = 32400
+            if let plexPortURL = components.url {
+                candidates.append(plexPortURL)
+            }
+        }
+
+        for candidate in candidates {
+            let client = JellyfinClient(
+                configuration: .couchfinConfiguration(url: candidate),
+                sessionConfiguration: .couchfin(isPlex: true),
+                sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.couchfin())
+            )
+
+            if let response = try? await client.send(Paths.getPublicSystemInfo), response.value.isPlex {
+                return (candidate, response)
+            }
+        }
+
+        return nil
     }
 
     private func processConnectionURL(initial url: URL, response: URL?) -> URL {

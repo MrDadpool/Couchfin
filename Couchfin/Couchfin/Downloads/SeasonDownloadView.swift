@@ -33,8 +33,11 @@ struct SeasonDownloadView: View {
     private var quality: DownloadQuality = .original
     @State
     private var seasons: [BaseItemDto] = []
+    /// Couchfin: episodes are picked one by one; a season's row picks or clears all of its episodes.
     @State
-    private var selectedSeasons: Set<String> = []
+    private var selectedEpisodeIDs: Set<String> = []
+    @State
+    private var expandedSeasons: Set<String> = []
     @State
     private var episodes: [String: [BaseItemDto]] = [:]
     @State
@@ -54,8 +57,12 @@ struct SeasonDownloadView: View {
 
     private var selectedEpisodes: [BaseItemDto] {
         seasons
-            .filter { $0.id.map(selectedSeasons.contains) == true }
             .flatMap { $0.id.flatMap { episodes[$0] } ?? [] }
+            .filter { $0.id.map(selectedEpisodeIDs.contains) == true }
+    }
+
+    private func episodeIDs(inSeason seasonID: String) -> Set<String> {
+        Set(episodes[seasonID]?.compactMap(\.id) ?? [])
     }
 
     private var newEpisodes: [BaseItemDto] {
@@ -132,28 +139,81 @@ struct SeasonDownloadView: View {
         Section(L10n.seasons) {
             ForEach(seasons, id: \.id) { season in
                 let seasonID = season.id ?? ""
-                let isSelected = selectedSeasons.contains(seasonID)
+                let seasonEpisodeIDs = episodeIDs(inSeason: seasonID)
+                let selectedCount = seasonEpisodeIDs.intersection(selectedEpisodeIDs).count
+                let isSelected = selectedCount > 0 && selectedCount == seasonEpisodeIDs.count
+                let isExpanded = expandedSeasons.contains(seasonID)
 
-                Button {
-                    if isSelected {
-                        selectedSeasons.remove(seasonID)
-                    } else {
-                        selectedSeasons.insert(seasonID)
-                    }
-                } label: {
-                    LabeledContent {
-                        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(isSelected ? Color.accentColor : .secondary)
-                            .accessibilityHidden(true)
+                HStack {
+                    Button {
+                        if isSelected {
+                            selectedEpisodeIDs.subtract(seasonEpisodeIDs)
+                        } else {
+                            selectedEpisodeIDs.formUnion(seasonEpisodeIDs)
+                        }
                     } label: {
-                        Text(season.displayTitle)
-                        Text(L10n.episodeCount(episodes[seasonID]?.count ?? 0))
+                        LabeledContent {
+                            Image(
+                                systemName: isSelected ? "checkmark.circle.fill"
+                                    : selectedCount > 0 ? "minus.circle.fill" : "circle"
+                            )
+                            .foregroundStyle(selectedCount > 0 ? Color.accentColor : .secondary)
+                            .accessibilityHidden(true)
+                        } label: {
+                            Text(season.displayTitle)
+                            Text(L10n.episodeCount(episodes[seasonID]?.count ?? 0))
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+
+                    Button(L10n.episodes, systemImage: isExpanded ? "chevron.up" : "chevron.down") {
+                        if isExpanded {
+                            expandedSeasons.remove(seasonID)
+                        } else {
+                            expandedSeasons.insert(seasonID)
+                        }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .frame(minWidth: 44, minHeight: 44)
+                }
+
+                if isExpanded {
+                    ForEach(episodes[seasonID] ?? [], id: \.id) { episode in
+                        episodeRow(episode)
                     }
                 }
-                .foregroundStyle(.primary)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+    }
+
+    @ContentBuilder
+    private func episodeRow(_ episode: BaseItemDto) -> some View {
+        let episodeID = episode.id ?? ""
+        let isSelected = selectedEpisodeIDs.contains(episodeID)
+
+        Button {
+            if isSelected {
+                selectedEpisodeIDs.remove(episodeID)
+            } else {
+                selectedEpisodeIDs.insert(episodeID)
+            }
+        } label: {
+            LabeledContent {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                    .accessibilityHidden(true)
+            } label: {
+                Text(episode.displayTitle)
+                if let locator = episode.episodeLocator {
+                    Text(locator)
+                }
+            }
+        }
+        .foregroundStyle(.primary)
+        .padding(.leading, 16)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     @ContentBuilder
@@ -296,7 +356,8 @@ struct SeasonDownloadView: View {
             }
 
             if item.type == .season, let id = item.id {
-                selectedSeasons = [id]
+                selectedEpisodeIDs = episodeIDs(inSeason: id)
+                expandedSeasons = [id]
             }
         } catch {
             self.error = error

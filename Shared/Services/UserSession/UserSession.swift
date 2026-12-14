@@ -58,7 +58,7 @@ final class UserSession {
         let client = JellyfinClient(
             configuration: .couchfinConfiguration(url: url, accessToken: user.accessToken),
             delegate: server.isEmby ? EmbyRequestAdapter(userID: user.id) : nil,
-            sessionConfiguration: .couchfin,
+            sessionConfiguration: .couchfin(isPlex: server.isPlex),
             sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.couchfin())
         )
 
@@ -67,6 +67,10 @@ final class UserSession {
             client.socketPath = "/embywebsocket"
             client.socketAccessTokenQueryName = "api_key"
             client.socketUsesEmbyProtocol = true
+        }
+
+        if server.isPlex {
+            client.configureForPlex(accessToken: user.accessToken)
         }
 
         cachedClient = client

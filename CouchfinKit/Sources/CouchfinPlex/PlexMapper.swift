@@ -327,8 +327,10 @@ public enum PlexMapper {
         source.isSupportsTranscoding = false
         source.isSupportsProbing = false
 
-        if let token, let key = part?.key {
-            source.directStreamURL = withToken(key, token: token)
+        // The file's path, with the token when known (playback info). Without one (item pages), the
+        // downloader adds its own, so a download queued from an item page still has a file to fetch.
+        if let key = part?.key {
+            source.directStreamURL = token.map { withToken(key, token: $0) } ?? key
         }
 
         let streams = mediaStreams(part?.stream ?? [], token: token)
@@ -412,8 +414,8 @@ public enum PlexMapper {
                     stream.index = nextExternalIndex
                     nextExternalIndex += 1
                     stream.deliveryMethod = .external
-                    if isText, let token, let key = plex.key {
-                        stream.deliveryURL = withToken(key, token: token)
+                    if isText, let key = plex.key {
+                        stream.deliveryURL = token.map { withToken(key, token: $0) } ?? key
                     }
                 } else {
                     stream.index = plex.index

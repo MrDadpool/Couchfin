@@ -78,6 +78,10 @@ struct VideoPlayer: View {
                     playerType = .mpv
                 }
                 #endif
+                // Couchfin: Plex streams the original file; mpv plays any container it may be.
+                if mediaSession.userSession?.server.isPlex == true {
+                    playerType = .mpv
+                }
                 mediaSession.attach(player: playerType.makePlayer())
             }
         }

@@ -65,6 +65,9 @@
 		BD88CB422D77E6A0006BB5E3 /* TVOSPicker in Frameworks */ = {isa = PBXBuildFile; productRef = BD88CB412D77E6A0006BB5E3 /* TVOSPicker */; };
 		CF0B00000000000000000001 /* CouchfinKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000002 /* CouchfinKit */; };
 		CF0B00000000000000000004 /* CouchfinKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000005 /* CouchfinKit */; };
+		CF0B00000000000000000010 /* CouchfinPlex in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000011 /* CouchfinPlex */; };
+		CF0B00000000000000000012 /* CouchfinPlex in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000013 /* CouchfinPlex */; };
+		CF0B00000000000000000014 /* CouchfinPlex in Frameworks */ = {isa = PBXBuildFile; productRef = CF0B00000000000000000015 /* CouchfinPlex */; };
 		E1002B682793CFBA00E47059 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = E1002B672793CFBA00E47059 /* Algorithms */; };
 		E1002B6B2793E36600E47059 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = E1002B6A2793E36600E47059 /* Algorithms */; };
 		E10706102942F57D00646DAF /* Pulse in Frameworks */ = {isa = PBXBuildFile; productRef = E107060F2942F57D00646DAF /* Pulse */; };
@@ -244,6 +247,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Components/BlurView.swift,
+				Components/EmptyHitTestView.swift,
 				Components/EPG/Toolbar/EPGDateBar.swift,
 				Components/EPG/Toolbar/EPGDateMenu.swift,
 				Components/EPG/Toolbar/EPGDatePill.swift,
@@ -254,7 +258,6 @@
 				Components/EPG/Views/EPGCollectionView.swift,
 				Components/EPG/Views/EPGGridLayout.swift,
 				Components/EPG/Views/EPGTimeRuler.swift,
-				Components/EmptyHitTestView.swift,
 				Components/FadeContentTransitionView.swift,
 				Components/FastSVGView.swift,
 				Components/HourMinutePicker.swift,
@@ -310,29 +313,28 @@
 				Couchfin/Downloads/CouchfinAppDelegate.swift,
 				Couchfin/Downloads/DownloadActionButton.swift,
 				Couchfin/Downloads/DownloadDefaults.swift,
+				Couchfin/Downloads/DownloadedShowView.swift,
 				Couchfin/Downloads/DownloadManager.swift,
 				Couchfin/Downloads/DownloadOptionsView.swift,
 				Couchfin/Downloads/DownloadPlayback.swift,
 				Couchfin/Downloads/DownloadRequests.swift,
 				Couchfin/Downloads/DownloadSessionDelegate.swift,
-				Couchfin/Downloads/DownloadedShowView.swift,
 				Couchfin/Downloads/DownloadsSection.swift,
 				Couchfin/Downloads/OfflineMode.swift,
 				Couchfin/Downloads/SeasonDownloadView.swift,
 				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerModifier.swift,
 				Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerView.swift,
 				Extensions/View/Modifiers/PhotoPickerModifier.swift,
-				Extensions/View/View-iOS.swift,
-				Resources/Couchfin.entitlements,
+				"Extensions/View/View-iOS.swift",
 				Resources/Info.plist,
-				Views/AdminDashboardView/APIKeyView/APIKeysView.swift,
-				Views/AdminDashboardView/APIKeyView/Components/APIKeysRow.swift,
 				Views/AdminDashboardView/ActiveSessions/ActiveSessionDetailsView/ActiveSessionDetailsView.swift,
 				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/ActiveSessionsView.swift,
 				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/ActiveSessionProgressSection.swift,
 				Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/ActiveSessionRow.swift,
 				"Views/AdminDashboardView/ActiveSessions/ActiveSessionsView/Components/SessionViewModel+LibraryElement.swift",
 				Views/AdminDashboardView/AdminDashboardView.swift,
+				Views/AdminDashboardView/APIKeyView/APIKeysView.swift,
+				Views/AdminDashboardView/APIKeyView/Components/APIKeysRow.swift,
 				Views/AdminDashboardView/Components/DeviceSection.swift,
 				Views/AdminDashboardView/Components/UserSection.swift,
 				Views/AdminDashboardView/Plugins/AddPluginRepositoryView/AddPluginRepositoryView.swift,
@@ -356,8 +358,8 @@
 				Views/AdminDashboardView/ServerTasks/Components/ServerTaskRow.swift,
 				Views/AdminDashboardView/ServerTasks/ServerTaskDetailsView/Components/ServerTaskTriggerRow.swift,
 				Views/AdminDashboardView/ServerTasks/ServerTaskDetailsView/ServerTaskDetailsView.swift,
-				Views/AdminDashboardView/ServerTasks/ServerTaskTriggerView/ServerTaskTriggerView.swift,
 				Views/AdminDashboardView/ServerTasks/ServerTasksView.swift,
+				Views/AdminDashboardView/ServerTasks/ServerTaskTriggerView/ServerTaskTriggerView.swift,
 				Views/AdminDashboardView/ServerUsers/AddServerUserView/AddServerUserView.swift,
 				Views/AdminDashboardView/ServerUsers/ServerUserDetailsView.swift,
 				Views/AdminDashboardView/ServerUsers/ServerUserSettings/ServerUserAccessSchedule/AddAccessScheduleView/AddAccessScheduleView.swift,
@@ -403,9 +405,9 @@
 				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/SeriesSection.swift,
 				Views/ItemEditorView/ItemMetadata/EditMetadataView/Components/Sections/TitleSection.swift,
 				Views/ItemEditorView/ItemMetadata/EditMetadataView/EditMetadataView.swift,
-				Views/ItemEditorView/ItemSubtitles/ItemSubtitleUploadView.swift,
 				Views/ItemEditorView/ItemSubtitles/ItemSubtitlesView/Components/ItemSubtitleButton.swift,
 				Views/ItemEditorView/ItemSubtitles/ItemSubtitlesView/ItemSubtitlesView.swift,
+				Views/ItemEditorView/ItemSubtitles/ItemSubtitleUploadView.swift,
 				Views/JellyfinWebView.swift,
 				Views/PhotoCropView/PhotoCropAspectRatios.swift,
 				Views/PhotoCropView/PhotoCropView.swift,
@@ -509,6 +511,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CF0B00000000000000000012 /* CouchfinPlex in Frameworks */,
 				E19011170000000000000008 /* AsyncAlgorithms in Frameworks */,
 				E19005010000000000000002 /* MPVUI in Frameworks */,
 				62666E1727E501CC00EC0ECD /* CFNetwork.framework in Frameworks */,
@@ -556,6 +559,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CF0B00000000000000000010 /* CouchfinPlex in Frameworks */,
 				E19011170000000000000007 /* AsyncAlgorithms in Frameworks */,
 				E12B93072947CD0F00CE0BD9 /* Pulse in Frameworks */,
 				E12CDBBF2FFB592A00828742 /* CollectionVGrid in Frameworks */,
@@ -641,6 +645,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CF0B00000000000000000014 /* CouchfinPlex in Frameworks */,
 				46000F1F30C631D200CCDE7D /* CouchfinMacros in Frameworks */,
 				CF0B00000000000000000004 /* CouchfinKit in Frameworks */,
 				46000F1E30C631D200CCDE7D /* MPVUI in Frameworks */,
@@ -828,6 +833,7 @@
 			);
 			name = "Couchfin tvOS";
 			packageProductDependencies = (
+				CF0B00000000000000000013 /* CouchfinPlex */,
 				E19011170000000000000004 /* AsyncAlgorithms */,
 				E13DD3CC27164CA7009D4DAF /* CoreStore */,
 				E12186DD2718F1C50010884C /* Defaults */,
@@ -882,6 +888,7 @@
 			);
 			name = "Couchfin iOS";
 			packageProductDependencies = (
+				CF0B00000000000000000011 /* CouchfinPlex */,
 				E19011170000000000000003 /* AsyncAlgorithms */,
 				E13DD3C52716499E009D4DAF /* CoreStore */,
 				E13DD3D227168E65009D4DAF /* Defaults */,
@@ -983,6 +990,7 @@
 			);
 			name = "Couchfin macOS";
 			packageProductDependencies = (
+				CF0B00000000000000000015 /* CouchfinPlex */,
 				CF0A00000000000000000064 /* AsyncAlgorithms */,
 				CF0A00000000000000000066 /* CoreStore */,
 				CF0A00000000000000000067 /* Defaults */,
@@ -2209,6 +2217,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
 			productName = CouchfinKit;
+		};
+		CF0B00000000000000000011 /* CouchfinPlex */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
+			productName = CouchfinPlex;
+		};
+		CF0B00000000000000000013 /* CouchfinPlex */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
+			productName = CouchfinPlex;
+		};
+		CF0B00000000000000000015 /* CouchfinPlex */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CF0B00000000000000000003 /* XCLocalSwiftPackageReference "CouchfinKit" */;
+			productName = CouchfinPlex;
 		};
 		E1002B672793CFBA00E47059 /* Algorithms */ = {
 			isa = XCSwiftPackageProductDependency;

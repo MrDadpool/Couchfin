@@ -491,14 +491,15 @@ final class DownloadManager: ObservableObject {
         let task: URLSessionDownloadTask
         let resumeURL = resumeDataURL(for: key)
 
-        if case .original = record.quality, let resumeData = try? Data(contentsOf: resumeURL) {
+        if case .original = DownloadRequests.effectiveQuality(record.quality, server: server),
+           let resumeData = try? Data(contentsOf: resumeURL) {
             task = session.downloadTask(withResumeData: resumeData)
         } else {
             task = session.downloadTask(with: request)
         }
         try? FileManager.default.removeItem(at: resumeURL)
 
-        let fallbackExtension: String = switch record.quality {
+        let fallbackExtension: String = switch DownloadRequests.effectiveQuality(record.quality, server: server) {
         case .original: DownloadPathSafety.safeFileExtension(
                 mediaSource.container?.split(separator: ",").first.map(String.init),
                 fallback: "mkv"
@@ -523,7 +524,8 @@ final class DownloadManager: ObservableObject {
         return DownloadRequests.Server(
             url: url,
             accessToken: accessToken,
-            deviceID: CouchfinIdentity.deviceID
+            deviceID: CouchfinIdentity.deviceID,
+            isPlex: server.isPlex
         )
     }
 
@@ -686,8 +688,12 @@ final class DownloadManager: ObservableObject {
 
         let key = record.id
         let itemID = key.itemID
-        let streams = DownloadRequests.sidecarStreams(in: mediaSource, quality: record.quality)
-        let imageIDs: [(name: String, id: String)] = [("primary", itemID)] + (item.seriesID.map { [("series", $0)] } ?? [])
+        let streams = DownloadRequests.sidecarStreams(
+            in: mediaSource,
+            quality: DownloadRequests.effectiveQuality(record.quality, server: server)
+        )
+        let imageIDs: [(name: String, id: String, tag: String?)] = [("primary", itemID, item.imageTags?["Primary"])]
+            + (item.seriesID.map { [("series", $0, item.seriesPrimaryImageTag)] } ?? [])
 
         Task { [weak self, store] in
             guard let directory = try? await store.itemDirectory(for: key) else { return }
@@ -724,7 +730,7 @@ final class DownloadManager: ObservableObject {
             }
 
             for image in imageIDs {
-                guard let request = DownloadRequests.image(itemID: image.id, server: server),
+                guard let request = DownloadRequests.image(itemID: image.id, tag: image.tag, server: server),
                       let (data, response) = try? await URLSession.shared.data(for: request),
                       (response as? HTTPURLResponse).map({ (200 ..< 300).contains($0.statusCode) }) == true
                 else { continue }

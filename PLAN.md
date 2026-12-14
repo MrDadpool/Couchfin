@@ -452,7 +452,12 @@ Built (uncommitted), approach changed from the PIN-screen design above to reuse 
 - Token + device ID read from the SDK's `Authorization: MediaBrowser …` header; server = request origin.
 - Tests: `swift test --filter CouchfinPlexTests` 30/30 pass (fake Plex transport + JSON fixtures). Not run on a real Plex.
 
-P1 app wiring still to do (in order):
+2026-12-14: P1 steps 1-8 BUILT (3 platforms build, not committed, not run against a real Plex). Done as listed below,
+plus: probe of saved Plex addresses goes through the bridge; Plex downloads are always the original file
+(`DownloadRequests.effectiveQuality`), sidecars use the stream's `deliveryURL`, artwork uses the image tag via
+`PlexURLRewriter`. Next: install a Plex server and test sign-in (plex.tv/link + password), home, play, download.
+
+P1 app wiring (done 2026-12-14):
 1. SDK patch: `JellyfinClient.urlRewriter: (@Sendable (URL) -> URL?)?` applied at the end of `url(with:)`; set to
    `PlexURLRewriter.rewrite(_:token:)` for Plex.
 2. `ServerState.isPlex` (`publicInfo.productName == PlexBridge.productName`); Settings label "Plex"; version check

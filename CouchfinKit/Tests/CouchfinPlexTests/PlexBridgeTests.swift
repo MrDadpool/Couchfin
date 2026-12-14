@@ -156,12 +156,15 @@ struct PlexMappingTests {
     }
 
     @Test
-    func `media source without token has no addresses`() throws {
+    func `media source without token has paths without a token`() throws {
         let metadata = try #require(try fixture("movie_detail").metadata.first)
         let source = try #require(PlexMapper.item(metadata, serverID: nil).mediaSources?.first)
 
-        #expect(source.directStreamURL == nil)
-        #expect(source.mediaStreams?.contains { $0.deliveryURL != nil } == false)
+        // Item pages: the downloader adds the user's token to these paths.
+        let directStreamURL = try #require(source.directStreamURL)
+        #expect(directStreamURL.hasPrefix("/library/parts/"))
+        #expect(!directStreamURL.contains("X-Plex-Token"))
+        #expect(source.mediaStreams?.contains { $0.deliveryURL?.contains("X-Plex-Token") == true } == false)
     }
 
     @Test

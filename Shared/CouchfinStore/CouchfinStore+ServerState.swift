@@ -30,11 +30,14 @@ extension CouchfinStore.State {
             let client = JellyfinClient(
                 configuration: .couchfinConfiguration(url: effectiveServerURL),
                 delegate: isEmby ? EmbyRequestAdapter(userID: nil) : nil,
-                sessionConfiguration: .couchfin,
+                sessionConfiguration: .couchfin(isPlex: isPlex),
                 sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.couchfin())
             )
             if isEmby {
                 client.urlPathRewriter = EmbyRequestAdapter.urlPathRewriter(userID: nil)
+            }
+            if isPlex {
+                client.configureForPlex(accessToken: nil)
             }
             return client
         }
@@ -123,8 +126,8 @@ extension ServerState {
     var isVersionCompatible: Bool {
         let publicInfo = StoredValues[.Server.publicInfo(id: self.id)]
 
-        // Couchfin: Emby numbers its versions 4.x; the Jellyfin 10.x comparison does not apply.
-        if publicInfo.isEmby {
+        // Couchfin: Emby numbers its versions 4.x and Plex its own; the Jellyfin 10.x comparison does not apply.
+        if publicInfo.isEmby || publicInfo.isPlex {
             return true
         }
 
@@ -150,9 +153,9 @@ extension ServerState {
         }
     }
 
-    /// Emby has no splash screen endpoint, so it gets an empty source.
+    /// Emby and Plex have no splash screen endpoint, so they get an empty source.
     var splashScreenImageSource: ImageSource {
-        guard !isEmby else { return ImageSource() }
+        guard !isEmby, !isPlex else { return ImageSource() }
 
         return ImageSource(url: client.url(with: Paths.getSplashscreen()))
     }
