@@ -33,7 +33,6 @@ public enum PlexURLRewriter {
         guard segments.count >= 4, segments[0] == "items", segments[2] == "images" else {
             return url
         }
-
         guard let tag = value("tag"), tag.hasPrefix("/") || tag.lowercased().hasPrefix("http") else {
             return nil
         }
@@ -45,7 +44,11 @@ public enum PlexURLRewriter {
         if width == nil, height == nil {
             // No size asked: the original image (only a server path can be served directly).
             guard tag.hasPrefix("/") else {
-                items = [URLQueryItem(name: "url", value: tag), URLQueryItem(name: "width", value: "1920"), URLQueryItem(name: "height", value: "1920")]
+                items = [
+                    URLQueryItem(name: "url", value: tag),
+                    URLQueryItem(name: "width", value: "1920"),
+                    URLQueryItem(name: "height", value: "1920")
+                ]
                 components.path = "/photo/:/transcode"
                 return finish(&components, items: items, token: token)
             }

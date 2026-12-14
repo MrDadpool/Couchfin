@@ -45,6 +45,7 @@ public enum PlexID: Equatable, Sendable {
         ] where string.hasPrefix(prefix) {
             let key = String(string.dropFirst(prefix.count))
             guard key.isNotEmpty else { return nil }
+
             self = make(key)
             return
         }
@@ -55,6 +56,7 @@ public enum PlexID: Equatable, Sendable {
     /// A Plex rating key from an item ID; nil for anything else.
     public static func ratingKey(_ string: String?) -> String? {
         guard let string, case let .item(key) = PlexID(string) else { return nil }
+
         return key
     }
 }
@@ -107,6 +109,7 @@ public enum PlexMapper {
             item.seriesName = metadata.parentTitle
             item.parentID = item.seriesID
             item.seriesPrimaryImageTag = metadata.parentThumb
+
         case .episode:
             item.parentIndexNumber = metadata.parentIndex
             item.seriesID = metadata.grandparentRatingKey.map { PlexID.item($0).string }
@@ -115,6 +118,7 @@ public enum PlexMapper {
             item.seasonName = metadata.parentTitle
             item.parentID = item.seasonID
             item.seriesPrimaryImageTag = metadata.grandparentThumb
+
         default:
             item.parentID = metadata.librarySectionID.map { PlexID.section($0).string }
         }
@@ -232,14 +236,17 @@ public enum PlexMapper {
                 item.parentBackdropImageTags = [art]
             }
             item.primaryImageAspectRatio = 16.0 / 9.0
+
         case .season:
             if let art = metadata.art {
                 item.parentBackdropItemID = item.seriesID
                 item.parentBackdropImageTags = [art]
             }
             item.primaryImageAspectRatio = 2.0 / 3.0
+
         case .movie, .series, .boxSet:
             item.primaryImageAspectRatio = 2.0 / 3.0
+
         default:
             break
         }
@@ -259,6 +266,7 @@ public enum PlexMapper {
             data.unplayedItemCount = max(total - viewed, 0)
             data.isPlayed = total > 0 && viewed >= total
             data.playedPercentage = total > 0 ? Double(viewed) / Double(total) * 100 : nil
+
         default:
             let viewCount = metadata.viewCount ?? 0
             data.playCount = viewCount
@@ -278,6 +286,7 @@ public enum PlexMapper {
     static func people(_ metadata: PlexMetadata) -> [BaseItemPerson]? {
         func person(_ tag: PlexTag, kind: PersonKind) -> BaseItemPerson? {
             guard let name = tag.tag else { return nil }
+
             return BaseItemPerson(
                 id: PlexID.person(tag.id ?? name).string,
                 name: name,
@@ -329,7 +338,8 @@ public enum PlexMapper {
                 ?? part?.stream.first { $0.streamType == 2 && $0.isDefault == true }
         ).flatMap { selected in streams.first { $0.type == .audio && $0.plexStreamID == selected.id }?.index }
             ?? streams.first { $0.type == .audio }?.index
-        source.defaultSubtitleStreamIndex = part?.stream.first { $0.streamType == 3 && $0.isSelected == true }
+        source.defaultSubtitleStreamIndex = part?.stream
+            .first { $0.streamType == 3 && $0.isSelected == true }
             .flatMap { selected in streams.first { $0.type == .subtitle && $0.plexStreamID == selected.id }?.index } ?? -1
 
         return source
@@ -380,9 +390,11 @@ public enum PlexMapper {
                 case "smpte2084":
                     stream.videoRange = .hdr
                     stream.videoRangeType = .hdr10
+
                 case "arib-std-b67":
                     stream.videoRange = .hdr
                     stream.videoRangeType = .hlg
+
                 default:
                     stream.videoRange = .sdr
                     stream.videoRangeType = .sdr
@@ -448,6 +460,7 @@ extension MediaStream {
 
     var plexStreamID: String? {
         guard let comment, comment.hasPrefix(PlexMapper.plexStreamIDPrefix) else { return nil }
+
         return String(comment.dropFirst(PlexMapper.plexStreamIDPrefix.count))
     }
 }

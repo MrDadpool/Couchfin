@@ -55,9 +55,15 @@ struct ItemsQuery: Sendable {
         season = query.int("season")
         startItemID = query.value("startItemId")
 
-        if filters.contains("IsPlayed") { isPlayed = true }
-        if filters.contains("IsUnplayed") { isPlayed = false }
-        if filters.contains("IsFavorite") { isFavorite = true }
+        if filters.contains("IsPlayed") {
+            isPlayed = true
+        }
+        if filters.contains("IsUnplayed") {
+            isPlayed = false
+        }
+        if filters.contains("IsFavorite") {
+            isFavorite = true
+        }
     }
 
     var isResumable: Bool {
@@ -91,15 +97,24 @@ struct ItemsQuery: Sendable {
         }
 
         guard let field else { return nil }
+
         return isDescending ? field + ":desc" : field
     }
 
     /// Keeps what Plex could not filter on the server.
     func keeps(_ item: BaseItemDto) -> Bool {
-        if includeItemTypes.isNotEmpty, let type = item.type, !includeItemTypes.contains(type) { return false }
-        if let type = item.type, excludeItemTypes.contains(type) { return false }
-        if let isPlayed, (item.userData?.isPlayed ?? false) != isPlayed { return false }
-        if isResumable, (item.userData?.playbackPositionTicks ?? 0) <= 0 { return false }
+        if includeItemTypes.isNotEmpty, let type = item.type, !includeItemTypes.contains(type) {
+            return false
+        }
+        if let type = item.type, excludeItemTypes.contains(type) {
+            return false
+        }
+        if let isPlayed, (item.userData?.isPlayed ?? false) != isPlayed {
+            return false
+        }
+        if isResumable, (item.userData?.playbackPositionTicks ?? 0) <= 0 {
+            return false
+        }
         return true
     }
 }
@@ -177,7 +192,9 @@ extension PlexBridge {
         }
 
         let sectionKeys = ids.compactMap { id -> String? in
-            if case let .section(key) = PlexID(id) { return key }
+            if case let .section(key) = PlexID(id) {
+                return key
+            }
             return nil
         }
 
@@ -200,7 +217,8 @@ extension PlexBridge {
             context: context
         )
 
-        let items = response.mediaContainer.hub
+        let items = response.mediaContainer
+            .hub
             .flatMap(\.metadata)
             .map { PlexMapper.item($0, serverID: nil) }
             .filter { $0.type != nil && query.keeps($0) }
@@ -232,7 +250,9 @@ extension PlexBridge {
         }
 
         let genres = query.genreIDs.compactMap { id -> String? in
-            if case let .genre(key) = PlexID(id) { return key }
+            if case let .genre(key) = PlexID(id) {
+                return key
+            }
             return nil
         }
         if genres.isNotEmpty {
@@ -240,7 +260,9 @@ extension PlexBridge {
         }
 
         let people = query.personIDs.compactMap { id -> String? in
-            if case let .person(key) = PlexID(id), key.allSatisfy(\.isNumber) { return key }
+            if case let .person(key) = PlexID(id), key.allSatisfy(\.isNumber) {
+                return key
+            }
             return nil
         }
         if people.isNotEmpty {
@@ -315,6 +337,7 @@ extension PlexBridge {
         var total = 0
         for section in sections {
             guard let key = section.key else { continue }
+
             let result = try await sectionItems(key, query: unpaged, context: context)
             items += result.items ?? []
             total += result.totalRecordCount ?? 0
@@ -326,7 +349,9 @@ extension PlexBridge {
             items.sort { ($0.userData?.lastPlayedDate ?? .distantPast) > ($1.userData?.lastPlayedDate ?? .distantPast) }
         } else if query.plexSort == nil || query.sortBy.first == "SortName" || query.sortBy.first == "Name" {
             items.sort { ($0.sortName ?? "").localizedStandardCompare($1.sortName ?? "") == .orderedAscending }
-            if query.isDescending { items.reverse() }
+            if query.isDescending {
+                items.reverse()
+            }
         }
 
         let page = Array(items.dropFirst(query.startIndex).prefix(query.limit ?? .max))
@@ -341,11 +366,14 @@ extension PlexBridge {
             return try await metadata(key, context: context).map { PlexMapper.item($0, serverID: nil) } ?? {
                 throw PlexError.status(404)
             }()
+
         case let .section(key):
             guard let section = try await sections(context: context).first(where: { $0.key == key }) else {
                 throw PlexError.status(404)
             }
+
             return PlexMapper.section(section, serverID: nil)
+
         default:
             throw PlexError.status(404)
         }
@@ -382,12 +410,10 @@ extension PlexBridge {
 
     func latest(_ query: ItemsQuery, context: Context) async throws -> [BaseItemDto] {
         let limit = query.limit ?? 16
-        let sectionKeys: [String]
-
-        if case let .section(key) = query.parentID.flatMap(PlexID.init) {
-            sectionKeys = [key]
+        let sectionKeys: [String] = if case let .section(key) = query.parentID.flatMap(PlexID.init) {
+            [key]
         } else {
-            sectionKeys = try await sections(context: context)
+            try await sections(context: context)
                 .filter { ["movie", "show"].contains($0.type ?? "") }
                 .compactMap(\.key)
         }
@@ -416,11 +442,10 @@ extension PlexBridge {
     /// Plex's On Deck holds both: started items (Jellyfin's resume row) and the next unwatched episode of each
     /// show in progress (Jellyfin's next-up row).
     private func onDeck(parentID: String?, context: Context) async throws -> [BaseItemDto] {
-        let path: String
-        if case let .section(key) = parentID.flatMap(PlexID.init) {
-            path = "/library/sections/\(key)/onDeck"
+        let path: String = if case let .section(key) = parentID.flatMap(PlexID.init) {
+            "/library/sections/\(key)/onDeck"
         } else {
-            path = "/library/onDeck"
+            "/library/onDeck"
         }
 
         let response: PlexResponse<PlexMediaContainer> = try await pms(path, context: context)
@@ -474,7 +499,8 @@ extension PlexBridge {
         guard let key = PlexID.ratingKey(seriesID) else { throw PlexError.status(404) }
 
         let response: PlexResponse<PlexMediaContainer> = try await pms("/library/metadata/\(key)/children", context: context)
-        let seasons = response.mediaContainer.metadata
+        let seasons = response.mediaContainer
+            .metadata
             .map { PlexMapper.item($0, serverID: nil) }
             .filter { $0.type == .season }
 
@@ -489,6 +515,7 @@ extension PlexBridge {
             episodes = response.mediaContainer.metadata.map { PlexMapper.item($0, serverID: nil) }
         } else {
             guard let key = PlexID.ratingKey(seriesID) else { throw PlexError.status(404) }
+
             let response: PlexResponse<PlexMediaContainer> = try await pms("/library/metadata/\(key)/allLeaves", context: context)
             episodes = response.mediaContainer.metadata.map { PlexMapper.item($0, serverID: nil) }
 
@@ -517,6 +544,7 @@ extension PlexBridge {
         let response: PlexResponse<PlexMediaContainer> = try await pms("/library/sections/\(key)/genre", context: context)
         let genres = response.mediaContainer.directory.compactMap { directory -> BaseItemDto? in
             guard let id = directory.key, let name = directory.title else { return nil }
+
             var genre = BaseItemDto()
             genre.id = PlexID.genre(id).string
             genre.name = name

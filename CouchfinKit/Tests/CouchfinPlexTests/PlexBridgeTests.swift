@@ -17,6 +17,7 @@ import Testing
 actor FakePlex {
 
     struct Answer {
+
         var status = 200
         var fixture: String?
         var body = ""
@@ -70,7 +71,7 @@ func request(_ method: String, _ pathAndQuery: String, token: Bool = true, body:
     PlexBridgeRequest(
         method: method,
         url: URL(string: server + pathAndQuery)!,
-        headers: ["Authorization": token ? authorization : authorization.replacingOccurrences(of: ", Token=SERVER-TOKEN", with: "")],
+        headers: ["Authorization": token ? authorization : authorization.replacing(", Token=SERVER-TOKEN", with: "")],
         body: body
     )
 }
@@ -95,7 +96,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func idsRoundTripAndNeverCollide() {
+    func `ids round trip and never collide`() {
         #expect(PlexID("plex-101") == .item("101"))
         #expect(PlexID("plex-section-1") == .section("1"))
         #expect(PlexID("plex-person-88") == .person("88"))
@@ -108,7 +109,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func movieMapsToJellyfinItem() throws {
+    func `movie maps to jellyfin item`() throws {
         let metadata = try #require(try fixture("movie_detail").metadata.first)
         let item = PlexMapper.item(metadata, serverID: "abc123machine")
 
@@ -145,7 +146,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func listItemsDecodeLenientNumbers() throws {
+    func `list items decode lenient numbers`() throws {
         let items = try fixture("movies_all").metadata.map { PlexMapper.item($0, serverID: nil) }
         #expect(items.count == 2)
         // viewCount arrived as a string.
@@ -155,7 +156,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func mediaSourceWithoutTokenHasNoAddresses() throws {
+    func `media source without token has no addresses`() throws {
         let metadata = try #require(try fixture("movie_detail").metadata.first)
         let source = try #require(PlexMapper.item(metadata, serverID: nil).mediaSources?.first)
 
@@ -164,7 +165,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func mediaSourcePlaysOriginalFileWithToken() throws {
+    func `media source plays original file with token`() throws {
         let metadata = try #require(try fixture("movie_detail").metadata.first)
         let source = PlexMapper.mediaSource(metadata.media[0], metadata: metadata, token: "SERVER-TOKEN")
 
@@ -180,7 +181,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func streamsCarryLanguagesFlagsAndIndexes() throws {
+    func `streams carry languages flags and indexes`() throws {
         let metadata = try #require(try fixture("movie_detail").metadata.first)
         let source = PlexMapper.mediaSource(metadata.media[0], metadata: metadata, token: "SERVER-TOKEN")
         let streams = try #require(source.mediaStreams)
@@ -219,7 +220,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func episodePointsAtSeasonAndShow() throws {
+    func `episode points at season and show`() throws {
         let metadata = try #require(try fixture("episode_detail").metadata.first)
         let item = PlexMapper.item(metadata, serverID: nil)
 
@@ -238,7 +239,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func showCountsUnwatchedEpisodes() throws {
+    func `show counts unwatched episodes`() throws {
         let metadata = try #require(try fixture("show_detail").metadata.first)
         let item = PlexMapper.item(metadata, serverID: nil)
 
@@ -250,7 +251,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func sectionsBecomeLibraries() throws {
+    func `sections become libraries`() throws {
         let sections = try fixture("sections").directory
         let movies = PlexMapper.section(sections[0], serverID: nil)
         let shows = PlexMapper.section(sections[1], serverID: nil)
@@ -262,7 +263,7 @@ struct PlexMappingTests {
     }
 
     @Test
-    func nextEpisodeFollowsLastWatched() throws {
+    func `next episode follows last watched`() throws {
         let episodes = try fixture("show_leaves").metadata.map { PlexMapper.item($0, serverID: nil) }
         #expect(PlexBridge.nextEpisode(in: episodes)?.id == "plex-513")
 
@@ -284,8 +285,10 @@ struct PlexMappingTests {
 struct PlexURLRewriterTests {
 
     @Test
-    func posterGoesToPlexResizer() throws {
-        let url = URL(string: server + "/Items/plex-101/Images/Primary?maxWidth=300&quality=90&tag=/library/metadata/101/thumb/1700000001")!
+    func `poster goes to plex resizer`() throws {
+        let url =
+            try #require(URL(string: server +
+                    "/Items/plex-101/Images/Primary?maxWidth=300&quality=90&tag=/library/metadata/101/thumb/1700000001"))
         let rewritten = try #require(PlexURLRewriter.rewrite(url, token: "SERVER-TOKEN"))
         let items = URLComponents(url: rewritten, resolvingAgainstBaseURL: false)?.queryItems ?? []
 
@@ -299,31 +302,37 @@ struct PlexURLRewriterTests {
     }
 
     @Test
-    func logoKeepsTransparency() throws {
-        let url = URL(string: server + "/Items/plex-101/Images/Logo?maxWidth=400&tag=/library/metadata/101/clearLogo/1&format=Png")!
+    func `logo keeps transparency`() throws {
+        let url =
+            try #require(URL(string: server + "/Items/plex-101/Images/Logo?maxWidth=400&tag=/library/metadata/101/clearLogo/1&format=Png"))
         let rewritten = try #require(PlexURLRewriter.rewrite(url, token: "T"))
-        #expect(URLComponents(url: rewritten, resolvingAgainstBaseURL: false)?.queryItems?.contains { $0.name == "format" && $0.value == "png" } == true)
+        #expect(URLComponents(url: rewritten, resolvingAgainstBaseURL: false)?.queryItems?
+            .contains { $0.name == "format" && $0.value == "png" } == true)
     }
 
     @Test
-    func noTagMeansNoImage() {
-        let url = URL(string: server + "/Items/plex-101/Images/Primary?maxWidth=300")!
+    func `no tag means no image`() throws {
+        let url = try #require(URL(string: server + "/Items/plex-101/Images/Primary?maxWidth=300"))
         #expect(PlexURLRewriter.rewrite(url, token: "T") == nil)
-        #expect(PlexURLRewriter.rewrite(URL(string: server + "/Users/x/Images/Primary")!, token: "T") == nil)
+        #expect(try PlexURLRewriter.rewrite(#require(URL(string: server + "/Users/x/Images/Primary")), token: "T") == nil)
     }
 
     @Test
-    func otherAddressesPassThrough() {
-        let url = URL(string: server + "/library/parts/301/1/file.mkv?X-Plex-Token=T")!
+    func `other addresses pass through`() throws {
+        let url = try #require(URL(string: server + "/library/parts/301/1/file.mkv?X-Plex-Token=T"))
         #expect(PlexURLRewriter.rewrite(url, token: "T") == url)
     }
 
     @Test
-    func castPhotosFromPlexMetadataAreResized() throws {
-        let url = URL(string: server + "/Items/plex-person-88/Images/Primary?maxHeight=200&tag=https://metadata-static.plex.tv/people/rumi.jpg")!
+    func `cast photos from plex metadata are resized`() throws {
+        let url =
+            try #require(URL(string: server +
+                    "/Items/plex-person-88/Images/Primary?maxHeight=200&tag=https://metadata-static.plex.tv/people/rumi.jpg"))
         let rewritten = try #require(PlexURLRewriter.rewrite(url, token: "T"))
         #expect(rewritten.path == "/photo/:/transcode")
-        #expect(URLComponents(url: rewritten, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "url" }?.value == "https://metadata-static.plex.tv/people/rumi.jpg")
+        #expect(URLComponents(url: rewritten, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "url" }?
+            .value == "https://metadata-static.plex.tv/people/rumi.jpg")
     }
 }
 
@@ -332,7 +341,7 @@ struct PlexURLRewriterTests {
 struct PlexBridgeTests {
 
     @Test
-    func readsTokenAndDeviceFromJellyfinHeader() {
+    func `reads token and device from jellyfin header`() {
         let context = Context(request: request("/Items"))
         #expect(context.token == "SERVER-TOKEN")
         #expect(context.clientIdentifier == "device-1")
@@ -346,7 +355,7 @@ struct PlexBridgeTests {
     }
 
     @Test
-    func publicInfoSaysPlex() async throws {
+    func `public info says plex`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/identity", fixture: "identity")
         await plex.answer("GET pms/", fixture: "root")
@@ -364,7 +373,7 @@ struct PlexBridgeTests {
     }
 
     @Test
-    func quickConnectIsPlexLinkSignIn() async throws {
+    func `quick connect is plex link sign in`() async throws {
         let plex = FakePlex()
         await plex.answer("POST plex.tv/api/v2/pins", fixture: "pin_new")
         await plex.answer("GET plex.tv/api/v2/pins/424242", fixture: "pin_done")
@@ -374,9 +383,9 @@ struct PlexBridgeTests {
         await plex.answer("GET pms/library/sections", fixture: "sections")
         let bridge = PlexBridge.fake(plex)
 
-        #expect(try decode(Bool.self, await bridge.handle(request("/QuickConnect/Enabled", token: false))))
+        #expect(try await decode(Bool.self, bridge.handle(request("/QuickConnect/Enabled", token: false))))
 
-        let started = try decode(QuickConnectResult.self, await bridge.handle(request("POST", "/QuickConnect/Initiate", token: false)))
+        let started = try await decode(QuickConnectResult.self, bridge.handle(request("POST", "/QuickConnect/Initiate", token: false)))
         #expect(started.code == "AB12")
         #expect(started.secret == "plexpin-424242")
         #expect(queryValue(nil, "x") == nil)
@@ -384,7 +393,10 @@ struct PlexBridgeTests {
         #expect(pinRequest?.value(forHTTPHeaderField: "X-Plex-Client-Identifier") == "device-1")
         #expect(String(data: pinRequest?.httpBody ?? Data(), encoding: .utf8) == "strong=false")
 
-        let state = try decode(QuickConnectResult.self, await bridge.handle(request("/QuickConnect/Connect?secret=plexpin-424242", token: false)))
+        let state = try await decode(
+            QuickConnectResult.self,
+            bridge.handle(request("/QuickConnect/Connect?secret=plexpin-424242", token: false))
+        )
         #expect(state.isAuthenticated == true)
 
         let body = try JSONEncoder().encode(QuickConnectDto(secret: "plexpin-424242"))
@@ -402,7 +414,7 @@ struct PlexBridgeTests {
     }
 
     @Test
-    func signInRefusesServerNotOnAccount() async throws {
+    func `sign in refuses server not on account`() async throws {
         let plex = FakePlex()
         await plex.answer("GET plex.tv/api/v2/pins/7", body: #"{"id":7,"code":"ZZZZ","authToken":"ACCOUNT-TOKEN"}"#)
         await plex.answer("GET plex.tv/api/v2/user", fixture: "user")
@@ -415,16 +427,16 @@ struct PlexBridgeTests {
     }
 
     @Test
-    func userViewsAreVideoLibraries() async throws {
+    func `user views are video libraries`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/library/sections", fixture: "sections")
 
-        let result = try decode(BaseItemDtoQueryResult.self, await PlexBridge.fake(plex).handle(request("/UserViews?userId=f00dfeed")))
+        let result = try await decode(BaseItemDtoQueryResult.self, PlexBridge.fake(plex).handle(request("/UserViews?userId=f00dfeed")))
         #expect(result.items?.map(\.id) == ["plex-section-1", "plex-section-2"])
     }
 
     @Test
-    func libraryPageAsksPlexForTypeSortAndPage() async throws {
+    func `library page asks plex for type sort and page`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/library/sections/1/all", fixture: "movies_all")
 
@@ -447,16 +459,16 @@ struct PlexBridgeTests {
     }
 
     @Test
-    func itemsByIDKeepAskedOrder() async throws {
+    func `items by ID keep asked order`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/library/metadata/102,101", fixture: "movies_all")
 
-        let result = try decode(BaseItemDtoQueryResult.self, await PlexBridge.fake(plex).handle(request("/Items?ids=plex-102,plex-101")))
+        let result = try await decode(BaseItemDtoQueryResult.self, PlexBridge.fake(plex).handle(request("/Items?ids=plex-102,plex-101")))
         #expect(result.items?.map(\.id) == ["plex-102", "plex-101"])
     }
 
     @Test
-    func playbackInfoGivesDirectPlaySource() async throws {
+    func `playback info gives direct play source`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/library/metadata/101", fixture: "movie_detail")
 
@@ -469,7 +481,7 @@ struct PlexBridgeTests {
     }
 
     @Test
-    func progressReportsBecomePlexTimeline() async throws {
+    func `progress reports become plex timeline`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/library/metadata/101", fixture: "movie_detail")
         await plex.answer("GET pms/:/timeline", body: "")
@@ -480,7 +492,7 @@ struct PlexBridgeTests {
         progress.positionTicks = 120_000 * 10000
         progress.isPaused = true
 
-        let response = await bridge.handle(request("POST", "/Sessions/Playing/Progress", body: try JSONEncoder().encode(progress)))
+        let response = try await bridge.handle(request("POST", "/Sessions/Playing/Progress", body: JSONEncoder().encode(progress)))
         #expect(response.statusCode == 204)
 
         let sent = await plex.lastRequest(path: "/:/timeline")
@@ -492,48 +504,51 @@ struct PlexBridgeTests {
         var stop = PlaybackStopInfo()
         stop.itemID = "plex-101"
         stop.positionTicks = 130_000 * 10000
-        _ = await bridge.handle(request("POST", "/Sessions/Playing/Stopped", body: try JSONEncoder().encode(stop)))
-        #expect(queryValue(await plex.lastRequest(path: "/:/timeline"), "state") == "stopped")
+        _ = try await bridge.handle(request("POST", "/Sessions/Playing/Stopped", body: JSONEncoder().encode(stop)))
+        #expect(await queryValue(plex.lastRequest(path: "/:/timeline"), "state") == "stopped")
     }
 
     @Test
-    func markPlayedScrobbles() async throws {
+    func `mark played scrobbles`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/:/scrobble", body: "")
         await plex.answer("GET pms/:/unscrobble", body: "")
         await plex.answer("GET pms/library/metadata/503", fixture: "episode_detail")
         let bridge = PlexBridge.fake(plex)
 
-        let played = try decode(UserItemDataDto.self, await bridge.handle(request("POST", "/UserPlayedItems/plex-503")))
+        let played = try await decode(UserItemDataDto.self, bridge.handle(request("POST", "/UserPlayedItems/plex-503")))
         #expect(played.isPlayed == true)
         let sent = await plex.lastRequest(path: "/:/scrobble")
         #expect(queryValue(sent, "key") == "503")
         #expect(queryValue(sent, "identifier") == "com.plexapp.plugins.library")
 
         _ = await bridge.handle(request("DELETE", "/UserPlayedItems/plex-503"))
-        #expect(queryValue(await plex.lastRequest(path: "/:/unscrobble"), "key") == "503")
+        #expect(await queryValue(plex.lastRequest(path: "/:/unscrobble"), "key") == "503")
     }
 
     @Test
-    func nextUpForShowUsesAllEpisodes() async throws {
+    func `next up for show uses all episodes`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/library/metadata/501/allLeaves", fixture: "show_leaves")
 
-        let result = try decode(BaseItemDtoQueryResult.self, await PlexBridge.fake(plex).handle(request("/Shows/NextUp?seriesId=plex-501")))
+        let result = try await decode(BaseItemDtoQueryResult.self, PlexBridge.fake(plex).handle(request("/Shows/NextUp?seriesId=plex-501")))
         #expect(result.items?.map(\.id) == ["plex-513"])
     }
 
     @Test
-    func episodesOfOneSeasonNumber() async throws {
+    func `episodes of one season number`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/library/metadata/501/allLeaves", fixture: "show_leaves")
 
-        let result = try decode(BaseItemDtoQueryResult.self, await PlexBridge.fake(plex).handle(request("/Shows/plex-501/Episodes?season=1")))
+        let result = try await decode(
+            BaseItemDtoQueryResult.self,
+            PlexBridge.fake(plex).handle(request("/Shows/plex-501/Episodes?season=1"))
+        )
         #expect(result.items?.map(\.id) == ["plex-511", "plex-512", "plex-513"])
     }
 
     @Test
-    func unknownEndpointsAreNotFoundAndPlexErrorsPassThrough() async throws {
+    func `unknown endpoints are not found and plex errors pass through`() async {
         let plex = FakePlex()
         await plex.answer("GET pms/library/sections", status: 401)
         let bridge = PlexBridge.fake(plex)
@@ -544,7 +559,7 @@ struct PlexBridgeTests {
     }
 
     @Test
-    func startingServerIsAskedAgain() async throws {
+    func `starting server is asked again`() async {
         let plex = FakePlex()
         await plex.answer("GET pms/library/sections", status: 503, body: "")
         let bridge = PlexBridge.fake(plex)

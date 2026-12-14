@@ -17,7 +17,6 @@ extension PlexBridge {
         guard let key = PlexID.ratingKey(id), let metadata = try await metadata(key, context: context) else {
             throw PlexError.status(404)
         }
-
         guard let token = context.token else { throw PlexError.notSignedIn }
 
         let sources = metadata.media.map { PlexMapper.mediaSource($0, metadata: metadata, token: token) }

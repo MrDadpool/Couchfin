@@ -16,6 +16,7 @@ public struct PlexResponse<Container: Decodable & Sendable>: Decodable, Sendable
     public let mediaContainer: Container
 
     enum CodingKeys: String, CodingKey {
+
         case mediaContainer = "MediaContainer"
     }
 }
@@ -35,7 +36,15 @@ public struct PlexMediaContainer: Decodable, Sendable {
     public var hub: [PlexHub]
 
     enum CodingKeys: String, CodingKey {
-        case size, totalSize, offset, machineIdentifier, friendlyName, version, librarySectionID, librarySectionTitle
+
+        case size
+        case totalSize
+        case offset
+        case machineIdentifier
+        case friendlyName
+        case version
+        case librarySectionID
+        case librarySectionTitle
         case metadata = "Metadata"
         case directory = "Directory"
         case hub = "Hub"
@@ -65,7 +74,10 @@ public struct PlexHub: Decodable, Sendable {
     public var metadata: [PlexMetadata]
 
     enum CodingKeys: String, CodingKey {
-        case hubIdentifier, type, title
+
+        case hubIdentifier
+        case type
+        case title
         case metadata = "Metadata"
     }
 
@@ -103,7 +115,15 @@ public struct PlexDirectory: Decodable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case key, type, title, thumb, art, agent, language, updatedAt
+
+        case key
+        case type
+        case title
+        case thumb
+        case art
+        case agent
+        case language
+        case updatedAt
     }
 }
 
@@ -115,7 +135,11 @@ public struct PlexTag: Decodable, Sendable {
     public var thumb: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, tag, role, thumb
+
+        case id
+        case tag
+        case role
+        case thumb
     }
 
     public init(from decoder: Decoder) throws {
@@ -140,7 +164,10 @@ public struct PlexChapter: Decodable, Sendable {
     public var startTimeOffset: Int?
 
     enum CodingKeys: String, CodingKey {
-        case tag, index, startTimeOffset
+
+        case tag
+        case index
+        case startTimeOffset
     }
 
     public init(from decoder: Decoder) throws {
@@ -198,10 +225,42 @@ public struct PlexMetadata: Decodable, Sendable {
     public var media: [PlexMedia]
 
     enum CodingKeys: String, CodingKey {
-        case ratingKey, key, guid, type, title, titleSort, originalTitle, summary, tagline, year, index, parentIndex
-        case thumb, art, parentThumb, grandparentThumb, grandparentArt, duration, viewOffset, viewCount, lastViewedAt
-        case addedAt, originallyAvailableAt, contentRating, rating, audienceRating, studio, leafCount, viewedLeafCount
-        case childCount, parentRatingKey, parentTitle, grandparentRatingKey, grandparentTitle, librarySectionID
+
+        case ratingKey
+        case key
+        case guid
+        case type
+        case title
+        case titleSort
+        case originalTitle
+        case summary
+        case tagline
+        case year
+        case index
+        case parentIndex
+        case thumb
+        case art
+        case parentThumb
+        case grandparentThumb
+        case grandparentArt
+        case duration
+        case viewOffset
+        case viewCount
+        case lastViewedAt
+        case addedAt
+        case originallyAvailableAt
+        case contentRating
+        case rating
+        case audienceRating
+        case studio
+        case leafCount
+        case viewedLeafCount
+        case childCount
+        case parentRatingKey
+        case parentTitle
+        case grandparentRatingKey
+        case grandparentTitle
+        case librarySectionID
         case librarySectionTitle
         case genre = "Genre"
         case director = "Director"
@@ -274,7 +333,16 @@ public struct PlexMedia: Decodable, Sendable {
     public var part: [PlexPart]
 
     enum CodingKeys: String, CodingKey {
-        case id, duration, bitrate, width, height, container, videoCodec, audioCodec, videoResolution
+
+        case id
+        case duration
+        case bitrate
+        case width
+        case height
+        case container
+        case videoCodec
+        case audioCodec
+        case videoResolution
         case part = "Part"
     }
 
@@ -304,7 +372,13 @@ public struct PlexPart: Decodable, Sendable {
     public var stream: [PlexStream]
 
     enum CodingKeys: String, CodingKey {
-        case id, key, duration, file, size, container
+
+        case id
+        case key
+        case duration
+        case file
+        case size
+        case container
         case stream = "Stream"
     }
 
@@ -353,9 +427,31 @@ public struct PlexStream: Decodable, Sendable {
     public var format: String?
 
     enum CodingKeys: String, CodingKey {
-        case streamType, id, index, key, codec, language, languageCode, languageTag, title, displayTitle
-        case extendedDisplayTitle, channels, audioChannelLayout, bitrate, samplingRate, width, height, frameRate
-        case profile, bitDepth, colorTrc, colorPrimaries, colorSpace, format
+
+        case streamType
+        case id
+        case index
+        case key
+        case codec
+        case language
+        case languageCode
+        case languageTag
+        case title
+        case displayTitle
+        case extendedDisplayTitle
+        case channels
+        case audioChannelLayout
+        case bitrate
+        case samplingRate
+        case width
+        case height
+        case frameRate
+        case profile
+        case bitDepth
+        case colorTrc
+        case colorPrimaries
+        case colorSpace
+        case format
         case isDefault = "default"
         case isForced = "forced"
         case isHearingImpaired = "hearingImpaired"
@@ -425,7 +521,13 @@ public struct PlexResource: Decodable, Sendable {
     public var connections: [PlexConnection]
 
     enum CodingKeys: String, CodingKey {
-        case name, clientIdentifier, provides, owned, accessToken, connections
+
+        case name
+        case clientIdentifier
+        case provides
+        case owned
+        case accessToken
+        case connections
     }
 
     public init(from decoder: Decoder) throws {
@@ -450,6 +552,7 @@ public struct PlexConnection: Decodable, Sendable {
     public var isRelay: Bool?
 
     enum CodingKeys: String, CodingKey {
+
         case uri
         case isLocal = "local"
         case isRelay = "relay"
@@ -468,29 +571,51 @@ public struct PlexConnection: Decodable, Sendable {
 extension KeyedDecodingContainer {
 
     func lossyString(_ key: Key) -> String? {
-        if let value = try? decodeIfPresent(String.self, forKey: key) { return value }
-        if let value = try? decodeIfPresent(Int.self, forKey: key) { return String(value) }
-        if let value = try? decodeIfPresent(Double.self, forKey: key) { return String(value) }
+        if let value = try? decodeIfPresent(String.self, forKey: key) {
+            return value
+        }
+        if let value = try? decodeIfPresent(Int.self, forKey: key) {
+            return String(value)
+        }
+        if let value = try? decodeIfPresent(Double.self, forKey: key) {
+            return String(value)
+        }
         return nil
     }
 
     func lossyInt(_ key: Key) -> Int? {
-        if let value = try? decodeIfPresent(Int.self, forKey: key) { return value }
-        if let value = try? decodeIfPresent(Double.self, forKey: key) { return Int(value) }
-        if let value = try? decodeIfPresent(String.self, forKey: key) { return Int(value) }
+        if let value = try? decodeIfPresent(Int.self, forKey: key) {
+            return value
+        }
+        if let value = try? decodeIfPresent(Double.self, forKey: key) {
+            return Int(value)
+        }
+        if let value = try? decodeIfPresent(String.self, forKey: key) {
+            return Int(value)
+        }
         return nil
     }
 
     func lossyDouble(_ key: Key) -> Double? {
-        if let value = try? decodeIfPresent(Double.self, forKey: key) { return value }
-        if let value = try? decodeIfPresent(String.self, forKey: key) { return Double(value) }
+        if let value = try? decodeIfPresent(Double.self, forKey: key) {
+            return value
+        }
+        if let value = try? decodeIfPresent(String.self, forKey: key) {
+            return Double(value)
+        }
         return nil
     }
 
     func lossyBool(_ key: Key) -> Bool? {
-        if let value = try? decodeIfPresent(Bool.self, forKey: key) { return value }
-        if let value = try? decodeIfPresent(Int.self, forKey: key) { return value != 0 }
-        if let value = try? decodeIfPresent(String.self, forKey: key) { return value == "1" || value.lowercased() == "true" }
+        if let value = try? decodeIfPresent(Bool.self, forKey: key) {
+            return value
+        }
+        if let value = try? decodeIfPresent(Int.self, forKey: key) {
+            return value != 0
+        }
+        if let value = try? decodeIfPresent(String.self, forKey: key) {
+            return value == "1" || value.lowercased() == "true"
+        }
         return nil
     }
 }

@@ -54,6 +54,7 @@ public final class PlexBridge: Sendable {
     private static let urlSessionTransport: Transport = { request in
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw PlexError.badResponse }
+
         return (data, http)
     }
 
@@ -80,95 +81,138 @@ public final class PlexBridge: Sendable {
         let method = request.method.uppercased()
 
         switch (method, lower.joined(separator: "/")) {
-
         // Server and sign-in
         case ("GET", P("system/info/public")), ("GET", P("system/info")):
             return try await .json(publicInfo(context: context))
+
         case (_, P("system/ping")):
             return .json(Self.productName)
+
         case ("GET", P("users/public")):
             return .rawJSON("[]")
+
         case ("GET", P("branding/configuration")):
             return .json(BrandingOptionsDto(customCss: nil, isSplashscreenEnabled: false, loginDisclaimer: nil))
+
         case ("GET", P("quickconnect/enabled")):
             return .json(true)
+
         case ("POST", P("quickconnect/initiate")):
             return try await .json(initiatePin(context: context))
+
         case ("GET", P("quickconnect/connect")):
             return try await .json(checkPin(secret: query.value("secret"), context: context))
+
         case ("POST", P("users/authenticatewithquickconnect")):
             let body = try decodeBody(QuickConnectDto.self, request)
             return try await .json(authenticate(pinSecret: body.secret, context: context))
+
         case ("POST", P("users/authenticatebyname")):
             let body = try decodeBody(AuthenticateUserByName.self, request)
             return try await .json(authenticate(username: body.username ?? "", password: body.pw ?? "", context: context))
+
         case ("GET", P("users/me")):
             return try await .json(user(id: nil, context: context))
+
         case ("GET", P("users")):
             return try await .json([user(id: nil, context: context)])
+
         case ("GET", P("users/*")):
             return try await .json(user(id: segments[1], context: context))
+
         case (_, P("sessions/logout")), (_, P("sessions/capabilities")), (_, P("sessions/capabilities/full")):
             return .noContent
 
         // Libraries and items
         case ("GET", P("userviews")), ("GET", P("library/mediafolders")):
             return try await .json(views(context: context))
+
         case ("GET", P("items")):
             return try await .json(items(ItemsQuery(query), context: context))
+
         case ("GET", P("items/latest")):
             return try await .json(latest(ItemsQuery(query), context: context))
+
         case ("GET", P("items/filters")):
             return .json(QueryFiltersLegacy(genres: [], officialRatings: [], tags: [], years: []))
+
         case ("GET", P("items/filters2")):
             return .json(QueryFilters(audioLanguages: [], genres: [], subtitleLanguages: [], tags: []))
+
         case ("GET", P("items/*")):
             return try await .json(item(id: segments[1], context: context))
+
         case ("GET", P("items/*/similar")):
             return try await .json(similar(id: segments[1], limit: query.int("limit"), context: context))
+
         case ("GET", P("items/*/localtrailers")), ("GET", P("items/*/specialfeatures")),
              ("GET", P("items/*/images")), ("GET", P("items/*/thememedia")):
             return .rawJSON("[]")
+
         case ("GET", P("items/*/playbackinfo")), ("POST", P("items/*/playbackinfo")):
             return try await .json(playbackInfo(id: segments[1], context: context))
+
         case ("GET", P("useritems/resume")):
             return try await .json(resume(ItemsQuery(query), context: context))
+
         case ("GET", P("useritems/*/userdata")):
             return try await .json(userData(id: segments[1], context: context))
+
         case ("POST", P("useritems/*/userdata")):
             let body = try decodeBody(UpdateUserItemDataDto.self, request)
             return try await .json(updateUserData(id: segments[1], body, context: context))
+
         case ("POST", P("userplayeditems/*")):
             return try await .json(setPlayed(id: segments[1], played: true, context: context))
+
         case ("DELETE", P("userplayeditems/*")):
             return try await .json(setPlayed(id: segments[1], played: false, context: context))
+
         case (_, P("userfavoriteitems/*")):
             // Plex has no favorites; answer with the item's unchanged user data.
             return try await .json(userData(id: segments[1], context: context))
+
         case ("GET", P("shows/nextup")):
             return try await .json(nextUp(ItemsQuery(query), context: context))
+
         case ("GET", P("shows/*/seasons")):
             return try await .json(seasons(seriesID: segments[1], context: context))
+
         case ("GET", P("shows/*/episodes")):
             return try await .json(episodes(seriesID: segments[1], query: ItemsQuery(query), context: context))
+
         case ("GET", P("genres")):
             return try await .json(genres(ItemsQuery(query), context: context))
 
         // Playback reports
         case ("POST", P("sessions/playing")):
             let body = try decodeBody(PlaybackStateInfo.self, request)
-            try await timeline(itemID: body.itemID, positionTicks: body.positionTicks, state: body.isPaused == true ? "paused" : "playing", context: context)
+            try await timeline(
+                itemID: body.itemID,
+                positionTicks: body.positionTicks,
+                state: body.isPaused == true ? "paused" : "playing",
+                context: context
+            )
             return .noContent
+
         case ("POST", P("sessions/playing/progress")):
             let body = try decodeBody(PlaybackStateInfo.self, request)
-            try await timeline(itemID: body.itemID, positionTicks: body.positionTicks, state: body.isPaused == true ? "paused" : "playing", context: context)
+            try await timeline(
+                itemID: body.itemID,
+                positionTicks: body.positionTicks,
+                state: body.isPaused == true ? "paused" : "playing",
+                context: context
+            )
             return .noContent
+
         case ("POST", P("sessions/playing/stopped")):
             let body = try decodeBody(PlaybackStopInfo.self, request)
             try await timeline(itemID: body.itemID, positionTicks: body.positionTicks, state: "stopped", context: context)
             return .noContent
+
         case (_, P("sessions/playing/ping")):
             return .noContent
+
         case ("GET", P("playback/bitratetest")):
             let size = min(max(query.int("size") ?? 0, 0), 1_000_000)
             return PlexBridgeResponse(statusCode: 200, headers: ["Content-Type": "application/octet-stream"], body: Data(count: size))
@@ -178,14 +222,19 @@ public final class PlexBridge: Sendable {
              ("GET", P("mediasegments/*")), ("GET", P("videos/*/additionalparts")), ("GET", P("livetv/*")),
              ("GET", P("livetv/*/*")):
             return .rawJSON(Self.emptyQueryResult)
+
         case ("GET", P("search/hints")):
             return .rawJSON(#"{"SearchHints":[],"TotalRecordCount":0}"#)
+
         case ("GET", P("displaypreferences/*")):
             return .json(DisplayPreferencesDto(id: segments[1]))
+
         case ("POST", P("displaypreferences/*")):
             return .noContent
+
         case ("GET", P("plugins")), ("GET", P("sessions")), ("GET", P("devices")):
             return .rawJSON("[]")
+
         default:
             return .message(404, "Not available on Plex: \(method) \(request.url.path)")
         }
@@ -300,8 +349,12 @@ public final class PlexBridge: Sendable {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let string = try decoder.singleValueContainer().decode(String.self)
-            if let date = try? Date(string, strategy: .iso8601) { return date }
-            if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(string) { return date }
+            if let date = try? Date(string, strategy: .iso8601) {
+                return date
+            }
+            if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(string) {
+                return date
+            }
             return Date()
         }
 
@@ -350,7 +403,7 @@ public struct PlexBridgeResponse: Sendable {
 
     static func json(_ value: some Encodable) -> PlexBridgeResponse {
         do {
-            return PlexBridgeResponse(statusCode: 200, headers: ["Content-Type": "application/json"], body: try encoder.encode(value))
+            return try PlexBridgeResponse(statusCode: 200, headers: ["Content-Type": "application/json"], body: encoder.encode(value))
         } catch {
             return .message(500, "Could not encode the Plex answer")
         }
@@ -428,6 +481,7 @@ struct Context: Sendable {
         var fields: [String: String] = [:]
         for pair in string.components(separatedBy: ", ") {
             guard let equals = pair.firstIndex(of: "=") else { continue }
+
             let key = pair[..<equals].trimmingCharacters(in: .whitespaces)
             let value = pair[pair.index(after: equals)...].trimmingCharacters(in: CharacterSet(charactersIn: "\" "))
             fields[key] = value
@@ -542,6 +596,7 @@ struct P {
     static func ~= (pattern: P, path: String) -> Bool {
         let parts = path.split(separator: "/")
         guard parts.count == pattern.segments.count else { return false }
+
         return zip(pattern.segments, parts).allSatisfy { $0 == "*" || $0 == $1 }
     }
 }

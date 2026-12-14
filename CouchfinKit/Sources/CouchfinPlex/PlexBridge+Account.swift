@@ -200,6 +200,7 @@ extension PlexBridge {
 
     static func pinID(_ secret: String?) -> Int? {
         guard let secret, secret.hasPrefix(pinSecretPrefix) else { return nil }
+
         return Int(secret.dropFirst(pinSecretPrefix.count))
     }
 }

@@ -20,6 +20,7 @@ public final class PlexBridgeURLProtocol: URLProtocol, @unchecked Sendable {
 
     override public class func canInit(with request: URLRequest) -> Bool {
         guard let scheme = request.url?.scheme?.lowercased() else { return false }
+
         return scheme == "http" || scheme == "https"
     }
 
@@ -48,6 +49,7 @@ public final class PlexBridgeURLProtocol: URLProtocol, @unchecked Sendable {
         bridgeTask = Task.detached {
             let response = await PlexBridge.shared.handle(bridgeRequest)
             guard !Task.isCancelled else { return }
+
             owner?.deliver(response, for: url)
         }
     }
@@ -112,6 +114,7 @@ public final class PlexBridgeURLProtocol: URLProtocol, @unchecked Sendable {
         while stream.hasBytesAvailable {
             let count = stream.read(&buffer, maxLength: buffer.count)
             guard count > 0 else { break }
+
             data.append(buffer, count: count)
         }
         return data
