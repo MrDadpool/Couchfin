@@ -6,6 +6,9 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+#if !os(macOS)
+import AVFoundation
+#endif
 import Combine
 import Defaults
 import JellyfinAPI
@@ -86,6 +89,12 @@ final class MPVMediaPlayer {
     private var usesAlternateHardwareDecoding = false
     @ObservationIgnored
     private var audioOutputObservations = Set<AnyCancellable>()
+    /// Couchfin: a pending audio output rebuild (first start in this process, or after a route change).
+    @ObservationIgnored
+    private var audioRebuildTask: Task<Void, Never>?
+    /// Couchfin: set once this process has rebuilt the audio output after its first start.
+    /// See `scheduleFirstStartAudioRebuild()`.
+    private static var hasRebuiltAudioAfterFirstStart = false
     #if os(iOS)
     @ObservationIgnored
     private var automaticPiPObservation: AnyCancellable?
@@ -266,6 +275,9 @@ extension MPVMediaPlayer: VideoMediaPlayer {
         decoderLogTask?.cancel()
         decoderLogTask = nil
 
+        audioRebuildTask?.cancel()
+        audioRebuildTask = nil
+
         for task in subtitleLoads.values {
             task.cancel()
         }
@@ -418,6 +430,7 @@ extension MPVMediaPlayer: VideoMediaPlayer {
             logStartup("buffering")
         } else if position > .zero, observedState == .playing {
             logStartup("playing", detail: " at \(Int(position.seconds))s")
+            scheduleFirstStartAudioRebuild()
         }
 
         let previous = observedPlayback
@@ -770,14 +783,86 @@ extension MPVMediaPlayer {
             }
             .store(in: &audioOutputObservations)
         #endif
+
+        #if !os(macOS)
+        Notifications[.avAudioSessionRouteChange]
+            .publisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] reason in
+                self?.audioRouteDidChange(reason)
+            }
+            .store(in: &audioOutputObservations)
+        #endif
+    }
+
+    /// A cold launch's first playback can stutter every few seconds until the app is relaunched (seen with
+    /// AirPods, 2026-12-13): the session, route and Bluetooth link are still settling while mpv opens its
+    /// audio output. Rebuilding the output once audio has run for a moment gives the state a relaunch gives.
+    /// Only the first start in a process needs it; later starts open their output on a settled route.
+    private func scheduleFirstStartAudioRebuild() {
+        guard !Self.hasRebuiltAudioAfterFirstStart, audioRebuildTask == nil, let generation = loadGeneration else { return }
+
+        audioRebuildTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, let self else { return }
+
+            audioRebuildTask = nil
+            guard loadGeneration == generation, observedState == .playing, !observedPaused else { return }
+
+            Self.hasRebuiltAudioAfterFirstStart = true
+            rebuildAudioOutput("after the first start since launch")
+        }
+    }
+
+    #if !os(macOS)
+    /// A new output device (AirPods connecting or switching over from another device) or a changed route
+    /// configuration leaves an already open audio output stuttering. Rebuild it on the new route.
+    private func audioRouteDidChange(_ reason: AVAudioSession.RouteChangeReason) {
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portType.rawValue).joined(separator: ", ")
+        mediaSession?.logger.info("Audio route changed (reason \(reason.rawValue)): \(outputs)")
+
+        guard loadedItem != nil else { return }
+
+        switch reason {
+        case .newDeviceAvailable, .override, .routeConfigurationChange:
+            guard observedState == .playing, !observedPaused else {
+                audioOutputNeedsReload = true
+                return
+            }
+
+            let generation = loadGeneration
+            audioRebuildTask?.cancel()
+            audioRebuildTask = Task { [weak self] in
+                // Bluetooth routes report several changes in a row; rebuild once they stop.
+                try? await Task.sleep(for: .milliseconds(600))
+                guard !Task.isCancelled, let self else { return }
+
+                audioRebuildTask = nil
+                guard loadGeneration == generation else { return }
+
+                rebuildAudioOutput("after the audio route changed")
+            }
+
+        case .oldDeviceUnavailable:
+            // Playback pauses (see `NowPlayableObserver`); rebuild on the next play.
+            audioOutputNeedsReload = true
+
+        default:
+            break
+        }
+    }
+    #endif
+
+    private func rebuildAudioOutput(_ reason: String) {
+        audioOutputNeedsReload = false
+        player.executeCommand("ao-reload")
+        mediaSession?.logger.info("Reloaded audio output \(reason)")
     }
 
     private func reloadAudioOutputIfNeeded() {
         guard audioOutputNeedsReload else { return }
 
-        audioOutputNeedsReload = false
-        player.executeCommand("ao-reload")
-        mediaSession?.logger.info("Reloaded audio output on play after the background")
+        rebuildAudioOutput("on play after the background")
     }
 }
 

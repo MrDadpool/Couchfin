@@ -26,6 +26,7 @@ struct ViewContext {
         case isInResume
         case isBackdrop
         case isTabRoot
+        case isInNextUp
     }
 }
 

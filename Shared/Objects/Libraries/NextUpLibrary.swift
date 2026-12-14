@@ -47,7 +47,38 @@ struct NextUpLibrary: BaseItemKindLibrary {
 
         let request = Paths.getNextUp(parameters: parameters)
         let response = try await pageState.userSession.client.send(request)
+        let hidden = Set(Defaults[.Customization.hiddenNextUpItemIDs])
 
-        return try pageState.items(from: response)
+        // Couchfin: page offsets still count hidden rows (see `LibraryPageState.progress`).
+        return try pageState.items(from: response).filter { patch in
+            patch.value.id.map { !hidden.contains($0) } ?? true
+        }
+    }
+
+    func includes(_ element: ItemEntry, environment: Environment) -> Bool {
+        !NextUpHiddenItems.contains(element.id.itemID)
+    }
+}
+
+/// Couchfin: neither Jellyfin nor Emby can remove an episode from Next Up, so hidden episodes are kept per
+/// user on this device. Next Up moves on to the next episode once one is played, so a show reappears when
+/// you watch it again.
+enum NextUpHiddenItems {
+
+    /// Oldest entries drop off past this, so the list cannot grow without end.
+    private static let limit = 500
+
+    static func contains(_ itemID: String) -> Bool {
+        Defaults[.Customization.hiddenNextUpItemIDs].contains(itemID)
+    }
+
+    @MainActor
+    static func hide(_ itemID: String) {
+        var ids = Defaults[.Customization.hiddenNextUpItemIDs]
+        guard !ids.contains(itemID) else { return }
+
+        ids.append(itemID)
+        Defaults[.Customization.hiddenNextUpItemIDs] = Array(ids.suffix(limit))
+        Notifications[.couchfinNextUpItemHidden].post(itemID)
     }
 }

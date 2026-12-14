@@ -61,23 +61,56 @@ enum AppThemePreset: String, CaseIterable, Identifiable {
 
 struct AppearanceThemeSettings: View {
 
-    @Environment(\.colorScheme)
-    private var colorScheme
+    @Environment(\.self)
+    private var environment
 
     @Binding
     var appearance: AppAppearance
     @Binding
     var accentColor: Color
 
+    /// The preset matching the current appearance and accent, or `nil` for a custom mix.
+    private var currentPreset: AppThemePreset? {
+        AppThemePreset.allCases.first { appearance == $0.appearance && isSameColor(accentColor, $0.accent) }
+    }
+
+    /// A saved accent comes back as a plain color, never equal to the preset's adaptive one; compare what
+    /// they draw on screen instead.
+    private func isSameColor(_ lhs: Color, _ rhs: Color) -> Bool {
+        let a = lhs.resolve(in: environment)
+        let b = rhs.resolve(in: environment)
+
+        return abs(a.red - b.red) < 0.01 && abs(a.green - b.green) < 0.01 && abs(a.blue - b.blue) < 0.01
+    }
+
+    /// Couchfin: a compact menu instead of a grid of preview cards, which took most of the screen.
+    private var presetSelection: Binding<AppThemePreset?> {
+        Binding {
+            currentPreset
+        } set: { preset in
+            guard let preset else { return }
+
+            appearance = preset.appearance
+            accentColor = preset.accent
+        }
+    }
+
     @ContentBuilder
     var body: some View {
         Section {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
+            Picker(selection: presetSelection) {
                 ForEach(AppThemePreset.allCases) { preset in
-                    presetButton(preset)
+                    Text(preset.title)
+                        .tag(AppThemePreset?.some(preset))
                 }
+
+                if currentPreset == nil {
+                    Text(L10n.custom)
+                        .tag(AppThemePreset?.none)
+                }
+            } label: {
+                Text(L10n.preset)
             }
-            .padding(.vertical, 8)
 
             Picker(L10n.appearance, selection: $appearance)
             ColorPicker(L10n.accentColor, selection: $accentColor, supportsOpacity: false)
@@ -86,51 +119,5 @@ struct AppearanceThemeSettings: View {
         } footer: {
             Text(L10n.themeDescription)
         }
-    }
-
-    private func presetButton(_ preset: AppThemePreset) -> some View {
-        let selected = appearance == preset.appearance && accentColor == preset.accent
-        return Button {
-            appearance = preset.appearance
-            accentColor = preset.accent
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(.secondary.opacity(0.15))
-                        .frame(width: 24)
-                    VStack(alignment: .leading, spacing: 6) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(preset.accent)
-                            .frame(width: 36, height: 6)
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(.primary.opacity(0.18))
-                            .frame(height: 5)
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(.primary.opacity(0.1))
-                            .frame(height: 5)
-                    }
-                }
-                .padding(10)
-                .frame(height: 64)
-                .background(AppTheme.cinemaBackground, in: RoundedRectangle(cornerRadius: 6))
-                .environment(\.colorScheme, preset.appearance == .system ? colorScheme : (preset.appearance == .light ? .light : .dark))
-                .accessibilityHidden(true)
-
-                HStack {
-                    Text(preset.title)
-                    Spacer(minLength: 4)
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(selected ? Color.accentColor : .secondary)
-                        .accessibilityHidden(true)
-                }
-                .font(.callout)
-            }
-            .padding(8)
-            .background(.quaternary.opacity(selected ? 1 : 0), in: RoundedRectangle(cornerRadius: 8))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

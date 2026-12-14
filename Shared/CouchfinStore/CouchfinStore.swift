@@ -71,7 +71,29 @@ extension CouchfinStore {
 
     private static let appOwnerID = "couchfinApp"
 
+    /// Couchfin: the UI launch and a background refresh launch both need the store. Set it up once; later
+    /// callers wait for the same setup. A failed setup can be retried.
+    @MainActor
+    private static var dataStackSetup: Task<Void, Error>?
+
+    @MainActor
     static func setupDataStack() async throws {
+        if let dataStackSetup {
+            return try await dataStackSetup.value
+        }
+
+        let setup = Task { try await performDataStackSetup() }
+        dataStackSetup = setup
+
+        do {
+            try await setup.value
+        } catch {
+            dataStackSetup = nil
+            throw error
+        }
+    }
+
+    private static func performDataStackSetup() async throws {
         var migrationTypes = try dataStack.requiredMigrationsForStorage(storage)
 
         if try await manuallyMigrateV1ToV2IfNeeded(for: migrationTypes) {

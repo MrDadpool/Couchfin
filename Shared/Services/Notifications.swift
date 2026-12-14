@@ -121,6 +121,11 @@ extension Notifications.Key {
         Key("couchfinAudioSessionDidActivate")
     }
 
+    /// Couchfin: an episode was removed from Next Up. The payload is its item ID.
+    static var couchfinNextUpItemHidden: Key<String> {
+        Key("couchfinNextUpItemHidden")
+    }
+
     static var didRequestGlobalRefresh: Key<Void> {
         Key("didRequestGlobalRefresh")
     }

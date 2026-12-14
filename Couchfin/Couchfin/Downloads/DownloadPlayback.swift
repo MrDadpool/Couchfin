@@ -350,7 +350,9 @@ final class DownloadProgressReporter: MediaProgressReporting {
 
         let position = mediaSession.observedSeconds.seconds
         let runtime = mediaSession.duration?.seconds ?? record.runtimeSeconds
-        let isPlayed = runtime.map { ResumeWindow().evaluate(position: position, runtime: $0).isPlayed } ?? false
+        let isPlayed = runtime.map {
+            ResumeWindow().evaluate(position: position, runtime: $0).isPlayed || PlayedNearEnd.isPlayed(position: position, runtime: $0)
+        } ?? false
         let itemID = record.id.itemID
 
         Task {

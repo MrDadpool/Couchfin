@@ -64,14 +64,14 @@ struct LocalPlaybackProgress: Codable, Hashable {
         positionSeconds >= 1 && !isWatched
     }
 
-    /// Couchfin rule (no server to decide): watched past 90%, or within the last 2 minutes of anything over 10 minutes.
+    /// Couchfin rule (no server to decide): watched past 90%, or with 5 minutes or less left (`PlayedNearEnd`).
     static func isPastWatchedThreshold(position: Double, duration: Double?) -> Bool {
         guard let duration, duration > 0 else { return false }
 
         if position >= duration * 0.9 {
             return true
         }
-        return duration > 600 && duration - position <= 120
+        return PlayedNearEnd.isPlayed(position: position, runtime: duration)
     }
 }
 

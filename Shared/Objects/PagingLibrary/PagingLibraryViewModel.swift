@@ -202,6 +202,15 @@ class PagingLibraryViewModel<Library: PagingLibrary>: ViewModel, Identifiable {
             }
             .store(in: &cancellables)
 
+        // Couchfin: drop an episode removed from Next Up right away. Only libraries that exclude it react.
+        Notifications[.couchfinNextUpItemHidden]
+            .publisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] itemID in
+                self?.reconcileMembership(withID: itemID)
+            }
+            .store(in: &cancellables)
+
         DebouncedObservation.observe(
             { [weak self] in
                 self?.normalizedSearchQuery

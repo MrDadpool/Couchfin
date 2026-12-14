@@ -261,8 +261,14 @@ final class AutoDownloadManager: ObservableObject {
         scheduleBackgroundRefresh()
 
         let work = Task { @MainActor in
-            // A background launch has no UI, so restore the signed-in session here.
-            await Container.shared.userSessionManager().start()
+            // A background launch has no UI, so restore the signed-in session here. Never `start()`: that
+            // signs out when the database or keychain is not readable yet, and the app then opened to the
+            // user list instead of the last server.
+            guard await Container.shared.userSessionManager().startForBackgroundLaunch() else {
+                task.setTaskCompleted(success: true)
+                return
+            }
+
             await shared.run(reason: "background refresh")?.value
             task.setTaskCompleted(success: true)
         }

@@ -124,6 +124,11 @@ extension Defaults.Keys {
             UserKey("nextUpPosterType", default: .portrait)
         }
 
+        /// Couchfin: episodes removed from Next Up on this device (see `NextUpHiddenItems`).
+        static var hiddenNextUpItemIDs: Key<[String]> {
+            UserKey("hiddenNextUpItemIDs", default: [])
+        }
+
         static var recentlyAddedPosterType: Key<PosterDisplayType> {
             UserKey("recentlyAddedPosterType", default: .portrait)
         }

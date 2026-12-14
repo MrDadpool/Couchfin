@@ -1624,6 +1624,8 @@ internal enum L10n {
   internal static let preferredLanguage = L10n.tr("Localizable", "preferredLanguage", fallback: "Preferred language")
   /// Premiere date
   internal static let premiereDate = L10n.tr("Localizable", "premiereDate", fallback: "Premiere date")
+  /// Preset - Couchfin: theme preset picker
+  internal static let preset = L10n.tr("Localizable", "preset", fallback: "Preset")
   /// Press and hold to unlock
   internal static let pressAndHoldToUnlock = L10n.tr("Localizable", "pressAndHoldToUnlock", fallback: "Press and hold to unlock")
   /// Preview
@@ -1766,6 +1768,8 @@ internal enum L10n {
   internal static let removeFolder = L10n.tr("Localizable", "removeFolder", fallback: "Remove folder")
   /// Remove from favorites
   internal static let removeFromFavorites = L10n.tr("Localizable", "removeFromFavorites", fallback: "Remove from favorites")
+  /// Remove from Next Up - Couchfin: hides an episode from the Home Next Up row on this device
+  internal static let removeFromNextUp = L10n.tr("Localizable", "removeFromNextUp", fallback: "Remove from Next Up")
   /// The video stays in Files. Only its watched state and resume point are removed from Couchfin. - Couchfin remove confirmation
   internal static let removeLocalFileMessage = L10n.tr("Localizable", "removeLocalFileMessage", fallback: "The video stays in Files. Only its watched state and resume point are removed from Couchfin.")
   /// Remove %@? - Couchfin remove confirmation; placeholder is the video name

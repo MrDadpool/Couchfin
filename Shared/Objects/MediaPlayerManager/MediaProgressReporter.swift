@@ -93,6 +93,37 @@ final class MediaProgressReporter: MediaProgressReporting {
         info.sessionID = item.playSessionID
 
         enqueue(Paths.reportPlaybackStopped(info))
+
+        // Couchfin: stopping in the end credits counts as watched. The server only marks it past 90%.
+        if !item.baseItem.isLiveStream,
+           let itemID = item.baseItem.id,
+           let position = mediaSession?.observedSeconds,
+           PlayedNearEnd.isPlayed(
+               position: position.seconds,
+               runtime: (mediaSession?.duration ?? item.baseItem.runtime)?.seconds
+           ) {
+            markPlayed(itemID: itemID)
+        }
+    }
+
+    private func markPlayed(itemID: String) {
+        #if DEBUG
+        guard Defaults[.sendProgressReports] else { return }
+
+        #endif
+
+        let client = userSession.client
+        let request = Paths.markPlayedItem(itemID: itemID, userID: userSession.user.id)
+
+        // Queued after the stop report, so the server's stop handling cannot undo it.
+        reportQueue.enqueue { [logger] in
+            do {
+                _ = try await client.send(request)
+                logger.info("Marked played with 5 minutes or less left")
+            } catch {
+                logger.warning("Unable to mark played: \(error.localizedDescription)")
+            }
+        }
     }
 
     private func report(isStart: Bool = false, isImmediate: Bool = false) {
@@ -162,6 +193,19 @@ final class MediaProgressReporter: MediaProgressReporting {
                 logger.warning("Unable to report playback: \(error.localizedDescription)")
             }
         }
+    }
+}
+
+/// Couchfin: an item stopped with 5 minutes or less left counts as played, so end credits do not leave it
+/// in Continue Watching. At least half must have played, so a short item is not marked as soon as it starts.
+enum PlayedNearEnd {
+
+    static let remainingSeconds: Double = 300
+
+    static func isPlayed(position: Double, runtime: Double?) -> Bool {
+        guard let runtime, runtime > 0, position > 0 else { return false }
+
+        return runtime - position <= remainingSeconds && position >= runtime / 2
     }
 }
 

@@ -69,7 +69,8 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
         #endif
 
         PosterGroup(
-            library: NextUpLibrary()
+            library: NextUpLibrary(),
+            _viewContext: .isInNextUp
         )
 
         if Defaults[.Customization.Home.showRecentlyAdded] {

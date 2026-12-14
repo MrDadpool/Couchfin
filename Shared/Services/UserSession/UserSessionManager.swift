@@ -91,7 +91,8 @@ final class UserSessionManager: ObservableObject {
 
     @MainActor
     func start() async {
-        guard state == .initial else { return }
+        // Couchfin: a background launch may already be restoring (`startForBackgroundLaunch()`).
+        guard state == .initial, sessionTransition == nil else { return }
 
         do {
             if Defaults[.signOutOnClose] {
@@ -106,6 +107,36 @@ final class UserSessionManager: ObservableObject {
             )
 
             await updateCurrentSession(with: nil)
+        }
+    }
+
+    /// Couchfin: restores the signed-in session for a background launch, which has no UI to call `start()`.
+    /// Returns whether a session is running.
+    ///
+    /// The database is opened first: a background launch reaches here before the UI sets it up, the user
+    /// lookup then failed, and `start()` treated the saved user as gone and signed out. The next open showed
+    /// the user list instead of the last server. A failed restore here changes nothing, and the UI's
+    /// `start()` restores normally when the app is opened.
+    @MainActor
+    func startForBackgroundLaunch() async -> Bool {
+        guard state == .initial, sessionTransition == nil else { return currentSession != nil }
+        guard !Defaults[.signOutOnClose] else { return false }
+
+        do {
+            try await CouchfinStore.setupDataStack()
+            guard let session = try resolveStoredSession(isBackgroundLaunch: true) else { return false }
+
+            // The UI may have restored or signed in while the database opened.
+            guard state == .initial, sessionTransition == nil else { return currentSession != nil }
+
+            await updateCurrentSession(with: session)
+            return true
+        } catch {
+            logger.info(
+                "Background launch did not restore the session",
+                metadata: ["error": .string(error.localizedDescription)]
+            )
+            return false
         }
     }
 
@@ -377,18 +408,25 @@ final class UserSessionManager: ObservableObject {
         newSession?.didStart()
     }
 
-    private func resolveStoredSession() throws -> UserSession? {
+    /// - Parameter isBackgroundLaunch: never forget the saved user. A locked phone hides the keychain token
+    ///   from a background launch, so a missing user or token there does not mean the login is gone.
+    private func resolveStoredSession(isBackgroundLaunch: Bool = false) throws -> UserSession? {
         guard case let .signedIn(userId) = Defaults[.lastSignedInUserID] else { return nil }
         guard let user = StoredValues[.User.users].first(property: \.id, equalTo: userId),
               let server = StoredValues[.Server.servers].first(property: \.id, equalTo: user.serverID)
         else {
-            Defaults[.lastSignedInUserID] = .signedOut
+            if !isBackgroundLaunch {
+                Defaults[.lastSignedInUserID] = .signedOut
+            }
             throw UserSessionError.invalidStoredSession(userID: userId)
         }
 
         // Couchfin: without a token the session can't talk to the server. Send the user back to sign in
         // rather than restoring a session that fails (this used to crash every launch).
         guard user.hasAccessToken else {
+            if isBackgroundLaunch {
+                throw UserSessionError.missingAccessToken(userID: userId)
+            }
             Defaults[.lastSignedInUserID] = .signedOut
             reauthenticationRequest = .init(server: server, user: user)
             throw UserSessionError.missingAccessToken(userID: userId)

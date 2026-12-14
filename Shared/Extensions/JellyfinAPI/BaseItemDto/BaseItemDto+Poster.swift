@@ -221,6 +221,9 @@ private struct BaseItemDtoPosterContextMenu: View {
     @SharedBaseItem
     private var item: BaseItemDto
 
+    @ViewContextContains(.isInNextUp)
+    private var isInNextUp
+
     init(item: BaseItemDto) {
         self.item = item
     }
@@ -244,6 +247,13 @@ private struct BaseItemDtoPosterContextMenu: View {
         if item.type == .episode, let seriesID = item.seriesID {
             Button(L10n.goToSeries, systemImage: "tv") {
                 router.route(to: .item(id: seriesID))
+            }
+        }
+
+        // Couchfin: hide this episode from Next Up on this device (`NextUpHiddenItems`).
+        if isInNextUp, let itemID = item.id {
+            Button(L10n.removeFromNextUp, systemImage: "eye.slash") {
+                NextUpHiddenItems.hide(itemID)
             }
         }
 

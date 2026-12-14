@@ -37,8 +37,12 @@ final class ServerConnectionManager: ObservableObject {
             switch self {
             case .scheduleConnectionResolution, .start:
                 .none
+            // Couchfin: no transition of its own. It ends by sending `_resolutionDidUpdate`, a transition,
+            // which the state core refused while this one was still running ("A new transition action
+            // started while another transition action is in progress!"), so the result never landed.
+            // `isResolving` keeps one evaluation at a time, as the transition did.
             case .resolveActiveConnection:
-                .to(.evaluating)
+                .none
             case let ._resolutionDidUpdate(.connected(connection)):
                 .to(.connected(connection))
             case let ._resolutionDidUpdate(.unreachable(connections)):
@@ -72,6 +76,7 @@ final class ServerConnectionManager: ObservableObject {
     private var isStarted = false
     private var context: NetworkConnectionContext = .unavailable
     private var evaluationTask: Task<Void, Never>?
+    private var isResolving = false
     private var cancellables = Set<AnyCancellable>()
 
     static func test(
@@ -261,7 +266,10 @@ final class ServerConnectionManager: ObservableObject {
 
     @Function(\Action.Cases.resolveActiveConnection)
     private func _resolveActiveConnection() async {
-        guard !Task.isCancelled, isAutoSwitchEnabled, let userSession else { return }
+        guard !Task.isCancelled, !isResolving, isAutoSwitchEnabled, let userSession else { return }
+
+        isResolving = true
+        defer { isResolving = false }
 
         if context == .unavailable {
             context = await NetworkConnectionContext.current()
