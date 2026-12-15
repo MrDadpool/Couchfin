@@ -27,6 +27,13 @@ struct SettingsView: View {
     @Router
     private var router
 
+    /// Couchfin: the saved server waiting on the delete confirmation.
+    @State
+    private var serverPendingDeletion: ServerState?
+    /// Couchfin: StoredValues is not observed, so bump this to redraw the server list after a delete.
+    @State
+    private var storeRevision = 0
+
     #if os(iOS)
     /// Couchfin: Settings is also a tab; a tab has nothing to close.
     @ViewContextContains(.isTabRoot)
@@ -155,6 +162,7 @@ struct SettingsView: View {
     /// Every other saved sign-in, one tap away. Before, reaching another server meant Switch User first.
     @ContentBuilder
     private func otherServersSection(current: UserSession) -> some View {
+        let _ = storeRevision
         let servers = StoredValues[.Server.servers]
         let others = StoredValues[.User.users]
             .filter { $0.id != current.user.id }
@@ -184,9 +192,56 @@ struct SettingsView: View {
                         }
                     }
                     .foregroundStyle(.primary)
+                    // Couchfin: remove a saved server (and its saved users) right here. The server you
+                    // are signed in to is left out: delete that one after Switch User.
+                    .if(entry.server.id != current.server.id) { row in
+                        row
+                            #if !os(tvOS)
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                                        serverPendingDeletion = entry.server
+                                    }
+                                }
+                            #endif
+                                .contextMenu {
+                                Button(L10n.deleteServer, systemImage: "trash", role: .destructive) {
+                                    serverPendingDeletion = entry.server
+                                }
+                            }
+                    }
                 }
             }
+            .alert(
+                L10n.deleteServer,
+                isPresented: Binding(
+                    get: { serverPendingDeletion != nil },
+                    set: {
+                        if !$0 {
+                            serverPendingDeletion = nil
+                        }
+                    }
+                ),
+                presenting: serverPendingDeletion
+            ) { server in
+                Button(L10n.delete, role: .destructive) {
+                    delete(server: server)
+                }
+            } message: { server in
+                Text(L10n.confirmDeleteServerAndUsers(server.name))
+            }
         }
+    }
+
+    private func delete(server: ServerState) {
+        do {
+            try server.delete()
+            Notifications[.didDeleteServer].post(server)
+            UIDevice.feedback(.success)
+        } catch {
+            UIDevice.feedback(.error)
+        }
+        serverPendingDeletion = nil
+        storeRevision += 1
     }
 
     /// host:port, enough to tell two servers with the same name apart.
