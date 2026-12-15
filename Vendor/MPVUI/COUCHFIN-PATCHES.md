@@ -2,7 +2,9 @@
 
 Vendored from https://github.com/LePips/MPVUI at 0.11.0 (07a68c789fc33c33f1a1d8e8d090467594b7e859).
 Only `Sources/`, `Package.swift`, `LICENSE` and `README.md` are copied. The mpv binary
-(`Libmpv.xcframework`) is still downloaded from the upstream release by URL and checksum.
+(`Libmpv.xcframework`) is downloaded by URL and checksum from Couchfin's LGPL build:
+https://github.com/DadMadeAnApp/MPVUI/releases (branch `lgpl`; no GPL parts, FFmpeg LGPL 2.1, Apple TLS).
+Keep the binary target named `Libmpv-LGPL` when updating.
 
 When updating MPVUI, copy the new release over this folder and re-apply:
 
