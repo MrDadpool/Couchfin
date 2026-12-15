@@ -543,17 +543,41 @@ public struct PlexResource: Decodable, Sendable {
     public var isServer: Bool {
         provides?.split(separator: ",").contains("server") == true
     }
+
+    /// Whether plex.tv lists `url` as one of this server's addresses (its LAN address, plex.direct names,
+    /// or a custom server access URL), compared by host and port.
+    public func lists(_ url: URL) -> Bool {
+        guard let host = url.host()?.lowercased() else { return false }
+
+        let port = url.port ?? PlexConnection.defaultPort(scheme: url.scheme)
+
+        return connections.contains { connection in
+            let uri = connection.uri.flatMap(URL.init(string:))
+            let uriPort: Int? = uri.flatMap { $0.port ?? PlexConnection.defaultPort(scheme: $0.scheme) }
+
+            if let port, uri?.host()?.lowercased() == host, uriPort == port {
+                return true
+            }
+            guard let port else { return false }
+
+            return connection.address?.lowercased() == host && (connection.port ?? uriPort) == port
+        }
+    }
 }
 
 public struct PlexConnection: Decodable, Sendable {
 
     public var uri: String?
+    public var address: String?
+    public var port: Int?
     public var isLocal: Bool?
     public var isRelay: Bool?
 
     enum CodingKeys: String, CodingKey {
 
         case uri
+        case address
+        case port
         case isLocal = "local"
         case isRelay = "relay"
     }
@@ -561,8 +585,18 @@ public struct PlexConnection: Decodable, Sendable {
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         uri = values.lossyString(.uri)
+        address = values.lossyString(.address)
+        port = values.lossyInt(.port)
         isLocal = values.lossyBool(.isLocal)
         isRelay = values.lossyBool(.isRelay)
+    }
+
+    static func defaultPort(scheme: String?) -> Int? {
+        switch scheme?.lowercased() {
+        case "http": 80
+        case "https": 443
+        default: nil
+        }
     }
 }
 

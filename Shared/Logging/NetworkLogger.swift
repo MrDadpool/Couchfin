@@ -25,8 +25,10 @@ extension NetworkLogger {
             "X-Emby-Authorization",
             "X-Emby-Token",
             "X-MediaBrowser-Token",
+            "X-Plex-Token",
         ]
-        configuration.sensitiveQueryItems = ["ApiKey", "apiKey", "api_key", "api_Key"]
+        // Plex servers and plex.tv take the token in the URL (images, streams, downloads).
+        configuration.sensitiveQueryItems = ["ApiKey", "apiKey", "api_key", "api_Key", "X-Plex-Token", "x-plex-token"]
         configuration.sensitiveDataFields = ["AccessToken", "Secret"]
 
         configuration.willHandleEvent = { event -> LoggerStore.Event? in

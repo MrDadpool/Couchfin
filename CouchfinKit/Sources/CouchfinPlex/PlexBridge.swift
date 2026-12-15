@@ -429,16 +429,26 @@ public enum PlexError: Error, Equatable, Sendable {
     case status(Int)
     case badResponse
     case serverNotOnAccount
+    case addressNotListed
     case notSignedIn
 
     var response: PlexBridgeResponse {
         switch self {
         case let .status(code):
             .message(code, "Plex answered \(code)")
+
         case .badResponse:
             .message(502, "Plex sent an answer Couchfin could not read")
+
         case .serverNotOnAccount:
             .message(401, "This Plex account cannot use this server")
+
+        case .addressNotListed:
+            .message(
+                401,
+                "Plex does not list this address for the server. Use its home network address, or add this one in Plex under Settings > Network > Custom server access URLs"
+            )
+
         case .notSignedIn:
             .message(401, "Sign in to Plex first")
         }

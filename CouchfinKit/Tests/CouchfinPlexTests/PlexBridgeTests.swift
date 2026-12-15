@@ -430,6 +430,53 @@ struct PlexBridgeTests {
     }
 
     @Test
+    func `sign in refuses an address plex does not list`() async throws {
+        let plex = FakePlex()
+        await plex.answer("GET plex.tv/api/v2/pins/7", body: #"{"id":7,"code":"ZZZZ","authToken":"ACCOUNT-TOKEN"}"#)
+        await plex.answer("GET plex.tv/api/v2/user", fixture: "user")
+        await plex.answer(
+            "GET clients/api/v2/resources",
+            body: #"[{"name":"OTHERLAND","provides":"server","clientIdentifier":"abc123machine","owned":true,"accessToken":"SERVER-TOKEN","connections":[{"protocol":"https","address":"10.9.9.9","port":32400,"uri":"https://10-9-9-9.hash.plex.direct:32400","local":true}]}]"#
+        )
+        await plex.answer("GET pms/identity", fixture: "identity")
+
+        let body = try JSONEncoder().encode(QuickConnectDto(secret: "plexpin-7"))
+        let response = await PlexBridge.fake(plex).handle(request("POST", "/Users/AuthenticateWithQuickConnect", token: false, body: body))
+        #expect(response.statusCode == 401)
+        // No token of any kind went to the unlisted address.
+        #expect(await plex.lastRequest(path: "/library/sections") == nil)
+    }
+
+    @Test
+    func `sign in never sends the account token to a server`() async throws {
+        let plex = FakePlex()
+        await plex.answer("GET plex.tv/api/v2/pins/7", body: #"{"id":7,"code":"ZZZZ","authToken":"ACCOUNT-TOKEN"}"#)
+        await plex.answer("GET plex.tv/api/v2/user", fixture: "user")
+        await plex.answer(
+            "GET clients/api/v2/resources",
+            body: #"[{"name":"OTHERLAND","provides":"server","clientIdentifier":"abc123machine","owned":true,"connections":[{"protocol":"http","address":"10.0.0.5","port":32400,"uri":"http://10.0.0.5:32400","local":true}]}]"#
+        )
+        await plex.answer("GET pms/identity", fixture: "identity")
+
+        let body = try JSONEncoder().encode(QuickConnectDto(secret: "plexpin-7"))
+        let response = await PlexBridge.fake(plex).handle(request("POST", "/Users/AuthenticateWithQuickConnect", token: false, body: body))
+        #expect(response.statusCode == 401)
+        #expect(await plex.lastRequest(path: "/library/sections") == nil)
+    }
+
+    @Test
+    func `listed addresses match by host and port`() throws {
+        let json = #"{"provides":"server","connections":[{"protocol":"https","address":"10.0.0.5","port":32400,"uri":"https://10-0-0-5.hash.plex.direct:32400"},{"protocol":"https","address":"example.com","port":443,"uri":"https://example.com"}]}"#
+        let resource = try JSONDecoder().decode(PlexResource.self, from: Data(json.utf8))
+
+        #expect(try resource.lists(#require(URL(string: "http://10.0.0.5:32400"))))
+        #expect(try resource.lists(#require(URL(string: "https://10-0-0-5.HASH.plex.direct:32400"))))
+        #expect(try resource.lists(#require(URL(string: "https://example.com"))))
+        #expect(try !resource.lists(#require(URL(string: "http://10.0.0.5:8080"))))
+        #expect(try !resource.lists(#require(URL(string: "http://100.79.16.84:32400"))))
+    }
+
+    @Test
     func `user views are video libraries`() async throws {
         let plex = FakePlex()
         await plex.answer("GET pms/library/sections", fixture: "sections")

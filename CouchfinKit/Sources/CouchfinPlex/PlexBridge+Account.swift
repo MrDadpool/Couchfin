@@ -129,7 +129,17 @@ extension PlexBridge {
             throw PlexError.serverNotOnAccount
         }
 
-        let serverToken = server.accessToken ?? accountToken
+        // `/identity` is unauthenticated, so anything at the typed address can claim to be this server.
+        // Only hand a token to an address plex.tv lists for it, and never the account token: that one
+        // unlocks the whole plex.tv account. A Tailscale or other address needs adding in Plex under
+        // Settings > Network > Custom server access URLs.
+        guard server.lists(context.server) else {
+            throw PlexError.addressNotListed
+        }
+        guard let serverToken = server.accessToken else {
+            throw PlexError.serverNotOnAccount
+        }
+
         let serverContext = context.with(token: serverToken)
 
         // Fails early (401) when the token cannot read this server.
