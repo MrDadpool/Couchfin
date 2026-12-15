@@ -129,8 +129,7 @@ final class ServerConnectionViewModel: ViewModel {
             _ = try await ServerConnectionManager.test(
                 connection: connection,
                 accessToken: userSession?.user.accessToken,
-                matchingServerID: server.id,
-                isPlex: server.isPlex
+                matchingServerID: server.id
             )
 
             let state = ServerConnection.TestState.success

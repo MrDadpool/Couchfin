@@ -82,10 +82,9 @@ final class ServerConnectionManager: ObservableObject {
     static func test(
         connection: ServerConnection,
         accessToken: String? = nil,
-        matchingServerID serverID: String,
-        isPlex: Bool = false
+        matchingServerID serverID: String
     ) async throws -> PublicSystemInfo {
-        let sessionConfiguration = URLSessionConfiguration.couchfin(isPlex: isPlex).copy() as! URLSessionConfiguration
+        let sessionConfiguration = URLSessionConfiguration.couchfin.copy() as! URLSessionConfiguration
         sessionConfiguration.timeoutIntervalForRequest = 8
         sessionConfiguration.timeoutIntervalForResource = 12
         sessionConfiguration.waitsForConnectivity = false
@@ -122,8 +121,7 @@ final class ServerConnectionManager: ObservableObject {
         guard let reachableConnection = await firstReachableConnection(
             in: candidates,
             accessToken: accessToken,
-            serverID: server.id,
-            isPlex: server.isPlex
+            serverID: server.id
         ) else { return .unreachable(candidates) }
 
         if server.activeServerConnection?.id != reachableConnection.id {
@@ -139,15 +137,14 @@ final class ServerConnectionManager: ObservableObject {
     private static func firstReachableConnection(
         in connections: [ServerConnection],
         accessToken: String?,
-        serverID: String,
-        isPlex: Bool
+        serverID: String
     ) async -> ServerConnection? {
         let graceIndex = -1
 
         return await withTaskGroup(of: (Int, Bool).self) { group in
             for (index, connection) in connections.enumerated() {
                 group.addTask {
-                    await (index, probe(connection, accessToken: accessToken, serverID: serverID, isPlex: isPlex))
+                    await (index, probe(connection, accessToken: accessToken, serverID: serverID))
                 }
             }
 
@@ -193,18 +190,12 @@ final class ServerConnectionManager: ObservableObject {
 
     /// Probes without the access token: /System/Info/Public needs none, and a saved address that turns out to
     /// be someone else's server must not receive the user's credentials.
-    private static func probe(
-        _ connection: ServerConnection,
-        accessToken _: String?,
-        serverID: String,
-        isPlex: Bool
-    ) async -> Bool {
+    private static func probe(_ connection: ServerConnection, accessToken _: String?, serverID: String) async -> Bool {
         do {
             _ = try await test(
                 connection: connection,
                 accessToken: nil,
-                matchingServerID: serverID,
-                isPlex: isPlex
+                matchingServerID: serverID
             )
             return true
         } catch {

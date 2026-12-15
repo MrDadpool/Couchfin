@@ -356,6 +356,8 @@ Server pickers, share browsers and sign-in screens follow the same Duo rules as 
 
 ## 7c. Plex (full app mode), planned 2026-12-11
 
+**Dropped 2026-12-15 (David):** Plex's terms block an App Store release. All Plex code removed on branch `lgpl-player`; the plan below is kept for history.
+
 Decided 2026-12-11: Plex works like Jellyfin and Emby. Sign in, then the whole Couchfin UI (home rows, posters,
 item pages, player, downloads, Now Playing) runs on a Plex server. No Plex server exists yet; David installs
 Plex Media Server later (OTHERLAND is the obvious host). Build against Plex's docs; confirm the UNCONFIRMED

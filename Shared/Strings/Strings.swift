@@ -1566,8 +1566,6 @@ internal enum L10n {
   internal static let playNextItem = L10n.tr("Localizable", "playNextItem", fallback: "Play next item")
   /// Play previous item
   internal static let playPreviousItem = L10n.tr("Localizable", "playPreviousItem", fallback: "Play previous item")
-  /// On your phone or computer, go to plex.tv/link and sign in to Plex - Plex sign-in step
-  internal static let plexLinkStep = L10n.tr("Localizable", "plexLinkStep", fallback: "On your phone or computer, go to plex.tv/link and sign in to Plex")
   /// Plugins
   internal static let plugins = L10n.tr("Localizable", "plugins", fallback: "Plugins")
   /// Jellyfin has a collection of optional plugins that can be installed to provide additional features.

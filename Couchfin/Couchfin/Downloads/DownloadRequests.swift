@@ -7,7 +7,6 @@
 //
 
 import CouchfinKit
-import CouchfinPlex
 import Foundation
 import JellyfinAPI
 
@@ -22,28 +21,6 @@ enum DownloadRequests {
         let url: URL
         let accessToken: String
         let deviceID: String
-        /// Couchfin: a Plex server, reached through `PlexBridge` in the app but directly here.
-        var isPlex = false
-    }
-
-    /// Plex has no transcoded download through the bridge, so a Plex download is always the original file.
-    static func effectiveQuality(_ quality: DownloadQuality, server: Server) -> DownloadQuality {
-        server.isPlex ? .original : quality
-    }
-
-    /// A path from the bridge (`/library/parts/…?X-Plex-Token=…`) on the server's address.
-    private static func plexURL(_ path: String?, server: Server) -> URL? {
-        guard let path,
-              let url = URL(string: path, relativeTo: server.url)?.absoluteURL,
-              var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        else { return nil }
-
-        // Paths from an item page carry no token; the user's Plex token is the session's access token.
-        var query = components.queryItems ?? []
-        query.removeAll { $0.name == "X-Plex-Token" }
-        query.append(URLQueryItem(name: "X-Plex-Token", value: server.accessToken))
-        components.queryItems = query
-        return components.url
     }
 
     static func media(
@@ -56,9 +33,7 @@ enum DownloadRequests {
     ) -> URLRequest? {
         let url: URL?
 
-        switch effectiveQuality(quality, server: server) {
-        case .original where server.isPlex:
-            url = plexURL(mediaSource.directStreamURL, server: server)
+        switch quality {
         case .original:
             // A version of a multi-version item is its own item, so download the chosen source by its ID.
             url = endpoint(server.url, path: "/Items/\(mediaSource.id ?? itemID)/Download", query: [])
@@ -127,33 +102,18 @@ enum DownloadRequests {
     ) -> URLRequest? {
         guard let index = stream.index else { return nil }
 
-        if server.isPlex {
-            return plexURL(stream.deliveryURL, server: server).map { URLRequest(url: $0) }
-        }
-
         let path = "/Videos/\(itemID)/\(mediaSourceID)/Subtitles/\(index)/Stream.\(sidecarFormat(for: stream))"
         return endpoint(server.url, path: path, query: []).map { authorized(URLRequest(url: $0), server: server) }
     }
 
-    static func image(itemID: String, tag: String?, server: Server) -> URLRequest? {
-        var query: [URLQueryItem] = [
+    static func image(itemID: String, server: Server) -> URLRequest? {
+        let query: [URLQueryItem] = [
             .init(name: "maxWidth", value: "600"),
             .init(name: "quality", value: "90"),
         ]
 
-        guard server.isPlex else {
-            return endpoint(server.url, path: "/Items/\(itemID)/Images/Primary", query: query)
-                .map { authorized(URLRequest(url: $0), server: server) }
-        }
-
-        // Plex: the image tag is the Plex image path, resized by Plex's photo transcoder.
-        guard let tag else { return nil }
-
-        query.append(.init(name: "tag", value: tag))
-
         return endpoint(server.url, path: "/Items/\(itemID)/Images/Primary", query: query)
-            .flatMap { PlexURLRewriter.rewrite($0, token: server.accessToken) }
-            .map { URLRequest(url: $0) }
+            .map { authorized(URLRequest(url: $0), server: server) }
     }
 
     private static func endpoint(_ base: URL, path: String, query: [URLQueryItem]) -> URL? {

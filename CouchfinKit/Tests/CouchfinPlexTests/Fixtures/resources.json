@@ -1,4 +1,0 @@
-[{"name":"Living Room TV","product":"Plex for Android","provides":"player","clientIdentifier":"tv1","connections":[]},
- {"name":"OTHERLAND","product":"Plex Media Server","provides":"server","clientIdentifier":"abc123machine","owned":true,"accessToken":"SERVER-TOKEN",
-  "connections":[{"protocol":"https","address":"10.0.0.5","port":32400,"uri":"https://10-0-0-5.hash.plex.direct:32400","local":true,"relay":false},
-                 {"protocol":"https","address":"1.2.3.4","port":32400,"uri":"https://1-2-3-4.hash.plex.direct:32400","local":false,"relay":false}]}]

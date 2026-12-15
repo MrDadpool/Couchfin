@@ -224,9 +224,6 @@ extension ServerSocketManager: UserSessionService {
     }
 
     func didStart(userSession: UserSession) {
-        // Couchfin: Plex has no Jellyfin websocket; the bridge cannot answer one.
-        guard !userSession.server.isPlex else { return }
-
         start()
     }
 
