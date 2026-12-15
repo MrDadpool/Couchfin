@@ -2,8 +2,31 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you to decide on the LGPL-3.0 AVFoundation/MoltenVK patches in the player library
-Next action: Test Tracking search/add on the Duo (TVmaze only), then commit AniList removal + credit links + dead-code cleanup
+Waiting on: you to test Tracking on the Duo and decide on the LGPL-3.0 AVFoundation/MoltenVK patches in the player library
+Next action: Test Tracking (TVmaze only) on the Duo; see "Resume here (2026-12-15)" in project.md
+
+## Resume here (2026-12-15)
+Branch: `lgpl-player` (pushed to MrDadpool/Couchfin, clean, last commit bbb52f94). Not merged to main. Local `main` has one unpushed merge (86abf326, mac-m0 recorded with main's code); `lgpl-player` contains it.
+
+On `lgpl-player` (App Store prep):
+- a83989cc Plex removed. 7861b93d rebrand leftovers. fb965054 LGPL player library. a9110a82 swipe-to-delete servers (Settings → Servers). 4670cff2 three dead helpers removed. bbb52f94 Tracking is TVmaze only (AniList removed, credit links).
+- Tested on the Duo by David: video plays with the LGPL library; swipe-delete removed the old Plex server.
+- Not tested: Tracking search/add after the AniList removal; "Data from TVmaze" links; "No longer updated" note on old AniList shows; Duo poses for these.
+- Apple TV target does not link (the LGPL library has no tvOS slices yet). Apple TV is built LAST (David, 2026-12-15).
+
+Player library: `~/Developer/MPVUI-build`, branch `lgpl` (55126d8, pushed to DadMadeAnApp/MPVUI). Release 0.11.0-lgpl.1 (iOS, iOS sim, macOS). Rebuild: `cd ~/Developer/MPVUI-build && set -o pipefail && just build -- --slices ios,isimulator,macos --arch arm64` (~8 min). tvOS later: `--slices tvos,tvsimulator,macos`, then `just release`.
+
+Open decisions (David):
+1. LGPL-3.0 code in the player: MPVUI's AVFoundation patches (Plezy) and MoltenVK patch are LGPL-3.0, so the library is LGPL v3 as a whole. Accept v3, replace those patches (large: they drive PiP and the tabletop mirror), or get legal advice. Details under "GPL fix" below.
+2. New app name (later; Jellyfin discourages "-fin" names).
+3. Optional: email AniList (contact@anilist.co) or Kitsu (legal@kitsu.app) for written permission if anime coverage on TVmaze is not enough.
+4. Merge `lgpl-player` into main, and push local main, when David says.
+
+Next steps (in order):
+1. David: run Couchfin on the Duo, try Tracking (search an anime, add it, open it, tap the TVmaze link).
+2. Settle the LGPL-3.0 question, then the Open Source Licenses screen (LGPL text, FFmpeg/mpv notices, link to the fork and recipe).
+3. Rename, then App Store prep (`/Users/davidmartinez/GitHub/app-template/submit-checklist.md`).
+4. Last: Apple TV (tvOS library slices, tvOS target, device pairing).
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -26,9 +49,9 @@ Done = v1 phases 0 to 4 built, tested on family devices via TestFlight internal.
 Upstream status: partly Duo-ready (upstream ships a Duo screenshot script). Known: iPhone-idiom portrait lock in `RootView.swift:44`, `UIScreen.main` in `NotchReader.swift:98`. Migration of upstream code offered as a separate task.
 
 ## In progress
-- Anime/TV tracking (PLAN.md §7d), T1 built 2026-12-14, committed c5639a28 (2026-12-15): Tracking tab (iPhone + Mac) with Upcoming / Watching / Want to Watch, Completed + Dropped lists; search TVmaze (TV) or AniList (anime) and add; show page with list, season/episode progress, next episode, notify-when-it-airs toggle; local release notifications; SwiftData store set for CloudKit (stays on device until the iCloud capability is added). 3 platforms build, lint clean. Tab bar checked on the Duo (closed + open landscape); Tracking screens not yet tried. Next: T2 iCloud capability (David), T3 server link + on-server notify + auto-download, T4 AniList/Trakt/Simkl sync.
+- Anime/TV tracking (PLAN.md §7d), T1 built 2026-12-14, committed c5639a28 (2026-12-15): Tracking tab (iPhone + Mac) with Upcoming / Watching / Want to Watch, Completed + Dropped lists; search TVmaze and add (AniList removed 2026-12-15, see Decisions); show page with list, season/episode progress, next episode, notify-when-it-airs toggle; local release notifications; SwiftData store set for CloudKit (stays on device until the iCloud capability is added). 3 platforms build, lint clean. Tab bar checked on the Duo (closed + open landscape); Tracking screens not yet tried. Next: T2 iCloud capability (David), T3 server link + on-server notify + auto-download, T4 sync only with a source that permits it.
 
-- Plex: removed 2026-12-15 on branch `lgpl-player` (App Store: Plex terms block it). Bridge package, app wiring, Plex downloads and the plex.tv/link string are gone; code stays in git history (53f71850, 2a664f5c, dd97243f). A Plex server saved on a device now shows as unreachable; remove it in the server list.
+- Plex: removed 2026-12-15 on branch `lgpl-player` (App Store: Plex terms block it). Bridge package, app wiring, Plex downloads and the plex.tv/link string are gone; code stays in git history (53f71850, 2a664f5c, dd97243f). A Plex server saved on a device now shows as unreachable; remove it in Settings → Servers (swipe left, Delete).
 
 - Phase 0 rebrand in main (branch `phase-0-rebrand` fully merged; reviewed 2026-12-15). Only the tvOS archive is left (Apple TV on hold).
 
@@ -51,7 +74,7 @@ Remaining, in order:
 License check before any App Store release. Free or paid makes no difference: all three block either way.
 
 Blockers:
-1. GPL video player (in progress, see below). `Vendor/MPVUI/Package.swift` pulls the binary `Libmpv-GPL` (mpv `-Dgpl=true`, FFmpeg `--enable-gpl`, plus Samba `libsmbclient`, GPLv3). FSF: App Store terms conflict with every GPL version.
+1. GPL video player (mostly fixed 2026-12-15: Couchfin now uses the LGPL build; open: LGPL-3.0 patches, see below). `Vendor/MPVUI/Package.swift` pulls the binary `Libmpv-GPL` (mpv `-Dgpl=true`, FFmpeg `--enable-gpl`, plus Samba `libsmbclient`, GPLv3). FSF: App Store terms conflict with every GPL version.
 2. Name "Couchfin". Jellyfin's branding page (jellyfin.org/docs/general/contributing/branding) discourages "[word]fin" names and asks for a unique name; "a Jellyfin client" in the subtitle/description is fine. Apple 5.2.1 (trademarks). Rename before submitting.
 3. Plex. Resolved 2026-12-15: Plex support dropped. (Apple 5.2.2 needs permission under Plex's terms of use.) plex.tv blocks automated fetches: David reads https://www.plex.tv/about/privacy-legal/plex-terms-of-service/, or ship without Plex.
 
@@ -84,14 +107,15 @@ Build problems found (fix before the next build):
 - ninja wheel path bug in `Bootstrap.swift` (expects `ninja/data/bin/ninja`, wheel has `ninja-1.13.2.data/scripts/ninja`). Worked around: Homebrew ninja 1.13.2 is found first.
 - Chain build commands with `set -o pipefail` (a `| tail` hid setup's failure and build ran anyway).
 
-Next (in order):
-1. Ask David before running anything. Fix the build problems above, then `just setup`, then `just build -- --slices ios,isimulator,macos --arch arm64`; FFmpeg configure must report "LGPL version 2.1 or later"; fix OpenSSL link flags if needed
-2. tvOS build (`--slices tvos,tvsimulator,macos`), then `just release -- --tag 0.11.0-lgpl.1` (all slices, consumer tests)
-3. Commit + push `lgpl`, publish the xcframework zip as a release on DadMadeAnApp/MPVUI
-4. Couchfin: `Vendor/MPVUI/Package.swift` to `Libmpv-LGPL` + new URL/checksum (update COUCHFIN-PATCHES.md); build iOS/tvOS/macOS, CouchfinKit tests
-5. Duo playback test: MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS streams (TLS swap), WebDAV, downloads, device files
+Next (in order), updated 2026-12-15:
+1. Done: build fixes, setup, iOS/sim/macOS build, FFmpeg "LGPL version 2.1 or later" checked
+2. Done: `lgpl` pushed, release 0.11.0-lgpl.1 published
+3. Done: Couchfin points at `Libmpv-LGPL` (fb965054); iOS + macOS build; Duo playback OK (David)
+4. David decides on the LGPL-3.0 patches (OPEN ISSUE above)
+5. Wider Duo playback test: MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS streams (TLS swap), WebDAV, downloads, device files
 6. Open Source Licenses screen (LGPL text, FFmpeg/mpv notices, link to fork + recipe); make Couchfin repo public (MPL source)
-7. Then blockers 2 (rename) and 3 (Plex terms)
+7. Rename (blocker 2)
+8. Last: tvOS slices (`--slices tvos,tvsimulator,macos`), `just release`, new release with all slices, Couchfin tvOS build
 
 ## Next up
 - Phase 0: repo setup and rebrand
@@ -99,7 +123,7 @@ Next (in order):
 - Phase 1b: device files: BUILT 2026-12-04, sidecar subtitles 2026-12-11 (see Completed). Left: device test of a file picked in the Files app (bookmark path is built), iOS Add Folder on a device (iCloud Drive folder), sidecar subtitles over WebDAV on a real share, Duo open/folded poses
 - Phase 2: auto-download next episodes (iOS)
 - Phase 5 (after Phase 1): other sources (PLAN.md §7b). Emby and WebDAV shares done 2026-12-10. DLNA/UPnP dropped 2026-12-11. Plex next after Phase 1b leftovers (plan review first; no Plex server yet)
-- After Plex: anime/TV tracking (decided 2026-12-14, see Decisions). Lists (watching, completed, want to watch), where you are in each series, discovery search, air-date calendar, notify on release, notify when the episode is on your server then auto-download. iCloud is the store; optional sync to AniList, Trakt, Simkl. Show data: TVmaze (TV) + AniList (anime). Needs a plan, plus an iCloud container (David adds the iCloud capability in Xcode signing)
+- After Plex: anime/TV tracking (decided 2026-12-14, see Decisions). Lists (watching, completed, want to watch), where you are in each series, discovery search, air-date calendar, notify on release, notify when the episode is on your server then auto-download. iCloud is the store. Show data: TVmaze only (AniList removed 2026-12-15: its terms ban trackers). Needs a plan, plus an iCloud container (David adds the iCloud capability in Xcode signing)
 - LAST, Apple TV block (on hold 2026-12-14): all 4 Apple TVs are Apple TV HD on tvOS 26.6.1 (no tvOS 27). Pairing succeeds but Xcode 27.2 never connects (TV never advertises `_remotepairing._tcp`; tunnel requests fail). Paths: TestFlight install, or a tvOS 27 Apple TV 4K. The tvOS profile still needs a registered device: pair the Apple TV with Xcode, tvOS archive/profile, Phase 3 tvOS checks, Phase 4 Top Shelf extension
 
 ## Completed
@@ -120,10 +144,10 @@ Next (in order):
 - 2026-12-04: Device-file next-episode autoplay: `LocalEpisodeQueue` matches episodes by file name (S01E02, 1x02, Ep 2, "Show - 02"); own "Auto play device files" setting (default on); in-player autoplay/next/previous buttons work. Sim-tested E01 → E02. Not committed
 - 2026-12-09: Fixed player controls never auto-hiding: activity observer ignored buffering -> nil (upstream bug, `VideoPlayer+ViewState.swift:527`). Verified on real Duo (open). Commit 89b54001
 
-- 2026-12-15 OPEN ISSUE (Tracking data sources, checked at primary sources):
+- 2026-12-15 RESOLVED (Tracking data sources, checked at primary sources): David chose TVmaze only; AniList code removed (bbb52f94).
   - AniList API terms (docs.anilist.co/guide/terms-of-use): "Use of the AniList API within competing, non-complementary services of the same nature is prohibited. This includes, but is not limited to, anime and manga list or tracker services." Couchfin's Tracking tab is an anime tracker list. Also: free under $150/month revenue, commercial license above that (contact@anilist.co). Needs David's call: ask AniList, drop AniList (TVmaze covers many anime), or another source.
   - Anime source alternatives checked 2026-12-15: MAL API (commercial needs MAL's written OK), TMDB (paid commercial agreement), AnimeSchedule.net (written OK for commercial), TheTVDB (paid license). Kitsu: public reads with no key, nextRelease filled for some airing shows (checked live), but its terms (kitsu.app/terms) are behind Cloudflare: curl, headless browser, archive and source all failed. David pasted them 2026-12-15 (v1.0, Dec 1 2016): §1.3 "You may not, under any circumstances, make commercial use of ... Kitsu content ... separate or apart from your use of Kitsu Services"; without prior written consent you may not "(b) sell, distribute or otherwise make available the Kitsu Services or components thereof"; §4 "To the extent Kitsu permits the use of Kitsu's API, such use will be subject to a separate set of terms available upon request"; §1.5/§2.3 Kitsu name and logo need written permission. Contact legal@kitsu.app. Verdict: no better than AniList for a paid app; only TVmaze is free for commercial use. Jikan, AniDB, Simkl, Shikimori, Trakt not checked (blocked).
-  - TVmaze API is CC BY-SA: credit TVmaze with a link inside the app. Added 2026-12-15 ("Data from TVmaze/AniList" links in search and show detail; uncommitted).
+  - TVmaze API is CC BY-SA: credit TVmaze with a link inside the app. Added 2026-12-15 ("Data from TVmaze" link in search, TVmaze page link on the show screen; committed bbb52f94).
 
 ## Decisions (log choices only David can make, with date)
 - 2026-12-15: Tracking uses TVmaze only. AniList code removed (terms ban tracker apps); shows already added from AniList keep list and progress, show "No longer updated", never refresh or notify. Add another anime catalog only with its written permission.
