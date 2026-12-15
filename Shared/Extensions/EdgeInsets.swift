@@ -53,10 +53,3 @@ extension NSDirectionalEdgeInsets {
         self.init(top: vertical, leading: horizontal, bottom: vertical, trailing: horizontal)
     }
 }
-
-extension UIEdgeInsets {
-
-    var asEdgeInsets: EdgeInsets {
-        EdgeInsets(top: top, leading: left, bottom: bottom, trailing: right)
-    }
-}

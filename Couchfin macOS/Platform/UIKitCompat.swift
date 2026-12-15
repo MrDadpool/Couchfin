@@ -261,12 +261,6 @@ enum UIAccessibility {
     static var isSwitchControlRunning: Bool {
         NSWorkspace.shared.isSwitchControlEnabled
     }
-
-    static var isDarkerSystemColorsEnabled: Bool {
-        NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
-    }
-
-    static let darkerSystemColorsStatusDidChangeNotification = NSWorkspace.accessibilityDisplayOptionsDidChangeNotification
 }
 
 // MARK: - Opening URLs
