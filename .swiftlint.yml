@@ -2,6 +2,8 @@ excluded:
   - build
   - Vendor
   - "**/.build"
+  # Couchfin: local MPVUI checkout used to build LGPL libmpv; not app code, git-ignored.
+  - Tools/MPVUI-build
 
 only_rules:
   - custom_rules

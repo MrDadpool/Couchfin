@@ -47,8 +47,13 @@ struct MainTabView: View {
             TabItem.search
             TabItem.media
             TabItem.onThisDevice
-            // Couchfin: Settings one tap away from every screen with the tab bar.
+            // Couchfin: anime and TV tracking, kept in iCloud.
+            TabItem.tracking
+            // Couchfin: iPhone shows at most 5 tabs before folding the rest into "More" (iOS 27.3, iPhone Duo),
+            // so Settings lives behind the profile button at the top of Home there.
+            #if !os(iOS)
             TabItem.settings
+            #endif
         }
         #else
         TabCoordinator {

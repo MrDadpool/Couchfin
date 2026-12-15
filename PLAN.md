@@ -475,6 +475,36 @@ P1 app wiring (done 2026-12-14):
 UNCONFIRMED on a real server: `/library/onDeck` for resume/next up, `inProgress=1` filter, `/hubs/search`,
 `/:/timeline` params, users/signin form, non-strong PIN at plex.tv/link.
 
+## 7d. Anime/TV tracking (decided 2026-12-14, building)
+
+Goal: keep, long term and in iCloud, where David is in every series he watches, what he finished, what he wants to
+watch, and when new episodes come out; get told when one airs and when it reaches his server.
+
+Decisions (David, 2026-12-14): iCloud is the main store; optional sync with AniList, Trakt, Simkl. Show info and air
+dates from TVmaze (TV, no key) + AniList (anime, GraphQL, no key). New episodes: air-date calendar, notify on release,
+notify when on the server then auto-download. Own tab. Plex first (done 2a664f5c).
+
+Checked 2026-12-14: TVmaze `/search/shows?q=`, `/shows/{id}?embed=nextepisode` (`_embedded.nextepisode`, absent when
+none scheduled), `/shows/{id}/episodes` (season, number, airstamp). AniList `POST https://graphql.anilist.co`
+`Page.media(search:, type: ANIME)` with `nextAiringEpisode { airingAt episode }`, `episodes` (null while airing),
+`status` (RELEASING, FINISHED, NOT_YET_RELEASED), `coverImage.large`; rate-limit headers exposed.
+
+Build order:
+- T1 (this pass): SwiftData store `TrackedShow` (CloudKit-safe: no unique attributes, every property defaulted),
+  container with `cloudKitDatabase: .automatic` (local until the iCloud capability exists, syncs after). Catalog
+  clients (TVmaze, AniList). Tracking tab (iOS + Mac): Watching / Want to Watch / Completed / Upcoming; search TV or
+  anime and add; show page with status, progress (season + episode for TV, episode of total for anime), next episode,
+  notify toggle. Local notification at each tracked show's next air time; refresh on launch/foreground.
+- T2: David adds iCloud (Signing & Capabilities → iCloud → CloudKit, container `iCloud.com.dadmadeanapp.couchfin`)
+  and Background Modes → Remote notifications, for iPhone and Mac. Then check sync between Duo and Mac.
+- T3: link a tracked show to the server's series (match by TVDB/TMDB id or title + year); watching on the server moves
+  progress; "on your server" notification and auto-download through the existing auto-download rules.
+- T4: optional sync: AniList (OAuth implicit grant, needs a client ID David registers), Trakt (OAuth device code,
+  client ID + secret), Simkl (PIN flow, client ID). Two-way: progress and list status.
+- T5: discovery: trending/seasonal anime (AniList), popular/upcoming TV (TVmaze schedule), recommendations.
+- Duo: lists and the show page are system List/Form in a NavigationStack; toolbar items have title + symbol; Upcoming
+  uses the same list. Test closed, open, folded, rotated on the Duo sim.
+
 ## 8. Jellyfin endpoint behaviour to check on your server's `/api-docs/swagger`
 
 1. `GET /Items/{id}/Download`: needs the user's "Allow media downloading" policy (else 403). Does it send `Content-Length` and honour `Range` (needed for pause/resume)?

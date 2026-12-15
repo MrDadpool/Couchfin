@@ -2234,6 +2234,60 @@ internal enum L10n {
   internal static let title = L10n.tr("Localizable", "title", fallback: "Title")
   /// Total time
   internal static let totalTime = L10n.tr("Localizable", "totalTime", fallback: "Total time")
+  /// Tracking
+  internal static let tracking = L10n.tr("Localizable", "tracking", fallback: "Tracking")
+  /// Add Show
+  internal static let trackingAddShow = L10n.tr("Localizable", "trackingAddShow", fallback: "Add Show")
+  /// Airing
+  internal static let trackingAiring = L10n.tr("Localizable", "trackingAiring", fallback: "Airing")
+  /// Completed
+  internal static let trackingCompleted = L10n.tr("Localizable", "trackingCompleted", fallback: "Completed")
+  /// Dropped
+  internal static let trackingDropped = L10n.tr("Localizable", "trackingDropped", fallback: "Dropped")
+  /// Search for a TV show or anime and add it to a list.
+  internal static let trackingEmptyMessage = L10n.tr("Localizable", "trackingEmptyMessage", fallback: "Search for a TV show or anime and add it to a list.")
+  /// Nothing here yet
+  internal static let trackingEmptyTitle = L10n.tr("Localizable", "trackingEmptyTitle", fallback: "Nothing here yet")
+  /// Episode %1$@ of %2$@
+  internal static func trackingEpisodeOfTotal(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "trackingEpisodeOfTotal", String(describing: p1), String(describing: p2), fallback: "Episode %1$@ of %2$@")
+  }
+  /// %1$@ is out now.
+  internal static func trackingEpisodeOutBody(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "trackingEpisodeOutBody", String(describing: p1), fallback: "%1$@ is out now.")
+  }
+  /// List
+  internal static let trackingList = L10n.tr("Localizable", "trackingList", fallback: "List")
+  /// Watched Next Episode
+  internal static let trackingMarkNextWatched = L10n.tr("Localizable", "trackingMarkNextWatched", fallback: "Watched Next Episode")
+  /// Next Episode
+  internal static let trackingNextEpisode = L10n.tr("Localizable", "trackingNextEpisode", fallback: "Next Episode")
+  /// Notify When It Airs
+  internal static let trackingNotifyOnRelease = L10n.tr("Localizable", "trackingNotifyOnRelease", fallback: "Notify When It Airs")
+  /// Not Yet Released
+  internal static let trackingNotYetReleased = L10n.tr("Localizable", "trackingNotYetReleased", fallback: "Not Yet Released")
+  /// No upcoming episodes
+  internal static let trackingNoUpcoming = L10n.tr("Localizable", "trackingNoUpcoming", fallback: "No upcoming episodes")
+  /// New episodes of shows you watch or want to watch appear here once they have an air date.
+  internal static let trackingNoUpcomingMessage = L10n.tr("Localizable", "trackingNoUpcomingMessage", fallback: "New episodes of shows you watch or want to watch appear here once they have an air date.")
+  /// Progress
+  internal static let trackingProgress = L10n.tr("Localizable", "trackingProgress", fallback: "Progress")
+  /// Remove from Tracking
+  internal static let trackingRemove = L10n.tr("Localizable", "trackingRemove", fallback: "Remove from Tracking")
+  /// Search TV shows and anime
+  internal static let trackingSearchPrompt = L10n.tr("Localizable", "trackingSearchPrompt", fallback: "Search TV shows and anime")
+  /// S%1$@ E%2$@
+  internal static func trackingSeasonEpisode(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "trackingSeasonEpisode", String(describing: p1), String(describing: p2), fallback: "S%1$@ E%2$@")
+  }
+  /// Source
+  internal static let trackingSource = L10n.tr("Localizable", "trackingSource", fallback: "Source")
+  /// Upcoming
+  internal static let trackingUpcoming = L10n.tr("Localizable", "trackingUpcoming", fallback: "Upcoming")
+  /// Want to Watch
+  internal static let trackingWantToWatch = L10n.tr("Localizable", "trackingWantToWatch", fallback: "Want to Watch")
+  /// Watching
+  internal static let trackingWatching = L10n.tr("Localizable", "trackingWatching", fallback: "Watching")
   /// Tracks
   internal static let tracks = L10n.tr("Localizable", "tracks", fallback: "Tracks")
   /// Trailer

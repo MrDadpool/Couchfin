@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: none
-Next action: David: install a Plex server (or point Couchfin at one) so Claude can test Plex sign-in, home, play and download; meanwhile Claude plans the anime/TV tracking feature (iCloud, TVmaze + AniList).
+Waiting on: you to try the new Tracking tab on the Duo and add the iCloud capability in Xcode
+Next action: David: run Couchfin on the Duo, try the Tracking tab, add the iCloud capability in Xcode. Claude meanwhile: build LGPL libmpv in Tools/MPVUI-build (project.md > App Store readiness)
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -11,6 +11,7 @@ Done = v1 phases 0 to 4 built, tested on family devices via TestFlight internal.
 
 ## Monetization
 - [x] Free (personal/family only, TestFlight internal, no App Store release)
+- [ ] Exploring (2026-12-14): paid App Store release (small upfront fee). Not decided. Blockers in "App Store readiness" below
 
 ## iPhone Duo status (required, see `iphone-duo.md`)
 - [x] Built with iOS 27.1+ SDK (iphoneos27.2, Xcode 27.2, 2026-12-02)
@@ -25,6 +26,8 @@ Done = v1 phases 0 to 4 built, tested on family devices via TestFlight internal.
 Upstream status: partly Duo-ready (upstream ships a Duo screenshot script). Known: iPhone-idiom portrait lock in `RootView.swift:44`, `UIScreen.main` in `NotchReader.swift:98`. Migration of upstream code offered as a separate task.
 
 ## In progress
+- Anime/TV tracking (PLAN.md §7d), T1 built 2026-12-14, not committed: Tracking tab (iPhone + Mac) with Upcoming / Watching / Want to Watch, Completed + Dropped lists; search TVmaze (TV) or AniList (anime) and add; show page with list, season/episode progress, next episode, notify-when-it-airs toggle; local release notifications; SwiftData store set for CloudKit (stays on device until the iCloud capability is added). 3 platforms build, lint clean. Not yet run on the Duo. Next: T2 iCloud capability (David), T3 server link + on-server notify + auto-download, T4 AniList/Trakt/Simkl sync.
+
 - Plex (full app mode), resumed 2026-12-14. Core committed (53f71850). P1 app wiring steps 1-8 built 2026-12-14 (connect falls back to Plex incl. port 32400, plex.tv/link sign-in text, no websocket/segments, mpv + direct file URL, downloads; 3 platforms build), not committed. Not tried on a real Plex server: needs one installed.
 
 - Phase 0 rebrand committed on branch `phase-0-rebrand` (23010e88, 2026-12-02, not pushed). Only the tvOS archive is left.
@@ -43,6 +46,47 @@ Remaining, in order:
 1. David (at home): pair the Apple TV so Xcode can register it. Cause: no Apple TV registered to team 27SFL85FT2, and a development profile needs a registered device. Steps: Apple TV Settings → Remotes and Devices → Remote App and Devices; Device Hub → select Apple TV → Pair, enter code; Xcode: `Couchfin tvOS` scheme + Apple TV destination → ⌘B (automatic signing registers it and makes the tvOS profile). Apple TV needs tvOS 26.1+. Then Claude checks the profile exists and re-runs the tvOS archive
 2. Push `phase-0-rebrand` / merge to main when David says
 3. David checks server dashboard shows "Couchfin" after signing in from the sim or a device
+
+## App Store readiness (2026-12-14)
+License check before any App Store release. Free or paid makes no difference: all three block either way.
+
+Blockers:
+1. GPL video player (in progress, see below). `Vendor/MPVUI/Package.swift` pulls the binary `Libmpv-GPL` (mpv `-Dgpl=true`, FFmpeg `--enable-gpl`, plus Samba `libsmbclient`, GPLv3). FSF: App Store terms conflict with every GPL version.
+2. Name "Couchfin". Jellyfin's branding page (jellyfin.org/docs/general/contributing/branding) discourages "[word]fin" names and asks for a unique name; "a Jellyfin client" in the subtitle/description is fine. Apple 5.2.1 (trademarks). Rename before submitting.
+3. Plex. Apple 5.2.2 needs permission under Plex's terms of use. plex.tv blocks automated fetches: David reads https://www.plex.tv/about/privacy-legal/plex-terms-of-service/, or ship without Plex.
+
+Not blockers: MPL-2.0 allows selling (publish source of MPL files + say where in the app); GoogleCast Apache 2.0, MPVUI code MIT, jellyfin-sdk MPL. Apple 4.3(b) copycat risk is low (downloads, Emby, WebDAV, Plex set it apart). Apple guideline quotes came from a page summary: re-check exact wording before submitting.
+
+### GPL fix: LGPL libmpv rebuild
+What is lost (checked in FFmpeg LICENSE.md + configure, mpv Copyright + meson.build, Couchfin + MPVUI code): no user-facing feature.
+- SMB playback in the player (unused; Couchfin uses WebDAV)
+- FFmpeg GPL filters (unused; MPVUI deinterlace uses bwdif/yadif/idet, all LGPL)
+- FFmpeg GPL x86 speed-ups (Intel Mac and simulator only)
+- mpv GPL-only parts: X11, OSS, vdpau, JACK, DVD, CDDA, DVB, caca, Direct3D (not on Apple, not in this build)
+- Encrypted RTMP (RTMPE, needs GMP; unused)
+Required swap: FFmpeg TLS GnuTLS (needs Nettle + GMP, LGPLv3/GPLv2 only) to OpenSSL (Apache 2.0). Main risk: re-test every HTTPS stream.
+Libmpv is already a dynamic framework (LGPL relink rule OK). Remaining risk: LGPL on the App Store is low, not zero.
+
+Done 2026-12-14:
+- Forked LePips/MPVUI to https://github.com/DadMadeAnApp/MPVUI (public). Clone: `Tools/MPVUI-build` (own git repo, ignored via .git/info/exclude), branch `lgpl` from 0.11.0 (07a68c7, same as vendored copy). Not pushed.
+- Recipe edits (16 files): mpv `-Dgpl=false`; FFmpeg no `--enable-gpl`, no SMB, gnutls+gmp to openssl; Inputs.lock.json `gpl: false`, dropped gmp/nettle/gnutls/libsmbclient; validator requires non-GPL; notices ship FFmpeg COPYING.LGPLv2.1 + mpv LICENSE.LGPL; binary renamed `Libmpv-LGPL`.
+- `brew bundle` (MPVUI Brewfile) installed 21 tools (also reinstalled libtiff, webp); `brew install ninja` (1.13.2).
+- Build attempts (stopped by David, left as is): `just setup` failed twice, `just build` failed once. `.build/` in the clone holds partial downloads.
+
+Build problems found (fix before the next build):
+- Paths with spaces break MPVUI's pkg-config bootstrap (clang splits `1. Mobile Apps/2. Active Dev`). Build from a space-free folder (e.g. copy or move the clone to `~/Developer/MPVUI-build`; ask David where).
+- Locked glslc is shaderc v2026.4; Homebrew now has v2026.5-rc1. Update `tools.glslc` in `Build/Inputs.lock.json` to `glslc --version` output, or install 2026.4.
+- ninja wheel path bug in `Bootstrap.swift` (expects `ninja/data/bin/ninja`, wheel has `ninja-1.13.2.data/scripts/ninja`). Worked around: Homebrew ninja 1.13.2 is found first.
+- Chain build commands with `set -o pipefail` (a `| tail` hid setup's failure and build ran anyway).
+
+Next (in order):
+1. Ask David before running anything. Fix the build problems above, then `just setup`, then `just build -- --slices ios,isimulator,macos --arch arm64`; FFmpeg configure must report "LGPL version 2.1 or later"; fix OpenSSL link flags if needed
+2. tvOS build (`--slices tvos,tvsimulator,macos`), then `just release -- --tag 0.11.0-lgpl.1` (all slices, consumer tests)
+3. Commit + push `lgpl`, publish the xcframework zip as a release on DadMadeAnApp/MPVUI
+4. Couchfin: `Vendor/MPVUI/Package.swift` to `Libmpv-LGPL` + new URL/checksum (update COUCHFIN-PATCHES.md); build iOS/tvOS/macOS, CouchfinKit tests
+5. Duo playback test: MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS streams (TLS swap), WebDAV, downloads, device files
+6. Open Source Licenses screen (LGPL text, FFmpeg/mpv notices, link to fork + recipe); make Couchfin repo public (MPL source)
+7. Then blockers 2 (rename) and 3 (Plex terms)
 
 ## Next up
 - Phase 0: repo setup and rebrand
@@ -72,6 +116,9 @@ Remaining, in order:
 - 2026-12-09: Fixed player controls never auto-hiding: activity observer ignored buffering -> nil (upstream bug, `VideoPlayer+ViewState.swift:527`). Verified on real Duo (open). Commit 89b54001
 
 ## Decisions (log choices only David can make, with date)
+- 2026-12-15: iPhone tabs: Home, Search, Media, On This Device, Tracking. Settings tab dropped on iPhone (iOS 27.3 on the Duo shows at most 5 tabs, the rest go behind "..."; a search-role tab still counts). Settings stays on the profile button at the top of Home.
+- 2026-12-14: GPL video player fix = LGPL rebuild of libmpv. AVPlayer-only and asking copyright holders are ruled out
+- 2026-12-14: MPVUI fork lives in the DadMadeAnApp GitHub org (public), not MrDadpool
 - 2026-12-14: Anime/TV tracking: iCloud is the main store; optional sync with AniList, Trakt and Simkl. Show info and air dates from TVmaze + AniList. New episodes: air-date calendar, notify on release, notify when on your server (then auto-download). Plex goes first
 - 2026-12-14: Apple TV work on hold
 - 2026-12-11: Plex works like Jellyfin and Emby: full Couchfin UI (home, posters, item pages) on a Plex server, not a share-style browser
