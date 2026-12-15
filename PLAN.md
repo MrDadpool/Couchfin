@@ -482,6 +482,8 @@ UNCONFIRMED on a real server: `/library/onDeck` for resume/next up, `inProgress=
 Goal: keep, long term and in iCloud, where David is in every series he watches, what he finished, what he wants to
 watch, and when new episodes come out; get told when one airs and when it reaches his server.
 
+**Changed 2026-12-15 (David): AniList removed.** Its API terms ban use in "anime and manga list or tracker services". Kitsu, MyAnimeList, AnimeSchedule.net need written permission for commercial use, TMDB and TheTVDB a paid license. TVmaze (CC BY-SA, credit link in the app) is the only catalog; it lists many anime. T4 sync and T5 seasonal anime below need a permitted source first. Details in project.md.
+
 Decisions (David, 2026-12-14): iCloud is the main store; optional sync with AniList, Trakt, Simkl. Show info and air
 dates from TVmaze (TV, no key) + AniList (anime, GraphQL, no key). New episodes: air-date calendar, notify on release,
 notify when on the server then auto-download. Own tab. Plex first (done 2a664f5c).

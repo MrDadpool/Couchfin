@@ -222,9 +222,12 @@ struct TrackedShowRow: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Text(show.source.displayTitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if show.isRetiredSource {
+                    Label(L10n.trackingNoLongerUpdated, systemImage: "exclamationmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
             }
 
             Spacer(minLength: 0)

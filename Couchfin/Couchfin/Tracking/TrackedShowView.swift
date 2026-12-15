@@ -92,7 +92,7 @@ struct TrackedShowView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {
-            guard !show.isAnime else { return }
+            guard !show.isRetiredSource else { return }
 
             episodesPerSeason = await (try? ShowCatalog.episodesPerSeason(tvmazeID: show.externalID)) ?? [:]
         }
@@ -117,9 +117,16 @@ struct TrackedShowView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-                Label(show.source.displayTitle, systemImage: show.isAnime ? "sparkles.tv" : "tv")
+                if show.isRetiredSource {
+                    Label(L10n.trackingNoLongerUpdated, systemImage: "exclamationmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Link(destination: show.source.pageURL(id: show.externalID)) {
+                        Label(L10n.trackingDataFrom(show.source.siteName), systemImage: "tv")
+                    }
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                }
             }
         }
     }

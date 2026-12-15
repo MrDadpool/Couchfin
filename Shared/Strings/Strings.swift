@@ -2240,6 +2240,10 @@ internal enum L10n {
   internal static let trackingAiring = L10n.tr("Localizable", "trackingAiring", fallback: "Airing")
   /// Completed
   internal static let trackingCompleted = L10n.tr("Localizable", "trackingCompleted", fallback: "Completed")
+  /// Data from %@
+  internal static func trackingDataFrom(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "trackingDataFrom", String(describing: p1), fallback: "Data from %@")
+  }
   /// Dropped
   internal static let trackingDropped = L10n.tr("Localizable", "trackingDropped", fallback: "Dropped")
   /// Search for a TV show or anime and add it to a list.
@@ -2260,6 +2264,8 @@ internal enum L10n {
   internal static let trackingMarkNextWatched = L10n.tr("Localizable", "trackingMarkNextWatched", fallback: "Watched Next Episode")
   /// Next Episode
   internal static let trackingNextEpisode = L10n.tr("Localizable", "trackingNextEpisode", fallback: "Next Episode")
+  /// No longer updated. Search for this show again to keep its air dates. - Tracking: show added from a removed catalog
+  internal static let trackingNoLongerUpdated = L10n.tr("Localizable", "trackingNoLongerUpdated", fallback: "No longer updated. Search for this show again to keep its air dates.")
   /// Notify When It Airs
   internal static let trackingNotifyOnRelease = L10n.tr("Localizable", "trackingNotifyOnRelease", fallback: "Notify When It Airs")
   /// Not Yet Released
@@ -2278,8 +2284,6 @@ internal enum L10n {
   internal static func trackingSeasonEpisode(_ p1: Any, _ p2: Any) -> String {
     return L10n.tr("Localizable", "trackingSeasonEpisode", String(describing: p1), String(describing: p2), fallback: "S%1$@ E%2$@")
   }
-  /// Source
-  internal static let trackingSource = L10n.tr("Localizable", "trackingSource", fallback: "Source")
   /// Upcoming
   internal static let trackingUpcoming = L10n.tr("Localizable", "trackingUpcoming", fallback: "Upcoming")
   /// Want to Watch

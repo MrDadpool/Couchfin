@@ -9,14 +9,14 @@
 import Foundation
 import SwiftData
 
-/// Couchfin: a TV show or anime David tracks, kept in iCloud (CloudKit through SwiftData).
+/// Couchfin: a show David tracks, kept in iCloud (CloudKit through SwiftData).
 ///
 /// CloudKit rules: no unique attributes and every property has a default, so the same show can arrive twice
 /// from two devices; `TrackingStore` merges duplicates by `key`.
 @Model
 final class TrackedShow {
 
-    /// `tvmaze:216` or `anilist:21`.
+    /// `tvmaze:216`. Builds before 2026-12-15 also saved AniList shows as `anilist:21`.
     var key: String = ""
     var sourceRaw: String = TrackingSource.tvmaze.rawValue
     var externalID: Int = 0
@@ -77,8 +77,15 @@ final class TrackedShow {
         }
     }
 
+    /// Couchfin: AniList was removed on 2026-12-15 (its API terms ban tracker apps). Shows added from it keep
+    /// their list and progress but are never refreshed: their IDs mean nothing to TVmaze.
+    var isRetiredSource: Bool {
+        sourceRaw != TrackingSource.tvmaze.rawValue
+    }
+
+    /// Old AniList shows count progress by episode (`episode` of `totalEpisodes`) instead of season and episode.
     var isAnime: Bool {
-        source == .anilist
+        sourceRaw == "anilist"
     }
 
     var poster: URL? {
@@ -129,27 +136,23 @@ final class TrackedShow {
     }
 }
 
-enum TrackingSource: String, CaseIterable, Identifiable, Sendable {
+/// Couchfin: TVmaze is the only catalog. Its API is CC BY-SA, so commercial use is fine with a credit link.
+/// Do not add AniList, Kitsu, MyAnimeList or TMDB back without their written permission (see project.md).
+enum TrackingSource: String, Sendable {
 
     case tvmaze
-    case anilist
-
-    var id: String {
-        rawValue
-    }
-
-    var displayTitle: String {
-        switch self {
-        case .tvmaze: L10n.tv
-        case .anilist: L10n.anime
-        }
-    }
 
     var siteName: String {
-        switch self {
-        case .tvmaze: "TVmaze"
-        case .anilist: "AniList"
-        }
+        "TVmaze"
+    }
+
+    /// TVmaze's CC BY-SA license asks for a link back to TVmaze inside the app.
+    var homeURL: URL {
+        URL(string: "https://www.tvmaze.com")!
+    }
+
+    func pageURL(id: Int) -> URL {
+        URL(string: "https://www.tvmaze.com/shows/\(id)")!
     }
 }
 

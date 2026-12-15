@@ -9,7 +9,7 @@
 import SwiftData
 import SwiftUI
 
-/// Couchfin: find a TV show (TVmaze) or anime (AniList) and add it to a list.
+/// Couchfin: find a show on TVmaze (TV and anime) and add it to a list.
 struct TrackingSearchView: View {
 
     @Environment(\.dismiss)
@@ -18,8 +18,6 @@ struct TrackingSearchView: View {
     @Query
     private var tracked: [TrackedShow]
 
-    @State
-    private var source: TrackingSource = .tvmaze
     @State
     private var query = ""
     @State
@@ -37,15 +35,10 @@ struct TrackingSearchView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    Picker(L10n.trackingSource, selection: $source) {
-                        ForEach(TrackingSource.allCases) { source in
-                            Text(source.displayTitle).tag(source)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                // TVmaze's CC BY-SA license asks for a visible link back to TVmaze.
+                Link(L10n.trackingDataFrom(TrackingSource.tvmaze.siteName), destination: TrackingSource.tvmaze.homeURL)
+                    .font(.caption)
                     .listRowBackground(Color.clear)
-                }
 
                 if isSearching {
                     ProgressView()
@@ -71,7 +64,7 @@ struct TrackingSearchView: View {
                     }
                 }
             }
-            .task(id: "\(source.rawValue)|\(query)") {
+            .task(id: query) {
                 await search()
             }
             .errorMessage($error)
@@ -93,7 +86,7 @@ struct TrackingSearchView: View {
         defer { isSearching = false }
 
         do {
-            let found = try await ShowCatalog.search(query, in: source)
+            let found = try await ShowCatalog.search(query)
             guard !Task.isCancelled else { return }
 
             results = found

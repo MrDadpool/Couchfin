@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you to OK committing lgpl-player and to decide on the LGPL-3.0 AVFoundation/MoltenVK patches
-Next action: Commit lgpl-player (Plex removal, LGPL library, server swipe-delete), then remove dead code found by Periphery
+Waiting on: you to decide on the LGPL-3.0 AVFoundation/MoltenVK patches in the player library
+Next action: Test Tracking search/add on the Duo (TVmaze only), then commit AniList removal + credit links + dead-code cleanup
 
 ## Goal
 Personal fork of Swiftfin (Jellyfin client, iOS + tvOS) for family devices: rebrand plus offline downloads, auto-download, system controls and tvOS Top Shelf.
@@ -120,7 +120,13 @@ Next (in order):
 - 2026-12-04: Device-file next-episode autoplay: `LocalEpisodeQueue` matches episodes by file name (S01E02, 1x02, Ep 2, "Show - 02"); own "Auto play device files" setting (default on); in-player autoplay/next/previous buttons work. Sim-tested E01 → E02. Not committed
 - 2026-12-09: Fixed player controls never auto-hiding: activity observer ignored buffering -> nil (upstream bug, `VideoPlayer+ViewState.swift:527`). Verified on real Duo (open). Commit 89b54001
 
+- 2026-12-15 OPEN ISSUE (Tracking data sources, checked at primary sources):
+  - AniList API terms (docs.anilist.co/guide/terms-of-use): "Use of the AniList API within competing, non-complementary services of the same nature is prohibited. This includes, but is not limited to, anime and manga list or tracker services." Couchfin's Tracking tab is an anime tracker list. Also: free under $150/month revenue, commercial license above that (contact@anilist.co). Needs David's call: ask AniList, drop AniList (TVmaze covers many anime), or another source.
+  - Anime source alternatives checked 2026-12-15: MAL API (commercial needs MAL's written OK), TMDB (paid commercial agreement), AnimeSchedule.net (written OK for commercial), TheTVDB (paid license). Kitsu: public reads with no key, nextRelease filled for some airing shows (checked live), but its terms (kitsu.app/terms) are behind Cloudflare: curl, headless browser, archive and source all failed. David pasted them 2026-12-15 (v1.0, Dec 1 2016): §1.3 "You may not, under any circumstances, make commercial use of ... Kitsu content ... separate or apart from your use of Kitsu Services"; without prior written consent you may not "(b) sell, distribute or otherwise make available the Kitsu Services or components thereof"; §4 "To the extent Kitsu permits the use of Kitsu's API, such use will be subject to a separate set of terms available upon request"; §1.5/§2.3 Kitsu name and logo need written permission. Contact legal@kitsu.app. Verdict: no better than AniList for a paid app; only TVmaze is free for commercial use. Jikan, AniDB, Simkl, Shikimori, Trakt not checked (blocked).
+  - TVmaze API is CC BY-SA: credit TVmaze with a link inside the app. Added 2026-12-15 ("Data from TVmaze/AniList" links in search and show detail; uncommitted).
+
 ## Decisions (log choices only David can make, with date)
+- 2026-12-15: Tracking uses TVmaze only. AniList code removed (terms ban tracker apps); shows already added from AniList keep list and progress, show "No longer updated", never refresh or notify. Add another anime catalog only with its written permission.
 - 2026-12-15: Apple TV is the last thing built (player library tvOS slices included). Until then Couchfin's tvOS target will not build once it uses the LGPL library.
 - 2026-12-15: App Store prep: drop Plex support (Plex terms block it). New app name decided later. Start the LGPL player rebuild now, on a new branch.
 - 2026-12-15: iPhone tabs: Home, Search, Media, On This Device, Tracking. Settings tab dropped on iPhone (iOS 27.3 on the Duo shows at most 5 tabs, the rest go behind "..."; a search-role tab still counts). Settings stays on the profile button at the top of Home.

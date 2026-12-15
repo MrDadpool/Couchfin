@@ -116,7 +116,7 @@ final class TrackingStore {
 
         let shows = (try? context.fetch(FetchDescriptor<TrackedShow>())) ?? []
         let due = shows.filter { show in
-            guard show.list != .dropped else { return false }
+            guard show.list != .dropped, !show.isRetiredSource else { return false }
             guard !force, let refreshedAt = show.refreshedAt else { return true }
 
             return Date.now.timeIntervalSince(refreshedAt) > refreshInterval
@@ -124,7 +124,7 @@ final class TrackingStore {
 
         for show in due {
             do {
-                let latest = try await ShowCatalog.show(show.externalID, in: show.source)
+                let latest = try await ShowCatalog.show(show.externalID)
                 show.apply(latest)
             } catch {
                 logger.warning("Could not refresh \(show.title): \(error.localizedDescription)")
@@ -173,6 +173,7 @@ final class TrackingStore {
         cancelNotification(key: show.key)
 
         guard show.notifiesOnRelease,
+              !show.isRetiredSource,
               show.list == .watching || show.list == .wantToWatch,
               let airDate = show.upcomingAirDate
         else { return }

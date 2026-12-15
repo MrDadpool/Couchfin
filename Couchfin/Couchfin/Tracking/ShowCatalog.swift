@@ -27,7 +27,7 @@ struct CatalogShow: Identifiable, Hashable, Sendable {
     var network: String?
     var year: Int?
     var airing: TrackingAiring
-    /// Anime: episodes in the whole series, when known.
+    /// Episodes in the whole series, when known (TVmaze leaves it empty; old AniList shows kept theirs).
     var totalEpisodes: Int?
     var nextEpisode: Episode?
 
@@ -36,27 +36,21 @@ struct CatalogShow: Identifiable, Hashable, Sendable {
     }
 }
 
-/// Couchfin: show info and air dates. TVmaze for TV and AniList for anime; neither needs a key.
+/// Couchfin: show info and air dates from TVmaze (no key needed). TVmaze lists many anime too.
 enum ShowCatalog {
 
-    static func search(_ query: String, in source: TrackingSource) async throws -> [CatalogShow] {
+    static func search(_ query: String) async throws -> [CatalogShow] {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query.isNotEmpty else { return [] }
 
-        switch source {
-        case .tvmaze: return try await TVmaze.search(query)
-        case .anilist: return try await AniList.search(query)
-        }
+        return try await TVmaze.search(query)
     }
 
-    static func show(_ id: Int, in source: TrackingSource) async throws -> CatalogShow {
-        switch source {
-        case .tvmaze: try await TVmaze.show(id)
-        case .anilist: try await AniList.show(id)
-        }
+    static func show(_ id: Int) async throws -> CatalogShow {
+        try await TVmaze.show(id)
     }
 
-    /// TV only: episodes per season, to roll progress into the next season.
+    /// Episodes per season, to roll progress into the next season.
     static func episodesPerSeason(tvmazeID: Int) async throws -> [Int: Int] {
         try await TVmaze.episodesPerSeason(tvmazeID)
     }
@@ -188,135 +182,7 @@ private enum TVmaze {
     }
 }
 
-// MARK: - AniList
-
-private enum AniList {
-
-    struct Response<T: Decodable>: Decodable {
-
-        var data: T
-    }
-
-    struct PageData: Decodable {
-
-        struct Page: Decodable {
-
-            var media: [Media]
-        }
-
-        var Page: Page
-    }
-
-    struct MediaData: Decodable {
-
-        var Media: Media
-    }
-
-    struct Media: Decodable {
-
-        struct Title: Decodable {
-
-            var romaji: String?
-            var english: String?
-        }
-
-        struct Cover: Decodable {
-
-            var large: String?
-            var extraLarge: String?
-        }
-
-        struct Airing: Decodable {
-
-            var airingAt: Int
-            var episode: Int
-        }
-
-        struct Studios: Decodable {
-
-            struct Node: Decodable {
-
-                var name: String?
-            }
-
-            var nodes: [Node]?
-        }
-
-        var id: Int
-        var title: Title
-        var coverImage: Cover?
-        var episodes: Int?
-        var status: String?
-        var seasonYear: Int?
-        var description: String?
-        var nextAiringEpisode: Airing?
-        var studios: Studios?
-    }
-
-    static let endpoint = URL(string: "https://graphql.anilist.co")!
-
-    static let fields = """
-    id title { romaji english } coverImage { large extraLarge } episodes status seasonYear
-    description(asHtml: false) nextAiringEpisode { airingAt episode } studios(isMain: true) { nodes { name } }
-    """
-
-    static func search(_ query: String) async throws -> [CatalogShow] {
-        let graphQL = "query($search: String) { Page(perPage: 25) { media(search: $search, type: ANIME) { \(fields) } } }"
-        let response: Response<PageData> = try await send(graphQL, variables: ["search": query])
-        return response.data.Page.media.map(map)
-    }
-
-    static func show(_ id: Int) async throws -> CatalogShow {
-        let graphQL = "query($id: Int) { Media(id: $id, type: ANIME) { \(fields) } }"
-        let response: Response<MediaData> = try await send(graphQL, variables: ["id": id])
-        return map(response.data.Media)
-    }
-
-    static func send<T: Decodable>(_ query: String, variables: [String: any Sendable]) async throws -> T {
-        var request = URLRequest(url: endpoint)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.httpBody = try JSONSerialization.data(withJSONObject: ["query": query, "variables": variables])
-        let data = try await ShowCatalog.data(for: request)
-        return try JSONDecoder().decode(T.self, from: data)
-    }
-
-    static func map(_ media: Media) -> CatalogShow {
-        let airing: TrackingAiring = switch media.status {
-        case "RELEASING": .airing
-        case "FINISHED", "CANCELLED": .ended
-        case "NOT_YET_RELEASED": .upcoming
-        default: .unknown
-        }
-
-        let next = media.nextAiringEpisode.map { airing in
-            CatalogShow.Episode(
-                season: nil,
-                number: airing.episode,
-                title: nil,
-                airDate: Date(timeIntervalSince1970: TimeInterval(airing.airingAt))
-            )
-        }
-
-        let cover = media.coverImage?.extraLarge ?? media.coverImage?.large
-
-        return CatalogShow(
-            source: .anilist,
-            id: media.id,
-            title: media.title.english ?? media.title.romaji ?? "",
-            posterURL: cover.flatMap(URL.init(string:)),
-            overview: media.description.map(stripHTML),
-            network: media.studios?.nodes?.first?.name,
-            year: media.seasonYear,
-            airing: airing,
-            totalEpisodes: media.episodes,
-            nextEpisode: next
-        )
-    }
-}
-
-/// Both catalogs send light HTML (`<p>`, `<br>`, `<i>`).
+/// TVmaze sends light HTML (`<p>`, `<br>`, `<i>`).
 private func stripHTML(_ string: String) -> String {
     string
         .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
