@@ -38,7 +38,7 @@ You can change the `PRODUCT_BUNDLE_IDENTIFIER` value to have multiple builds of 
 
 ### Xcode Version
 
-Couchfin is built using the Xcode version pinned in our [CI workflow](https://github.com/jellyfin/Swiftfin/blob/main/.github/workflows/ci.yml#L27). This is the recommended version of Xcode for development.
+Couchfin is built using the Xcode version pinned in our [CI workflow](https://github.com/MrDadpool/Couchfin/blob/main/.github/workflows/ci.yml#L41). This is the recommended version of Xcode for development.
 
 ### Testing
 
