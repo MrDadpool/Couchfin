@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you to run the wider playback test on the Duo (MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS, WebDAV, downloads)
-Next action: Run the wider playback test on the Duo, then pick a new app name
+Waiting on: you to pick the new app name (Jellyfin discourages "-fin" names)
+Next action: Choose the new app name, then rename the app and start App Store prep
 
 ## Resume here (2026-12-15)
 2026-12-17: `lgpl-player` merged into `main` (fast-forward) and both pushed to MrDadpool/Couchfin. David checked Open Source Licenses on the Duo in all poses (closed, open, half folded): OK.
@@ -113,7 +113,7 @@ Next (in order), updated 2026-12-15:
 2. Done: `lgpl` pushed, release 0.11.0-lgpl.1 published
 3. Done: Couchfin points at `Libmpv-LGPL` (fb965054); iOS + macOS build; Duo playback OK (David)
 4. Done 2026-12-17: David accepted LGPL v3
-5. Wider Duo playback test: MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS streams (TLS swap), WebDAV, downloads, device files
+5. Done 2026-12-17: wider Duo playback test by David (MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS, WebDAV, downloads, device files): all worked as far as he could tell
 6. Done 2026-12-17: Open Source Licenses screen; Couchfin repo is already public
 7. Rename (blocker 2)
 8. Last: tvOS slices (`--slices tvos,tvsimulator,macos`), `just release`, new release with all slices, Couchfin tvOS build
