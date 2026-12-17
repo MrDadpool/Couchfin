@@ -2,11 +2,12 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you to test Tracking (TVmaze only) on the Duo
-Next action: Test Tracking on the Duo, then build the Open Source Licenses screen (LGPL v3)
+Waiting on: you to run the wider playback test on the Duo (MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS, WebDAV, downloads)
+Next action: Run the wider playback test on the Duo, then pick a new app name
 
 ## Resume here (2026-12-15)
-Branch: `lgpl-player` (pushed to MrDadpool/Couchfin, clean, last commit bbb52f94). Not merged to main. Local `main` has one unpushed merge (86abf326, mac-m0 recorded with main's code); `lgpl-player` contains it.
+2026-12-17: `lgpl-player` merged into `main` (fast-forward) and both pushed to MrDadpool/Couchfin. David checked Open Source Licenses on the Duo in all poses (closed, open, half folded): OK.
+Branch history below kept for reference.
 
 On `lgpl-player` (App Store prep):
 - a83989cc Plex removed. 7861b93d rebrand leftovers. fb965054 LGPL player library. a9110a82 swipe-to-delete servers (Settings → Servers). 4670cff2 three dead helpers removed. bbb52f94 Tracking is TVmaze only (AniList removed, credit links).
@@ -20,7 +21,7 @@ Open decisions (David):
 1. DECIDED 2026-12-17: accept LGPL v3 for the player library (MPVUI's AVFoundation patches from Plezy and the MoltenVK patch are LGPL-3.0). Licenses screen must cover LGPL v3 terms. Details under "GPL fix" below.
 2. New app name (later; Jellyfin discourages "-fin" names).
 3. Optional: email AniList (contact@anilist.co) or Kitsu (legal@kitsu.app) for written permission if anime coverage on TVmaze is not enough.
-4. Merge `lgpl-player` into main, and push local main, when David says.
+4. Done 2026-12-17: `lgpl-player` merged into main and pushed.
 
 Next steps (in order):
 1. Done 2026-12-17: David tested Tracking on the Duo (search, add, open, TVmaze link): all worked.
