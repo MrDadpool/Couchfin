@@ -2,8 +2,8 @@
 
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
-Waiting on: you to test Tracking on the Duo and decide on the LGPL-3.0 AVFoundation/MoltenVK patches in the player library
-Next action: Test Tracking (TVmaze only) on the Duo; see "Resume here (2026-12-15)" in project.md
+Waiting on: you to test Tracking (TVmaze only) on the Duo
+Next action: Test Tracking on the Duo, then build the Open Source Licenses screen (LGPL v3)
 
 ## Resume here (2026-12-15)
 Branch: `lgpl-player` (pushed to MrDadpool/Couchfin, clean, last commit bbb52f94). Not merged to main. Local `main` has one unpushed merge (86abf326, mac-m0 recorded with main's code); `lgpl-player` contains it.
@@ -17,14 +17,14 @@ On `lgpl-player` (App Store prep):
 Player library: `~/Developer/MPVUI-build`, branch `lgpl` (55126d8, pushed to DadMadeAnApp/MPVUI). Release 0.11.0-lgpl.1 (iOS, iOS sim, macOS). Rebuild: `cd ~/Developer/MPVUI-build && set -o pipefail && just build -- --slices ios,isimulator,macos --arch arm64` (~8 min). tvOS later: `--slices tvos,tvsimulator,macos`, then `just release`.
 
 Open decisions (David):
-1. LGPL-3.0 code in the player: MPVUI's AVFoundation patches (Plezy) and MoltenVK patch are LGPL-3.0, so the library is LGPL v3 as a whole. Accept v3, replace those patches (large: they drive PiP and the tabletop mirror), or get legal advice. Details under "GPL fix" below.
+1. DECIDED 2026-12-17: accept LGPL v3 for the player library (MPVUI's AVFoundation patches from Plezy and the MoltenVK patch are LGPL-3.0). Licenses screen must cover LGPL v3 terms. Details under "GPL fix" below.
 2. New app name (later; Jellyfin discourages "-fin" names).
 3. Optional: email AniList (contact@anilist.co) or Kitsu (legal@kitsu.app) for written permission if anime coverage on TVmaze is not enough.
 4. Merge `lgpl-player` into main, and push local main, when David says.
 
 Next steps (in order):
 1. David: run Couchfin on the Duo, try Tracking (search an anime, add it, open it, tap the TVmaze link).
-2. Settle the LGPL-3.0 question, then the Open Source Licenses screen (LGPL text, FFmpeg/mpv notices, link to the fork and recipe).
+2. Open Source Licenses screen (LGPL v3 + 2.1 text, FFmpeg/mpv notices, link to the fork and recipe, how to relink).
 3. Rename, then App Store prep (`/Users/davidmartinez/GitHub/app-template/submit-checklist.md`).
 4. Last: Apple TV (tvOS library slices, tvOS target, device pairing).
 
@@ -111,7 +111,7 @@ Next (in order), updated 2026-12-15:
 1. Done: build fixes, setup, iOS/sim/macOS build, FFmpeg "LGPL version 2.1 or later" checked
 2. Done: `lgpl` pushed, release 0.11.0-lgpl.1 published
 3. Done: Couchfin points at `Libmpv-LGPL` (fb965054); iOS + macOS build; Duo playback OK (David)
-4. David decides on the LGPL-3.0 patches (OPEN ISSUE above)
+4. Done 2026-12-17: David accepted LGPL v3
 5. Wider Duo playback test: MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS streams (TLS swap), WebDAV, downloads, device files
 6. Open Source Licenses screen (LGPL text, FFmpeg/mpv notices, link to fork + recipe); make Couchfin repo public (MPL source)
 7. Rename (blocker 2)
