@@ -20,6 +20,12 @@ extension URL {
 
     static let couchfinGithubLicense: URL = URL(string: "https://github.com/MrDadpool/Couchfin/blob/main/LICENSE.md")!
 
+    /// Couchfin: source of the LGPL player library (Libmpv.xcframework) at the released version.
+    static let couchfinPlayerLibrarySource: URL = URL(string: "https://github.com/DadMadeAnApp/MPVUI/tree/0.11.0-lgpl.1")!
+
+    static let couchfinPlayerRebuildGuide: URL =
+        URL(string: "https://github.com/MrDadpool/Couchfin/blob/main/Documentation/couchfin-player-source.md")!
+
     static let couchfinGithubIssues: URL = URL(string: "https://github.com/MrDadpool/Couchfin/issues")!
 
     static let couchfinUpstreamGithub: URL = URL(string: "https://github.com/jellyfin/Swiftfin")!

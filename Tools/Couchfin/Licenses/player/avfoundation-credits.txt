@@ -1,0 +1,9 @@
+AVFoundation video and audio output
+
+The native video, audio and Dolby Vision output in the player library (mpv patches 0005, 0006, 0007 and related) comes from MPVKit by edde746 at commit b8b922ec74b84ac3a496e29e226a3a3e91491045: https://github.com/edde746/MPVKit/tree/b8b922ec74b84ac3a496e29e226a3a3e91491045
+
+Alex Kim's original video driver (video/out/vo_avfoundation.m) is licensed under the GNU Lesser General Public License, version 2.1 or later. Plezy's changes at that commit are licensed under the GNU Lesser General Public License, version 3.0, as recorded in MPVKit's licensing notice: https://github.com/edde746/MPVKit/blob/b9e88e80657ec20ced3993c490d9e08b858d9bff/LICENSING.md
+
+Couchfin's build of the player library contains no GPL-only parts of mpv or FFmpeg.
+
+The full text of the GNU Lesser General Public License, version 3.0, follows.

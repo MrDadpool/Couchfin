@@ -90,6 +90,13 @@ struct AboutAppView: View {
                 }
 
                 ChevronButton(
+                    L10n.openSourceLicenses,
+                    systemName: "doc.text.magnifyingglass"
+                ) {
+                    router.route(to: .openSourceLicenses)
+                }
+
+                ChevronButton(
                     L10n.bugsAndFeatures,
                     systemName: "plus.circle.fill",
                     external: true

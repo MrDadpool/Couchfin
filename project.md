@@ -23,8 +23,8 @@ Open decisions (David):
 4. Merge `lgpl-player` into main, and push local main, when David says.
 
 Next steps (in order):
-1. David: run Couchfin on the Duo, try Tracking (search an anime, add it, open it, tap the TVmaze link).
-2. Open Source Licenses screen (LGPL v3 + 2.1 text, FFmpeg/mpv notices, link to the fork and recipe, how to relink).
+1. Done 2026-12-17: David tested Tracking on the Duo (search, add, open, TVmaze link): all worked.
+2. Done 2026-12-17 (not yet on device): Open Source Licenses screen, About → Open Source Licenses. Player notice (LGPL v3), links to the player library source (DadMadeAnApp/MPVUI tag 0.11.0-lgpl.1), Couchfin source and `Documentation/couchfin-player-source.md` (rebuild + relink steps); 19 player parts, LGPL-3.0 / GPL-3.0 / LGPL-2.1 full texts, 38 Swift packages. Data: `Shared/Resources/Licenses.json`, made by `python3 Tools/Couchfin/generate_licenses.py` (rerun after package or player library changes; player texts in `Tools/Couchfin/Licenses/player/`, checked against each project's license file). Also fixed upstream "MLP 2.0" label to "MPL 2.0". Duo sim: closed pose (list + text page) and flat open checked; book fold showed the text page blank, fixed by removing `avoidingFold()` (the sheet moves itself), fix not re-checked on the sim because another session was using DeviceHub. The rebuild guide link points at main: it 404s until lgpl-player is merged.
 3. Rename, then App Store prep (`/Users/davidmartinez/GitHub/app-template/submit-checklist.md`).
 4. Last: Apple TV (tvOS library slices, tvOS target, device pairing).
 
@@ -113,7 +113,7 @@ Next (in order), updated 2026-12-15:
 3. Done: Couchfin points at `Libmpv-LGPL` (fb965054); iOS + macOS build; Duo playback OK (David)
 4. Done 2026-12-17: David accepted LGPL v3
 5. Wider Duo playback test: MKV, HEVC HDR/Dolby Vision, AV1, ASS subtitles, HTTPS streams (TLS swap), WebDAV, downloads, device files
-6. Open Source Licenses screen (LGPL text, FFmpeg/mpv notices, link to fork + recipe); make Couchfin repo public (MPL source)
+6. Done 2026-12-17: Open Source Licenses screen; Couchfin repo is already public
 7. Rename (blocker 2)
 8. Last: tvOS slices (`--slices tvos,tvsimulator,macos`), `just release`, new release with all slices, Couchfin tvOS build
 

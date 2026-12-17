@@ -19,6 +19,22 @@ extension NavigationRoute {
         }
     }
 
+    static var openSourceLicenses: NavigationRoute {
+        NavigationRoute(
+            id: "open-source-licenses"
+        ) {
+            OpenSourceLicensesView()
+        }
+    }
+
+    static func openSourceLicense(_ item: OpenSourceLicenses.Item) -> NavigationRoute {
+        NavigationRoute(
+            id: "open-source-license-\(item.name)"
+        ) {
+            OpenSourceLicenseTextView(item: item)
+        }
+    }
+
     #if os(iOS)
     static var appPermissions: NavigationRoute {
         NavigationRoute(

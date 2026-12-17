@@ -1434,6 +1434,22 @@ internal enum L10n {
   internal static let openInSafari = L10n.tr("Localizable", "openInSafari", fallback: "Open in Safari")
   /// Open library
   internal static let openLibrary = L10n.tr("Localizable", "openLibrary", fallback: "Open library")
+  /// Open Source Licenses
+  internal static let openSourceLicenses = L10n.tr("Localizable", "openSourceLicenses", fallback: "Open Source Licenses")
+  /// Couchfin and Swift Packages
+  internal static let openSourceLicensesApp = L10n.tr("Localizable", "openSourceLicensesApp", fallback: "Couchfin and Swift Packages")
+  /// Couchfin Source Code
+  internal static let openSourceLicensesAppSource = L10n.tr("Localizable", "openSourceLicensesAppSource", fallback: "Couchfin Source Code")
+  /// License Texts
+  internal static let openSourceLicensesLicenseTexts = L10n.tr("Localizable", "openSourceLicensesLicenseTexts", fallback: "License Texts")
+  /// Couchfin plays video with libmpv, built from mpv, FFmpeg and the libraries listed here. The player library as a whole is licensed under the GNU Lesser General Public License, version 3. You may change it and use your changed version with Couchfin. The source code of Couchfin and of the player library, and the steps to rebuild and relink them, are linked below.
+  internal static let openSourceLicensesPlayerNotice = L10n.tr("Localizable", "openSourceLicensesPlayerNotice", fallback: "Couchfin plays video with libmpv, built from mpv, FFmpeg and the libraries listed here. The player library as a whole is licensed under the GNU Lesser General Public License, version 3. You may change it and use your changed version with Couchfin. The source code of Couchfin and of the player library, and the steps to rebuild and relink them, are linked below.")
+  /// Player Library Source
+  internal static let openSourceLicensesPlayerSource = L10n.tr("Localizable", "openSourceLicensesPlayerSource", fallback: "Player Library Source")
+  /// Rebuild and Relink
+  internal static let openSourceLicensesRebuild = L10n.tr("Localizable", "openSourceLicensesRebuild", fallback: "Rebuild and Relink")
+  /// Video Player
+  internal static let openSourceLicensesVideoPlayer = L10n.tr("Localizable", "openSourceLicensesVideoPlayer", fallback: "Video Player")
   /// Options
   internal static let options = L10n.tr("Localizable", "options", fallback: "Options")
   /// Orange
