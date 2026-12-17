@@ -56,13 +56,13 @@ struct DevicesView: View {
             viewModel.refresh()
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
+            ToolbarItem(placement: .topBarLeading) {
                 if isEditing {
                     navigationBarSelectView
                 }
             }
 
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 if viewModel.devices.isNotEmpty {
                     navigationBarEditView
                 }

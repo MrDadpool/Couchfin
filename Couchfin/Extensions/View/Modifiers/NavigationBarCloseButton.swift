@@ -10,12 +10,6 @@ import SwiftUI
 
 struct NavigationBarCloseButtonModifier: ViewModifier {
 
-    @Environment(\.self)
-    private var environment
-
-    @AppTheme
-    private var theme
-
     let disabled: Bool
     let action: () -> Void
 
@@ -23,19 +17,9 @@ struct NavigationBarCloseButtonModifier: ViewModifier {
     func body(content: Content) -> some View {
         content.toolbar {
             ToolbarItemGroup(placement: .topBarLeading) {
-                if #available(iOS 26, *) {
-                    Button(role: .close, action: action)
-                        .disabled(disabled)
-                } else {
-                    Button(action: action) {
-                        Image(systemName: "xmark.circle.fill")
-                            .fontWeight(.bold)
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(theme.accentColor.overlayColor(in: environment), theme.accentColor)
-                            .opacity(disabled ? 0.75 : 1)
-                    }
+                // Couchfin: iOS 27 deployment target, so only the system close button is needed.
+                Button(role: .close, action: action)
                     .disabled(disabled)
-                }
             }
         }
     }

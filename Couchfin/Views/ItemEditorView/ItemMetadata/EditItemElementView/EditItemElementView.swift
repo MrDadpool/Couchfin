@@ -151,7 +151,7 @@ struct EditItemElementView<Editor: ItemComponentEditor>: View {
                 ToolbarItem(placement: .bottomBar) {
                     Group {
                         if isEditing {
-                            Button(L10n.delete, role: .destructive) {
+                            Button(L10n.delete, systemImage: "trash", role: .destructive) {
                                 isPresentingDeletionConfirmation = true
                             }
                             .backport

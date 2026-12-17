@@ -3,7 +3,7 @@
 Identity: DadMadeAnApp / `com.dadmadeanapp.couchfin` / support@dadmadeanapp.com / privacy@dadmadeanapp.com
 
 Waiting on: you to pick the new app name (Jellyfin discourages "-fin" names)
-Next action: Choose the new app name, then rename the app and start App Store prep
+Next action: Choose the new app name; then privacy policy page, rename and the rest of submit-checklist.md
 
 ## Resume here (2026-12-15)
 2026-12-17: `lgpl-player` merged into `main` (fast-forward) and both pushed to MrDadpool/Couchfin. David checked Open Source Licenses on the Duo in all poses (closed, open, half folded): OK.
@@ -70,6 +70,14 @@ Remaining, in order:
 1. David (at home): pair the Apple TV so Xcode can register it. Cause: no Apple TV registered to team 27SFL85FT2, and a development profile needs a registered device. Steps: Apple TV Settings → Remotes and Devices → Remote App and Devices; Device Hub → select Apple TV → Pair, enter code; Xcode: `Couchfin tvOS` scheme + Apple TV destination → ⌘B (automatic signing registers it and makes the tvOS profile). Apple TV needs tvOS 26.1+. Then Claude checks the profile exists and re-runs the tvOS archive
 2. Push `phase-0-rebrand` / merge to main when David says
 3. David checks server dashboard shows "Couchfin" after signing in from the sim or a device
+
+## App Store prep (2026-12-17, name-independent part)
+- `submit-checklist.md`, `metadata-worksheet.md`, `iphone-duo.md` copied in from app-template; section 2 ticked with evidence.
+- Privacy manifest fixed: DiskSpace 85F4.1 added (was missing: ITMS-91053 risk), FileTimestamp DDA9.1 added; unused disk-space helper removed. Mac copyright set to "© 2026 DadMadeAnApp".
+- Duo audit (static): no high findings. Fixed: toolbar Delete / Select All / Cancel buttons now have title + symbol (can go vertical), deprecated toolbar placements in DevicesView, dead pre-iOS-26 close button branch.
+- Left as is (upstream, tested OK on the Duo by David): custom bottom bar on SelectUserView at regular width; global `UINavigationController.viewWillLayoutSubviews` override (no super call) in CouchfinApp.swift; `UIDevice.isPad` status-bar check in VideoPlayer.swift; `UIRequiredDeviceCapabilities = armv7`; `UIApplicationSupportsMultipleScenes = false`.
+- Waits on the name: privacy policy page (dadmadeanapp.com/<app>/privacy/), metadata, screenshots, ASC record.
+- App Privacy answers must cover Google Cast SDK's declared data (device ID, diagnostics, product interaction; not linked, no tracking) and location use for the Wi-Fi name.
 
 ## App Store readiness (2026-12-14)
 License check before any App Store release. Free or paid makes no difference: all three block either way.

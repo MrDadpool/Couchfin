@@ -1761,7 +1761,7 @@
 				INFOPLIST_FILE = "Couchfin macOS/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Couchfin;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 DadMadeAnApp";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -1798,7 +1798,7 @@
 				INFOPLIST_FILE = "Couchfin macOS/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Couchfin;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 DadMadeAnApp";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

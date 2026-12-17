@@ -375,6 +375,7 @@ struct SelectUserView: View {
                     if isEditing {
                         Button(
                             areAllUsersSelected ? L10n.removeAll : L10n.selectAll,
+                            systemImage: areAllUsersSelected ? "circle" : "checkmark.circle",
                             action: toggleAllUsersSelected
                         )
                         .foregroundStyle(.primary, .secondary)
@@ -393,7 +394,7 @@ struct SelectUserView: View {
 
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if isEditing {
-                        Button(L10n.cancel, role: .cancel) {
+                        Button(L10n.cancel, systemImage: "xmark", role: .cancel) {
                             isEditing = false
                         }
                         .foregroundStyle(.primary, .secondary)
@@ -425,7 +426,7 @@ struct SelectUserView: View {
 
                 ToolbarItem(placement: .bottomBar) {
                     if isEditing {
-                        Button(L10n.delete, role: .destructive) {
+                        Button(L10n.delete, systemImage: "trash", role: .destructive) {
                             isPresentingConfirmDeleteUsers = true
                         }
                         .backport

@@ -90,7 +90,7 @@ struct EditAccessScheduleView: View {
 
             ToolbarItem(placement: .bottomBar) {
                 if isEditing {
-                    Button(L10n.delete, role: .destructive) {
+                    Button(L10n.delete, systemImage: "trash", role: .destructive) {
                         isPresentingDeleteConfirmation = true
                     }
                     .backport
