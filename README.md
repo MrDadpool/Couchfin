@@ -1,68 +1,102 @@
 <div align="center">
-  <img alt="Couchfin" src="./Resources/primary-wide.svg">
+  <img alt="Couchfin" src="./Resources/CouchfinBranding/couchfin-logo.svg" width="128">
 
   <h1>Couchfin</h1>
-  <img src="https://img.shields.io/badge/iOS-18+-red"/>
-  <img src="https://img.shields.io/badge/tvOS-26+-red"/>
-  <img src="https://img.shields.io/badge/Jellyfin-12.0-9962be"/>
-  
-  <a href="https://translate.jellyfin.org/engage/swiftfin/">
-    <img src="https://translate.jellyfin.org/widgets/swiftfin/-/svg-badge.svg"/>
-  </a>
-  <a href="https://matrix.to/#/#jellyfin:matrix.org">
-    <img src="https://img.shields.io/matrix/jellyfin:matrix.org">
-  </a>
-  <a href="https://discord.gg/zHBxVSXdBV">
-    <img src="https://img.shields.io/badge/Talk%20on-Discord-brightgreen">
-  </a>
+  <img alt="iOS 27+" src="https://img.shields.io/badge/iOS-27+-F1A43C"/>
+  <img alt="macOS 27+" src="https://img.shields.io/badge/macOS-27+-F1A43C"/>
+  <img alt="tvOS on hold" src="https://img.shields.io/badge/tvOS-on%20hold-lightgrey"/>
+  <a href="LICENSE.md"><img alt="License: MPL 2.0" src="https://img.shields.io/badge/license-MPL--2.0-161719"/></a>
 </div>
 
 <p align="center">
-  <b>Couchfin</b> is a modern video client for the <a href="https://github.com/jellyfin/jellyfin">Jellyfin</a> media server.
+  <b>Couchfin</b> is a video player for iPhone, iPad and Mac. It plays from Jellyfin and Emby servers, WebDAV shares and files on your device.
 </p>
 
-## 🛋️ About this fork
+Couchfin is a fork of [Swiftfin](https://github.com/jellyfin/Swiftfin). It is not affiliated with or endorsed by the Jellyfin project.
 
-**Couchfin** is a personal fork of Swiftfin by Jellyfin & Jellyfin Contributors (https://github.com/jellyfin/Swiftfin), licensed under MPL-2.0. Works with Jellyfin. See [NOTICE.md](NOTICE.md).
+## Features
 
-Planned additions: offline downloads, auto-download of next episodes, system playback controls and a tvOS Top Shelf. It is built for family devices and shared through TestFlight, not the App Store. See [Documentation/couchfin-testflight.md](Documentation/couchfin-testflight.md).
+**Sources**
 
-The rest of this README is the upstream Swiftfin README, kept for credit.
+- Jellyfin and Emby servers, with several addresses per server and automatic switching between them (for example home and VPN)
+- WebDAV network shares: browse folders and stream, with resume and watched state
+- Files on your device: add files or whole folders and play them without signing in to a server
+- Sidecar subtitles for device files and shares (`Movie.en.srt`, `Movie.eng.forced.srt`, `Movie.English.SDH.ass` and similar)
 
-## ⚡️ Download
+**Downloads (iPhone and iPad)**
 
-<a href="https://apps.apple.com/us/app/swiftfin/id1604098728">
-  <img height=75 alt="Download on the Apple App Store" src="./Resources/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg"/>
-</a>
+- Download movies, episodes or seasons, as the original file or a smaller transcoded version
+- Automatic download of next episodes
+- Offline mode, with watch progress sent to the server when it is reachable again
 
-## 🛠️ TestFlight
+**Playback**
 
-Use the TestFlight version to test new features and bug fixes before being published to the App Store. We are grateful for your time and resources for reporting new bugs.
+- MPV and AVPlayer engines. See [Media Playback](Documentation/players.md) for formats and differences
+- Audio picked by your Jellyfin preferred language, then your device languages
+- Volume boost and a quality picker
+- Lock screen, Control Center and AirPods controls
+- Next-episode autoplay, including for device files
 
-<a href="https://testflight.apple.com/join/SqNPfdxq">
-  <img height=75 alt="Get the beta on TestFlight" src="./Resources/testflight.svg"/>
-</a>
+**Tracking (iPhone and Mac)**
 
-## 📖 Documentation
+- Lists for shows you are watching, want to watch, completed or dropped
+- Season and episode progress, upcoming air dates and a notification when an episode airs
+- Show data from [TVmaze](https://www.tvmaze.com)
 
-Swiftfin provides detailed documentation to help you understand key aspects of the app and its development approach:
+**Design**
 
-- [🎞️ Library Support](https://github.com/jellyfin/Swiftfin/blob/main/Documentation/libraries.md) — Information on library compatibility and supported media types in Swiftin.
-- [🎬 Media Playback](https://github.com/jellyfin/Swiftfin/blob/main/Documentation/players.md) — Learn about Swiftfin's playback.
-- [🧩 OS Version Support](https://github.com/jellyfin/Swiftfin/blob/main/Documentation/version.md) — Read about how we determine the minimum supported OS and which versions of iOS & tvOS are supported.
-- [🐞 Common Issues](https://github.com/jellyfin/Swiftfin/blob/main/Documentation/common_issues.md) — If you are experiencing an issue with Swiftfin, this is the best place to start.
-- [💜 Supporting Development](https://jellyfin.org/docs/general/contributing/direct-donations) — Learn how you can support project development.
+- Layouts for iPhone Duo, including half-folded playback with an optional reflection
+- Theme presets and accent colors
 
-## ⚙️ Development
+## Platform status
 
-Thank you for your interest in Swiftfin! Please check out the [Contribution Guidelines](https://github.com/jellyfin/Swiftfin/blob/main/Documentation/contributing.md) to get started.
+| Platform | Minimum | Status |
+| --- | --- | --- |
+| iPhone and iPad | iOS 27 | Main platform |
+| Mac | macOS 27 | Native app, in development |
+| Apple TV | tvOS 26.1 | On hold. Does not build right now: the video player library has no tvOS version yet |
 
-## 📚 Translations
+## Download
 
-**Don't see Swiftfin in your language?**
+There is no public download yet. To try Couchfin, build it from source.
 
-Check out our [Weblate instance](https://translate.jellyfin.org/projects/swiftfin/) to help translate Swiftfin and other Jellyfin projects.
+## Build from source
 
-<a href="https://translate.jellyfin.org/engage/swiftfin/">
-<img src="https://translate.jellyfin.org/widgets/swiftfin/-/multi-auto.svg"/>
-</a>
+You need a Mac with Xcode 27.1 or later and [Homebrew](https://brew.sh).
+
+1. Clone the repo and install the tools:
+
+   ```sh
+   git clone https://github.com/MrDadpool/Couchfin.git
+   cd Couchfin
+   brew bundle
+   ```
+
+2. To run on a real device, create `XcodeConfig/DevelopmentTeam.xcconfig` with your own team ID and bundle ID. Git ignores this file.
+
+   ```
+   DEVELOPMENT_TEAM = YOUR_TEAM_ID
+   PRODUCT_BUNDLE_IDENTIFIER = com.example.couchfin
+   ```
+
+3. Open `Couchfin.xcodeproj` and trust the Swift macros if Xcode asks.
+4. Pick the `Couchfin` scheme (iPhone and iPad) or `Couchfin macOS`, then run.
+
+## Documentation
+
+- [Media Playback](Documentation/players.md): player engines and supported formats
+- [Library Support](Documentation/libraries.md): supported library types
+- [Common Issues](Documentation/common_issues.md): troubleshooting
+- [Video player source](Documentation/couchfin-player-source.md): rebuild and relink the player library
+
+## Help
+
+Report Couchfin bugs in [this repo's issues](https://github.com/MrDadpool/Couchfin/issues), not to Swiftfin or Jellyfin.
+
+## Credits and license
+
+Couchfin is built on [Swiftfin](https://github.com/jellyfin/Swiftfin) by Jellyfin & Jellyfin Contributors. Most of the app is their work.
+
+- Couchfin and Swiftfin are licensed under the [Mozilla Public License 2.0](LICENSE.md). See [NOTICE.md](NOTICE.md).
+- The video player library (mpv, FFmpeg and others) is licensed under LGPL-3.0. Its source is at [DadMadeAnApp/MPVUI](https://github.com/DadMadeAnApp/MPVUI/tree/0.11.0-lgpl.1).
+- Show data from TVmaze is licensed under [CC BY-SA](https://www.tvmaze.com/api#licensing).
